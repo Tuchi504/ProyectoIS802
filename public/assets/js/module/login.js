@@ -4,7 +4,7 @@ class LoginForm extends HTMLElement {
 
     connectedCallback() {
 
-        const apiURL = this.getAttribute("data-url-api");
+        const apiURL = this.getAttribute("data-api-url");
         const emailInputId = this.getAttribute("data-email-input-id");
         const passwordInputId = this.getAttribute("data-password-input-id");
         const loginButtonId = this.getAttribute("data-login-button-id");
