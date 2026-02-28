@@ -12,20 +12,16 @@ class LoginForm extends HTMLElement {
         this.outerHTML = `
         <main class="form-signin w-100 m-auto">
             <div id="loginForm" data-api-url="${apiURL}">
-                <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+                <h1 class="h3 mb-3 fw-normal">Inicio de sesión</h1>
                 <div class="form-floating">
                     <input type="email" class="form-control" id="${emailInputId}" placeholder="name@example.com">
-                    <label for="${emailInputId}">Email address</label>
+                    <label for="${emailInputId}">Correo electrónico</label>
                 </div>
                 <div class="form-floating">
-                    <input type="password" class="form-control" id="${passwordInputId}" placeholder="Password">
-                    <label for="${passwordInputId}">Password</label>
+                    <input type="password" class="form-control" id="${passwordInputId}" placeholder="Contraseña">
+                    <label for="${passwordInputId}">Contraseña</label>
                 </div>
-                <div class="form-check text-start my-3">
-                    <input class="form-check-input" type="checkbox" value="remember-me" id="checkDefault">
-                    <label class="form-check-label" for="checkDefault">Remember me</label>
-                </div>
-                <button class="btn btn-primary w-100 py-2" type="submit" id="${loginButtonId}">Sign in</button>
+                <button class="btn btn-primary w-100 py-2" type="submit" id="${loginButtonId}">Iniciar sesión</button>
                 <p class="mt-5 mb-3 text-body-secondary"> Todos los derechos reservados &copy; 2026</p>
             </div>
         </main>
@@ -47,7 +43,18 @@ const renderLoginForm = () => {
 
 const pushLoginFormButton = async (apiURL, emailInput, passwordInput, clickEvent) => {
 
-    //Validaciones
+    // Validator.sanitizeInput(emailInput);
+    // Validator.sanitizeInput(passwordInput);
+
+    // const errores = [];
+
+    // if (!Validator.isEmail(emailInput)) {
+    //     errores.push("El correo electrónico no es válido.");
+    // }
+
+    // if (!Validator.isNotEmpty(passwordInput)) {
+    //     errores.push("La contraseña no puede estar vacía.");
+    // }
 
     const data = {
         email: emailInput.value,
