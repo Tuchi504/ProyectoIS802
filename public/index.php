@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap/bootstrap.min.css">
     <title>Sistema de reportes anonimos</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/bootstrap/bootstrap-icons.css">
 
     <style>
         .centered-box {
@@ -20,7 +20,7 @@
             align-items: start;
         }
 
-        .botones {
+        .bottons {
             width: 50px;
             height: 50px;
             background-color: #e0e0e0;
@@ -28,7 +28,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            cursor: pointer;
         }
 
         input[hidden] {
@@ -49,16 +48,16 @@
             <div id="showman" class="border border-2 rounded p-2 m-2 w-100 h-25">
             </div>
             <div class="d-flex justify-content-evenly mt-4 w-100">
-                <div class="botones">
-                    <label for="caputator_file" class="bi bi-upload"></label>
+                <div class="bottons">
+                    <label for="caputator_file" class="bi bi-upload" style="cursor: pointer;"></label>
                     <input type="file" id="caputator_file" multiple hidden>
                 </div>
-                <div class="botones">
-                    <label for="caputator_video" class="bi bi-camera-video"></label>
+                <div class="bottons">
+                    <label for="caputator_video" class="bi bi-camera-video" style="cursor: pointer;"></label>
                     <input type="file" id="caputator_video" accept="video/*" capture="environment" multiple hidden>
                 </div>
-                <div class="botones">
-                    <label for="caputator_audio" class="bi bi-mic"></label>
+                <div class="bottons">
+                    <label for="caputator_audio" class="bi bi-mic" style="cursor: pointer;"></label>
                     <input type="file" id="caputator_audio" accept="audio/*" capture="user" multiple hidden>
                 </div>
             </div>
