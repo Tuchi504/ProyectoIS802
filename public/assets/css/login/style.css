@@ -1,0 +1,57 @@
+#loginForm {
+    height: 100vh;
+}
+
+#loginForm > .container {
+    max-width: 500px;
+    padding: 2rem;
+}
+
+#loginForm button[type="submit"] {
+    width: 80%;
+}
+
+@media (max-width: 576px) {
+
+    #loginForm > .container {
+        padding: 1.2rem;
+    }
+
+    #loginForm h1 {
+        font-size: 1.4rem;
+    }
+
+    #loginForm h2 {
+        font-size: 1.1rem;
+    }
+
+    #loginForm button {
+        font-size: 0.9rem;
+    }
+}
+
+@media (min-width: 577px) and (max-width: 991px) {
+
+    #loginForm > .container {
+        max-width: 450px;
+    }
+
+    #loginForm h1 {
+        font-size: 1.8rem;
+    }
+}
+
+@media (min-width: 992px) {
+
+    #loginForm > .container {
+        max-width: 500px;
+    }
+
+    #loginForm h1 {
+        font-size: 2rem;
+    }
+
+    #loginForm h2 {
+        font-size: 1.5rem;
+    }
+}
