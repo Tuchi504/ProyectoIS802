@@ -14,7 +14,7 @@
         data-password-input-id="passwordInput"
         data-login-button-id="loginButton"
     ></login-form>
-    <script type="module" src="../assets/js/login-main.js"></script>
+    <script type="module" src="../assets/js/module/login/login-main.js"></script>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
 </body>
 </html>

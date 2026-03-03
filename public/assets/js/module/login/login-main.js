@@ -1,5 +1,5 @@
-import { renderLoginForm, pushLoginFormButton } from "./module/login.js";
-import { setErrorToast } from "./module/ErrorToast.js";
+import { renderLoginForm, pushLoginFormButton } from "./login.js";
+import { setErrorToast } from "./ErrorToast.js";
 
 const [loginForm, emailInput, passwordInput, loginButton] = renderLoginForm();
 

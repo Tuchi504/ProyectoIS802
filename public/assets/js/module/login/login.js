@@ -1,5 +1,5 @@
 import { handleLoginResponse } from "./response-handler.js";
-import { Validator } from "./Validator.js";
+import { LoginValidator } from "./LoginValidator.js";
 import { renderErrorToast } from "./ErrorToast.js";
 
 /**
@@ -99,16 +99,16 @@ const renderLoginForm = () => {
  */
 const pushLoginFormButton = async (apiURL, emailInput, passwordInput) => {
 
-    Validator.sanitizeInput(emailInput);
+    LoginValidator.sanitizeInput(emailInput);
 
     const errores = [];
 
-    if (!Validator.isEmail(emailInput.value)) {
+    if (!LoginValidator.isEmail(emailInput.value)) {
         errores.push("El correo electrónico no es válido.");
         emailInput.classList.add("is-invalid");
     }
 
-    if (!Validator.isNotEmpty(passwordInput.value)) {
+    if (!LoginValidator.isNotEmpty(passwordInput.value)) {
         errores.push("La contraseña no puede estar vacía.");
         passwordInput.classList.add("is-invalid");
     }

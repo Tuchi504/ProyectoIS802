@@ -24,7 +24,7 @@ class UserDAO {
         
         $users = ["email"=>"agblandin@unah.hn","password"=>"1234"];
 
-        if($users["email"] == $user->getEmail() && $users["password"] == $user->getPassword()){
+        if($users["email"] == $user->getEmail() && $users["password"] == $user->getPassword()) {
 
             $result = [
                 "status" => true,
@@ -36,10 +36,10 @@ class UserDAO {
 
             $result = [
                 "status" => false,
-                "mensaje" => "Credenciales incorrectas"
+                "mensaje" => "Credenciales incorrectas!"
             ];
         }
-        
+
         return $result;
     }
 }

@@ -6,7 +6,7 @@
  * @since 2026/02/28
  * @date 2026/02/28
  */
-class Validator {
+class LoginValidator {
 
     /**
      * Método que sanitiza el valor de un campo de entrada, eliminando espacios en blanco al inicio y al final.
@@ -48,4 +48,4 @@ class Validator {
     }
 }
 
-export { Validator };
+export { LoginValidator };

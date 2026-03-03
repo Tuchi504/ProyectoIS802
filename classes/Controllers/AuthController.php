@@ -11,7 +11,7 @@ include_once __DIR__."/../Services/Auth.php";
  */
 class AuthController{
 
-    private $authService ;
+    private $authService;
 
     /**
      * Constructor de la clase que inicializa la instancia del servicio de autenticación.
@@ -19,7 +19,7 @@ class AuthController{
      * @version 1.0
      * @since 2026/02/27
      */
-    public function __construct(){
+    public function __construct() {
       $this->authService = new Auth();
     }
 
@@ -32,14 +32,13 @@ class AuthController{
      */
     public function authLogin() : void {
         if($_SERVER["REQUEST_METHOD"] == "POST"){
+
             $data = json_decode(file_get_contents("php://input"),true);
             $user = $data["email"];
             $password = $data["password"];
            
-
             header("Content-Type: application/json");
-            echo json_encode($this->authService->procces($user,$password));
-            
+            echo json_encode($this->authService->proccess($user,$password));
         }
         
     }

@@ -36,21 +36,25 @@ class Auth {
      * @param string $password Contraseña proporcionada por el usuario.
      * @return array Respuesta con el estado del proceso o mensajes de error.
      */
-    public function procces(string $email,string $password) : array {
+    public function proccess(string $email,string $password) : array {
         
-        if(!empty($email) && !empty($password)){
-            
-           $email = $this->validator->clearHtml($email);
-           $password = $this->validator->clearHtml($password);
-           
-           if($this->validator->isEmail($email)){
-             return $this->authUser($email,$password);
-           }else{
-            return ["message"=>"llene todos los campos bien"];
-           }
+        if (!empty($email) && !empty($password)) {
 
-        }else{
-            return ["message"=>"llene todos los campos"];
+            $email = $this->validator->clearHtml($email);
+            $password = $this->validator->clearHtml($password);
+            
+            if ($this->validator->isEmail($email)) {
+                
+                return $this->authUser($email,$password);
+                
+            } else {
+                
+                return ["message"=>"Formato de correo inválido!"];
+            }
+
+        } else {
+            
+            return ["message"=>"Llene todos los campos!"];
         }
     }
 
@@ -63,9 +67,9 @@ class Auth {
      * @param string $password Contraseña del usuario.
      * @return array Resultado de la validación y estado de la cuenta.
      */
-    private function authUser(string $email,string $password) : array {
+    private function authUser(string $email, string $password) : array {
 
-        $user = new User($email,$password); 
+        $user = new User($email,$password);
         $result = $this->userDAO->validateUser($user);
 
         if($result["status"]){
