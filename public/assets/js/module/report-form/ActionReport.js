@@ -1,7 +1,7 @@
 import ValidatorReport from "./ValidatorReport.js";
 
 /**
- * Clase que se encarga de mostrar y obtener los atributos de los archivos que selecciona el usuario de su dispositivo
+ * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
  * @author cesarmarquez@unah.hn
  * @version 1.0
  * @since 2026/02/28
