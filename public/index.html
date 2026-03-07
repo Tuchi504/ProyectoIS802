@@ -8,19 +8,28 @@
     <link rel="stylesheet" href="assets/css/bootstrap/bootstrap-icons.css">
     <link rel="icon" sizes="64x64" href="assets/icon/siviso.ico">
     <link rel="manifest" href="manifest.json">
-    <title>Sistema de reportes anónimos</title>
+    <title>SIVISO: Sistema de Vigilancia y Seguridad Ocupacional</title>
 </head>
 <body>
-    <report-form
-        data-content-box-id="contentBox"
-        data-description-text-area-id="descriptionTextArea"
-        data-input-capturator-file-id="inputCapturatorFile"
-        data-input-capturator-video-id="inputCapturatorVideo"
-        data-input-capturator-audio-id="inputCapturatorAudio"
-        data-container-showman-id="containerShowman"
-        data-submit-button-id="submitButton"
-    ></report-form>
-    <script src="assets/js/bootstrap/bootstrap.bundle.min.js"> </script>
-    <script type="module" src="assets/js/module/report-form/main-report.js"> </script>
+    <main class="container d-flex flex-column justify-content-center min-vh-100 py-2" id="app-container">
+        <report-form
+            data-landing-button-id="landing-button"
+            data-help-button-id="help-button"
+            data-login-button-id="login-button"
+            data-report-form-container-id="report-form-container"
+            data-api-url-reports-post="/api/reports/post"
+            data-api-url-report-evidences-post = "/api/report-evidences/post"
+            data-risk-types-container-id="risk-types-container"
+            data-risk-description-textarea-id="risk-description-textarea"
+            data-files-container-id="files-container"
+            data-file-input-id="file-input"
+            data-image-input-id="image-input"
+            data-video-input-id="video-input"
+            data-audio-input-id="audio-input"
+            data-send-report-button-id="send-report-button"
+        ></report-form>
+    </main>
+    <script src="assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="assets/js/module/report-form/main-report.js"></script>
 </body>
 </html>
