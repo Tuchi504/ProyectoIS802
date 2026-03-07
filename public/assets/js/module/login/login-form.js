@@ -1,6 +1,6 @@
-import { handleLoginResponse } from "./response-handler.js";
+import { handleLoginResponse } from "./login-response-handler.js";
 import { LoginValidator } from "./LoginValidator.js";
-import { renderErrorToast } from "./ErrorToast.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
 
 /**
  * Clase que representa el formulario de inicio de sesión.
@@ -116,6 +116,7 @@ const pushLoginFormButton = async (apiURL, emailInput, passwordInput) => {
     if (errores.length > 0) {
 
         renderErrorToast(errores.join("<br>"));
+        return;
     }
 
     const data = {
@@ -138,7 +139,8 @@ const pushLoginFormButton = async (apiURL, emailInput, passwordInput) => {
 
     } catch (error) {
         
-        console.error("Error al enviar la solicitud de login:", error);
+        renderErrorToast("Error al iniciar sesión.");
+        return;
     }
 };
 

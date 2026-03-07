@@ -44,7 +44,7 @@ class ErrorToast extends HTMLElement {
  * @date 2026/03/01
  * @returns {void} No retorna ningún valor.
  */
-const setErrorToast = () => {
+const registerErrorToast = () => {
 
     customElements.define("error-toast", ErrorToast);
 }
@@ -73,4 +73,4 @@ const renderErrorToast = (message) => {
     errorToast.show();
 }
 
-export { setErrorToast, renderErrorToast };
+export { registerErrorToast, renderErrorToast };

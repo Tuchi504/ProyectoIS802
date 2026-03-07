@@ -1,5 +1,5 @@
-import { renderLoginForm, pushLoginFormButton } from "./login.js";
-import { setErrorToast } from "./ErrorToast.js";
+import { renderLoginForm, pushLoginFormButton } from "./login-form.js";
+import { registerErrorToast } from "../utils/ErrorToast.js";
 
 const [loginForm, emailInput, passwordInput, loginButton] = renderLoginForm();
 
@@ -25,4 +25,4 @@ inputsToValidate.forEach(input => {
     });
 });
 
-setErrorToast();
+registerErrorToast();
