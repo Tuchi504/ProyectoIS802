@@ -1,6 +1,16 @@
 
+/**
+ * Clase que representa un archivo en la interfaz subido por el usuario.
+ * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/02/28
+ * @date 2026/03/05
+ */
 class ArchiveItem extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM.
+     */
     connectedCallback() {
 
         const fileName = this.getAttribute('data-file-name');
@@ -25,6 +35,13 @@ class ArchiveItem extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el elemento personalizado "archive-item".
+ * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/02/28
+ * @date 2026/03/05
+ */
 const registerArchiveItem = () => {
 
     customElements.define('archive-item', ArchiveItem);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +20,8 @@
             data-api-url-reports-post="/api/reports/post"
             data-api-url-report-evidences-post = "/api/report-evidences/post"
             data-risk-types-container-id="risk-types-container"
-            data-risk-description-textarea-id="risk-description-textarea"
+            data-risk-description-modal-button-id="risk-description-modal-button"
+            data-risk-description-preview-id="risk-description-preview"
             data-files-container-id="files-container"
             data-file-input-id="file-input"
             data-image-input-id="image-input"
@@ -28,6 +29,13 @@
             data-audio-input-id="audio-input"
             data-send-report-button-id="send-report-button"
         ></report-form>
+        <risk-description-modal
+            data-risk-description-modal-id="risk-description-modal"
+            data-risk-description-modal-textarea-id="risk-description-modal-textarea"
+            data-risk-description-modal-character-count-id="risk-description-modal-character-count"
+            data-risk-description-modal-close-button-id="risk-description-modal-close-button"
+            data-risk-description-modal-save-button-id="risk-description-modal-save-button"
+        ></risk-description-modal>
     </main>
     <script src="assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="assets/js/module/report-form/main-report.js"></script>

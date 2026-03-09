@@ -1,6 +1,15 @@
-
+/**
+ * Clase que representa el formulario de reporte.
+ * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/02/28
+ * @date 2026/03/08
+ */
 class ReportForm extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM.
+     */
     async connectedCallback() {
 
         const landingButtonId = this.getAttribute('data-landing-button-id');
@@ -10,7 +19,8 @@ class ReportForm extends HTMLElement {
         const reportsPostApiURL = this.getAttribute('data-api-url-reports-post');
         const reportEvidencesPostApiUrl = this.getAttribute('data-api-url-report-evidences-post');
         const riskTypesContainerId = this.getAttribute('data-risk-types-container-id');
-        const riskDescriptionTextareaId = this.getAttribute('data-risk-description-textarea-id');
+        const riskDescriptionModalButtonId = this.getAttribute('data-risk-description-modal-button-id');
+        const riskDescriptionPreviewId = this.getAttribute('data-risk-description-preview-id');
         const filesContainerId = this.getAttribute('data-files-container-id');
         const fileInputId = this.getAttribute('data-file-input-id');
         const imageInputId = this.getAttribute('data-image-input-id');
@@ -38,8 +48,11 @@ class ReportForm extends HTMLElement {
             <div id="${riskTypesContainerId}" class="row gx-1 mt-0 d-flex justify-content-center"></div>
             <div class="row mb-2">
                 <div class="col">
-                    <p class="small mb-1">Descripción (opcional):</p>
-                    <textarea class="form-control form-control-sm" name="${riskDescriptionTextareaId}" id="${riskDescriptionTextareaId}" rows="2" placeholder="Descripción"></textarea>
+                    <!--botón opcional-->
+                    <div class="text-center">
+                        <button id="${riskDescriptionModalButtonId}" class="btn btn-xs btn-secondary py-0">Ingresar descripción (opcional)</button>
+                    </div>
+                    <p id="${riskDescriptionPreviewId}" class="small mb-1"></p>
                 </div>
             </div>
             <div class="row mt-1">
@@ -82,6 +95,13 @@ class ReportForm extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el elemento personalizado "report-form".
+ * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/02/28
+ * @date 2026/03/08
+ */
 const registerReportForm = async () => {
 
     customElements.define('report-form', ReportForm);
@@ -91,7 +111,8 @@ const registerReportForm = async () => {
     const loginButton = document.querySelector("#login-button");
     const reportFormContainer = document.querySelector("#report-form-container");
     const riskTypesContainer = document.querySelector("#risk-types-container");
-    const riskDescriptionTextarea = document.querySelector("#risk-description-textarea");
+    const riskDescriptionModalButton = document.querySelector("#risk-description-modal-button");
+    const riskDescriptionPreview = document.querySelector("#risk-description-preview");
     const filesContainer = document.querySelector("#files-container");
     const fileInput = document.querySelector("#file-input");
     const imageInput = document.querySelector("#image-input");
@@ -107,7 +128,7 @@ const registerReportForm = async () => {
 
     riskTypesContainer.innerHTML = riskTypes.map(riskType => `<risk-type-item data-risk-type-id="${riskType.id}" data-risk-type-image="${riskType.image}" data-risk-type-name="${riskType.name}" data-radio-input-name="risk-type"></risk-type-item>`).join('');
 
-    return [ landingButton, helpButton, loginButton, reportFormContainer, riskTypesContainer, riskDescriptionTextarea, filesContainer, fileInput, imageInput, videoInput, audioInput, sendReportButton ];
+    return [ landingButton, helpButton, loginButton, reportFormContainer, riskTypesContainer, riskDescriptionModalButton, riskDescriptionPreview, filesContainer, fileInput, imageInput, videoInput, audioInput, sendReportButton ];
 }
 
 export { registerReportForm };

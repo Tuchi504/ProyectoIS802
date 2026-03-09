@@ -64,7 +64,7 @@ input[hidden] {
   font-size: 0.75rem;
 }
 
-textarea#risk-description-textarea {
+textarea#risk-description-modal-textarea {
   resize: none;
 }
 
@@ -80,4 +80,8 @@ textarea#risk-description-textarea {
   background-color: #f0f7ff;
   box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2) !important;
   transform: translateY(-2px);
+}
+
+#success-modal-icon {
+  font-size: 5rem;
 }

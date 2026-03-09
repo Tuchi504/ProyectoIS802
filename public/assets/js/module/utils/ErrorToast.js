@@ -1,4 +1,3 @@
-
 /**
  * Clase que representa un toast de error personalizado.
  * @author jesus.zepeda@unah.hn,

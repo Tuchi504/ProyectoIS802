@@ -1,6 +1,15 @@
-
+/**
+ * Clase que representa un elemento de tipo riesgo que puede seleccionar el usuario.
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/05
+ * @date 2026/03/05
+ */
 class RiskTypeItem extends HTMLElement {
     
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM.
+     */
     connectedCallback() {
 
         const riskTypeItemId = this.getAttribute('data-risk-type-id');
@@ -21,6 +30,13 @@ class RiskTypeItem extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el elemento personalizado "risk-type-item".
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/05
+ * @date 2026/03/05
+ */
 const registerRiskTypeItem = () => {
     
     customElements.define('risk-type-item', RiskTypeItem);

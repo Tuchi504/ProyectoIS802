@@ -1,12 +1,13 @@
 import ReportValidator from "./ReportValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
+import { renderSuccessModal } from "../utils/SuccessModal.js";
 
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
  * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/02/28
- * @date 2026/03/05
+ * @date 2026/03/08
  */
 class ActionReport {
 
@@ -394,10 +395,10 @@ class ActionReport {
     /**
      * Método que se encarga de mostrar los audios que selecciono el usuario en el formulario
      * recorre cada audio que haya subido el usuario,obteniendo sus atributos para asi crear un elementos html
-     * @author cesarmarquez@unah.hn
-     * @version 1.0
+     * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
+     * @version 2.0
      * @since 2026/02/28
-     * @date 2026/02/28
+     * @date 2026/03/05
      * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos
      * @return {void} no retorna un valor
      */
@@ -456,11 +457,26 @@ class ActionReport {
         event.target.value = "";
     }
 
+    /**
+     * Método que se encarga de enviar una evidencia al backend, incluyendo sincronización en background en caso de que el usuario no tenga conexión o el servidor no esté disponible.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/06
+     * @date 2026/03/08
+     * @param {File} archive Archivo que representa una de las evidencias de un reporte. 
+     * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
+     * @param {HTMLLIElement} checkId Elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente. 
+     * @param {HTMLSpanElement} spinnerId Elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia. 
+     * @param {HTMLImageElement} savedIconId Elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
+     * @param {string} apiURL La url del endpoint del backend que espera recibir por medio del método POST a la evidencia del reporte. 
+     * @returns {void} No retorna ningún valor.
+     */
     static async sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, apiURL) {
 
         if (navigator.onLine) {
 
             try {
+
                 const formData = new FormData();
                 formData.append("reportUUID",ActionReport.reportUUID);
                 formData.append("evidenceArchive",archive);
@@ -473,7 +489,7 @@ class ActionReport {
                     }
                 );
 
-                if (!response.ok) {
+                if (response.ok) {
 
                     const check = archiveItemElement.querySelector(`#${checkId}`);
                     const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
@@ -484,35 +500,57 @@ class ActionReport {
                 }
 
             } catch (error) {
-                console.error(error);
-                //se pasa a background sync
-                ActionReport.sendWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
+
+                console.error("El servidor no se encuentra disponible! Se intentará enviar la evidencia más tarde.");
+                ActionReport.sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
                 return;
             }
+            
+        } else {
+
+            console.error("No tienes internet! Se intentará enviar la evidencia más tarde.");
+            ActionReport.sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
+            return;
         }
-        //background sync
-        ActionReport.sendWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
-        return;
     }
 
-    static async sendWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId) {
+    /**
+     * Método que se encarga de configurar la carga de la evidencia a través de Background Sync API cuando la petición normal no se hizo porque no había conexión o porque el servidor no estaba disponible.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/06
+     * @date 2026/03/08
+     * @param {File} archive Archivo que se enviará al backend cuando el navegador produzca el evento sync y envíe la petición al backend. 
+     * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
+     * @param {HTMLIElement} checkId Elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente.
+     * @param {HTMLSpanElement} spinnerId Elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia.
+     * @param {HTMLIElement} savedIconId Elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
+     */
+    static async sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId) {
 
         if (navigator.serviceWorker.controller) {
-            
-            navigator.serviceWorker.controller.postMessage(
-                {
-                    type: "SAVE_ARCHIVE",
-                    payload: {
-                        uuid: ActionReport.reportUUID,
-                        fileName: archive.name,
-                        fileType: archive.type,
-                        fileLastModified: archive.lastModified,
-                        blob: archive //File extiende de Blob
-                    }
-                }
-            );
 
-            //cambiar íconos para mostrar que se cargará después la evidencia
+            const reader = new FileReader();
+
+            reader.onload = (event) => {
+
+                const archiveArrayBuffer = event.target.result;
+                const archiveBlob = new Blob([archiveArrayBuffer], {type: archive.type});
+                navigator.serviceWorker.controller.postMessage(
+                    {
+                        type: "SAVE_ARCHIVE",
+                        payload: {
+                            uuid: ActionReport.reportUUID,
+                            name: archive.name,
+                            type: archive.type,
+                            lastModified: archive.lastModified,
+                            data: archiveBlob
+                        }
+                    }
+                );
+            };
+            reader.readAsArrayBuffer(archive);
+
             const check = archiveItemElement.querySelector(`#${checkId}`);
             const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
             const savedIcon = archiveItemElement.querySelector(`#${savedIconId}`);
@@ -520,46 +558,143 @@ class ActionReport {
             check.classList.add('d-none');
             spinner.classList.add('d-none');
             savedIcon.classList.remove('d-none');
+
+            navigator.serviceWorker.addEventListener("message", event => {
+                
+                if (event.data.type == "SYNC_EVIDENCES_UPLOAD_SUCCESS") {
+
+                    console.log("Evidencia subida: ", event.data.name, event.data.uuid);
+                    check.classList.remove('d-none');
+                    savedIcon.classList.add('d-none');
+                }
+            });
+
         } else {
 
-            console.log("No hay service worker");
+            console.error("El service worker no está listo! Intenta recargar la página.");
         }
     }
 
-    static async sendReport(riskTypesContainer, riskDescriptionTextarea, reportsPostApiURL, event) {
+    /**
+     * Método que se encarga de enviar un reporte anónimo al backend, incluyendo sincronización en background en caso de que el usuario no tenga conexión o el servidor no esté disponible.
+     * @author jesus.zepeda@unah.hn, cesarmarquez@unah.hn
+     * @version 3.0
+     * @since 2026/02/28
+     * @date 2026/03/08
+     * @param {HTMLDivElement} riskTypesContainer Elemento HTML en el que se renderizan o dibujan los tipos de riesgo que puede selecciona el usuario (empledo) para describir su reporte.
+     * @param {HTMLTextAreaElement} riskDescriptionTextarea Elemento HTML que representa un textarea en la que el usuario (empleado) escribe la descripción del riesgo a reportar (opcional).
+     * @param {HTMLDivElement} filesContainer Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
+     * @param {string} apiURL La url del endpoint del backend que espera recibir por medio del método POST el reporte con su información.
+     * @param {MouseEvent} event Evento del mouse (click) que se dispara cuando el usuario da click sobre el botón de "Enviar reporte".
+     * @returns {void} No retorna un valor.
+     */
+    static async sendReport(riskTypesContainer, riskDescriptionTextarea, filesContainer, apiURL, event) {
 
-        let checker = true;
+        const selectedRiskType = riskTypesContainer.querySelector("input[type='radio']:checked");
+        if (!selectedRiskType) {
+            renderErrorToast("No se seleccionó ningún tipo de riesgo!");
+            return;
+        }
 
-        let textArea = content_box.querySelectorAll("textarea");
+        const riskDescription = riskDescriptionTextarea.value;
 
-        ActionReport.multipleArchives.forEach(archive => {
-            if(archive.size>50*1024*1024){
-                checker = false;
+        if (ActionReport.multipleArchives.length == 0) {
+            renderErrorToast("Al menos debe haber una evidencia!");
+            return;
+        }
+
+        const userLocation = ActionReport.userLocation;
+
+        const requestBody = {
+            uuid: ActionReport.reportUUID,
+            riskType: selectedRiskType.value,
+            riskDescription: riskDescription,
+            userLocation: userLocation
+        };
+
+        if (navigator.onLine) {
+
+            try {
+                const response = await fetch(
+                    apiURL,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Contenty-type": "application/json"
+                        },
+                        body: JSON.stringify(requestBody)
+                    }
+                );
+
+                if (response.ok) {
+
+                    //Limpiar y reiniciar los campos y variables
+                    riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
+                    riskDescriptionTextarea.value = "";
+                    ActionReport.multipleArchives = [];
+                    ActionReport.userLocation = null;
+                    ActionReport.setReportUUID();
+                    filesContainer.innerHTML = "";
+                    
+                    renderSuccessModal("Exito!", "El reporte se envió correctamente!");
+                    return;
+                }
+
+            } catch (error) {
+
+                console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
+                ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer);
+                return;
             }
-        });
+        } else {
 
-        const verifierPixels = await ActionReport.validatePixels();
-
-        const verifierDurationVideos = await ActionReport.validateVideo();
-
-        const verifierDurationAudios = await ActionReport.validateAudio();
-
-        let description = textArea[0].value;
-
-        if (ReportValidator.html_format(description)) {
-            console.log("La descripción no puede contener código HTML");
+            console.error("No tienes internet! Se intentará enviar el reporte más tarde.");
+            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer);
+            return;
         }
+    }
 
-        if (verifierPixels==false) {
-            console.log("La resolución de la imagen no es válida");
-        }
+    /**
+     * Método que se encarga de configurar la carga del reporte a través de Background Sync API cuando la petición normal no se hizo porque no había conexión o porque el servidor no estaba disponible.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/07
+     * @date 2026/03/08
+     * @param {Object} requestBody Objeto literal que luego se convierte a formato JSON que representa el request body de la petición enviada para registrar el reporte.
+     * @param {HTMLDivElement} riskTypesContainer Elemento HTML en el que se renderizan o dibujan los tipos de riesgo que puede selecciona el usuario (empledo) para describir su reporte.
+     * @param {HTMLTextAreaElement} riskDescriptionTextarea Elemento HTML que representa un textarea en la que el usuario (empleado) escribe la descripción del riesgo a reportar (opcional).
+     * @param {HTMLDivElement} filesContainer Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
+     * @returns {void} No retorna un valor.
+     */
+    static async sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer) {
 
-        if (verifierDurationVideos==false) {
-            console.log("La duración del video es muy larga");
-        }
+        if (navigator.serviceWorker.controller) {
 
-        if (verifierDurationAudios==false) {
-            console.log("La duración del audio es muy larga")
+            navigator.serviceWorker.controller.postMessage(
+                {
+                    type: "SAVE_REPORT",
+                    payload: {
+                        uuid: requestBody.uuid,
+                        riskType: requestBody.riskType,
+                        riskDescription: requestBody.riskDescription,
+                        userLocation: requestBody.userLocation
+                    }
+                }
+            );
+
+            riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
+            riskDescriptionTextarea.value = "";
+            ActionReport.multipleArchives = [];
+            ActionReport.userLocation = null;
+            ActionReport.setReportUUID();
+            filesContainer.innerHTML = "";
+            
+            renderSuccessModal("Éxito!", "Tu reporte se enviará cuando tengas conexión.");
+            return;
+
+        } else {
+
+            console.error("El service worker no está listo! Intenta recargar la página.");
         }
     }
 }
