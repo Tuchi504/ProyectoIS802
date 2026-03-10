@@ -22,10 +22,14 @@ class ActionRiskDescriptionModal {
      * Método que oculta la modal de descripción del riesgo.
      * @param {HTMLElement} riskDescriptionModal Elemento del DOM que representa la modal de descripción del riesgo.
      * @param {HTMLTextAreaElement} riskDescriptionModalTextarea Elemento del DOM que representa el textarea de descripción del riesgo.
+     * @param {HTMLElement} riskDescriptionModalCharacterCount Elemento del DOM que representa el contador de caracteres del textarea de descripción del riesgo.
+     * @param {HTMLElement} riskDescriptionPreview Elemento del DOM que representa la vista previa de la descripción del riesgo.
      * @param {MouseEvent} event Evento del mouse (click) que se dispara cuando el usuario da click sobre el botón de "Cancelar".
      */
-    static hideModal(riskDescriptionModal, riskDescriptionModalTextarea, event) {
+    static hideModal(riskDescriptionModal, riskDescriptionModalTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, event) {
         riskDescriptionModalTextarea.value = "";
+        riskDescriptionModalCharacterCount.innerText = "";
+        riskDescriptionPreview.innerText = "";
         riskDescriptionModalTextarea.classList.remove("is-invalid");
         const modal = bootstrap.Modal.getInstance(riskDescriptionModal);
         modal.hide();
@@ -42,7 +46,7 @@ class ActionRiskDescriptionModal {
         const modal = bootstrap.Modal.getInstance(riskDescriptionModal);
         const description = riskDescriptionModalTextarea.value;
         if (description !== "") {
-            riskDescriptionPreview.innerText = description.substring(0, 50) + "...";
+            riskDescriptionPreview.innerText = description.substring(0, 65) + "...";
         }
         modal.hide();
     }
@@ -56,11 +60,12 @@ class ActionRiskDescriptionModal {
     static updateCharacterCount(riskDescriptionModalCharacterCount, riskDescriptionModalSaveButton, event) {
         const maxLength = 255;
         const currentLength = event.target.value.length;
-        riskDescriptionModalCharacterCount.innerText = `${currentLength}/${maxLength}`;
+        ActionRiskDescriptionModal.validateHTMLTags(event.target, riskDescriptionModalSaveButton);
         if (currentLength > maxLength) {
             event.target.value = event.target.value.slice(0, maxLength);
+            return;
         }
-        ActionRiskDescriptionModal.validateHTMLTags(event.target, riskDescriptionModalSaveButton);
+        riskDescriptionModalCharacterCount.innerText = `${currentLength}/${maxLength}`;
     }
 
     /**

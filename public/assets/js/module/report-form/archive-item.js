@@ -19,6 +19,7 @@ class ArchiveItem extends HTMLElement {
         const checkId = this.getAttribute('data-check-id');
         const spinnerId = this.getAttribute('data-spinner-id');
         const savedIconId = this.getAttribute('data-saved-icon-id');
+        const deleteEvidenceButtonId = this.getAttribute('data-delete-evidence-button-id');
 
         this.outerHTML = `
 <div id="${archiveItemId}" class="archive-item d-flex align-items-center justify-content-between p-2 mb-2">
@@ -29,7 +30,7 @@ class ArchiveItem extends HTMLElement {
         <i id="${savedIconId}" class="bi bi-floppy-fill text-success me-2 d-none"></i>
         <span>${fileName.length > 20 ? fileName.substring(0, 10) + '...' + fileName.substring(fileName.length - 10) : fileName}</span>
     </div>
-    <button type="button" class="btn-close" aria-label="Close"></button>
+    <button id=${deleteEvidenceButtonId} type="button" class="btn-close d-none" aria-label="Close"></button>
 </div>
         `;
     }

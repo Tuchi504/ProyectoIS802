@@ -11,7 +11,7 @@
     <title>SIVISO: Sistema de Vigilancia y Seguridad Ocupacional</title>
 </head>
 <body>
-    <main class="container d-flex flex-column justify-content-center min-vh-100 py-2" id="app-container">
+    <main class="container-fluid d-flex flex-column justify-content-center align-items-center py-2" id="app-container">
         <report-form
             data-landing-button-id="landing-button"
             data-help-button-id="help-button"
@@ -19,6 +19,7 @@
             data-report-form-container-id="report-form-container"
             data-api-url-reports-post="/api/reports/post"
             data-api-url-report-evidences-post = "/api/report-evidences/post"
+            data-api-url-delete-evidence = "/api/report-evidences/delete"
             data-risk-types-container-id="risk-types-container"
             data-risk-description-modal-button-id="risk-description-modal-button"
             data-risk-description-preview-id="risk-description-preview"

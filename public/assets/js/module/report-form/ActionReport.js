@@ -207,10 +207,12 @@ class ActionReport {
      * @version 2.0
      * @since 2026/02/28
      * @date 2026/03/05
-     * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos
+     * @param {HTMLElement} containerArchives Elemento del formulario donde se mostraran los archivos subidos.
+     * @param {string} reportEvidencesPostApiURL La URL del endpoint del backend que espera recibir a los archivos de evidencias.
+     * @param {string} deleteEvidenceApiURL La URL del endpoint del backend que espera recibir un Id de una evidencia para borrarla.
      * @return {void} no retorna un valor
      */
-    static showFile(containerArchives, reportEvidencesPostApiURL, event) {
+    static showFile(containerArchives, reportEvidencesPostApiURL, deleteEvidenceApiURL, event) {
 
         Array.from(event.target.files).forEach(archive => {
 
@@ -240,6 +242,7 @@ class ActionReport {
             const checkId = `${archiveItemId}-check`;
             const spinnerId = `${archiveItemId}-spinner`;
             const savedIconId = `${archiveItemId}-saved-icon`;
+            const deleteEvidenceButtonId = `delete-${archiveItemId}-button`;
 
             const customArchiveItemElement = document.createElement("archive-item");
             customArchiveItemElement.setAttribute("data-file-name", fileName);
@@ -248,18 +251,13 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-check-id", checkId);
             customArchiveItemElement.setAttribute("data-spinner-id", spinnerId);
             customArchiveItemElement.setAttribute("data-saved-icon-id", savedIconId);
+            customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
             
             const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
-            const deleteButton = archiveItemElement.querySelector("button");
 
-            deleteButton.addEventListener("click", () => {
-                ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive), 1);
-                containerArchives.removeChild(archiveItemElement);
-            });
-
-            ActionReport.sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, reportEvidencesPostApiURL);
+            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, deleteEvidenceApiURL);
         });
         event.target.value = "";
     }
@@ -270,10 +268,12 @@ class ActionReport {
      * @version 2.0
      * @since 2026/02/28
      * @date 2026/03/05
-     * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos
+     * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos.
+     * @param {string} reportEvidencesPostApiURL La URL del endpoint del backend que espera recibir a los archivos de evidencias.
+     * @param {string} deleteEvidenceApiURL La URL del endpoint del backend que espera recibir un Id de una evidencia para borrarla.
      * @return {void} no retorna un valor
      */
-    static showImage(containerArchives, reportEvidencesPostApiURL, event) {
+    static showImage(containerArchives, reportEvidencesPostApiURL, deleteEvidenceApiURL, event) {
 
         Array.from(event.target.files).forEach(archive => {
 
@@ -303,6 +303,7 @@ class ActionReport {
             const checkId = `${archiveItemId}-check`;
             const spinnerId = `${archiveItemId}-spinner`;
             const savedIconId = `${archiveItemId}-saved-icon`;
+            const deleteEvidenceButtonId = `delete-${archiveItemId}-button`;
 
             const customArchiveItemElement = document.createElement("archive-item");
             customArchiveItemElement.setAttribute("data-file-name", fileName);
@@ -311,33 +312,30 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-check-id", checkId);
             customArchiveItemElement.setAttribute("data-spinner-id", spinnerId);
             customArchiveItemElement.setAttribute("data-saved-icon-id", savedIconId);
+            customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
             
             const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
-            const deleteButton = archiveItemElement.querySelector("button");
 
-            deleteButton.addEventListener("click", () => {
-                ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive), 1);
-                containerArchives.removeChild(archiveItemElement);
-            });
-
-            ActionReport.sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, reportEvidencesPostApiURL);
+            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, deleteEvidenceApiURL);
         });
         event.target.value = "";
     }
 
     /**
-     * Método que se encarga de mostrar los videos que selecciono el usuario en el formulario
+     * Método que se encarga de mostrar los videos que seleccionó el usuario en el formulario
      * recorre cada video que haya subido el usuario,obteniendo sus atributos para asi crear un elementos html
      * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
      * @version 2.0
      * @since 2026/02/28
      * @date 2026/03/05
      * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos
+     * @param {string} reportEvidencesPostApiURL La URL del endpoint del backend que espera recibir a los archivos de evidencias.
+     * @param {string} deleteEvidenceApiURL La URL del endpoint del backend que espera recibir un Id de una evidencia para borrarla.
      * @return {void} no retorna un valor
      */
-    static showVideo(containerArchives, reportEvidencesPostApiURL, event) {
+    static showVideo(containerArchives, reportEvidencesPostApiURL, deleteEvidenceApiURL, event) {
 
         Array.from(event.target.files).forEach(archive => {
 
@@ -368,6 +366,7 @@ class ActionReport {
             const checkId = `${archiveItemId}-check`;
             const spinnerId = `${archiveItemId}-spinner`;
             const savedIconId = `${archiveItemId}-saved-icon`;
+            const deleteEvidenceButtonId = `delete-${archiveItemId}-button`;
 
             const customArchiveItemElement = document.createElement("archive-item");
             customArchiveItemElement.setAttribute("data-file-name", fileName);
@@ -376,33 +375,30 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-check-id", checkId);
             customArchiveItemElement.setAttribute("data-spinner-id", spinnerId);
             customArchiveItemElement.setAttribute("data-saved-icon-id", savedIconId);
+            customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
             
             const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
-            const deleteButton = archiveItemElement.querySelector("button");
 
-            deleteButton.addEventListener("click", () => {
-                ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive), 1);
-                containerArchives.removeChild(archiveItemElement);
-            });
-
-            ActionReport.sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, reportEvidencesPostApiURL);
+            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, deleteEvidenceApiURL);
         });
         event.target.value = "";
     }
 
     /**
-     * Método que se encarga de mostrar los audios que selecciono el usuario en el formulario
+     * Método que se encarga de mostrar los audios que seleccionó el usuario en el formulario
      * recorre cada audio que haya subido el usuario,obteniendo sus atributos para asi crear un elementos html
      * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
      * @version 2.0
      * @since 2026/02/28
      * @date 2026/03/05
-     * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos
+     * @param {HTMLElement} containerArchives elemento del formulario donde se mostraran los archivos subidos.
+     * @param {string} reportEvidencesPostApiURL La URL del endpoint del backend que espera recibir a los archivos de evidencias.
+     * @param {string} deleteEvidenceApiURL La URL del endpoint del backend que espera recibir un Id de una evidencia para borrarla.
      * @return {void} no retorna un valor
      */
-    static showAudio(containerArchives, reportEvidencesPostApiURL, event) {
+    static showAudio(containerArchives, reportEvidencesPostApiURL, deleteEvidenceApiURL, event) {
 
         Array.from(event.target.files).forEach(archive => {
 
@@ -433,6 +429,7 @@ class ActionReport {
             const checkId = `${archiveItemId}-check`;
             const spinnerId = `${archiveItemId}-spinner`;
             const savedIconId = `${archiveItemId}-saved-icon`;
+            const deleteEvidenceButtonId = `delete-${archiveItemId}-button`;
 
             const customArchiveItemElement = document.createElement("archive-item");
             customArchiveItemElement.setAttribute("data-file-name", fileName);
@@ -441,18 +438,13 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-check-id", checkId);
             customArchiveItemElement.setAttribute("data-spinner-id", spinnerId);
             customArchiveItemElement.setAttribute("data-saved-icon-id", savedIconId);
+            customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
             
             const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
-            const deleteButton = archiveItemElement.querySelector("button");
 
-            deleteButton.addEventListener("click", () => {
-                ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive), 1);
-                containerArchives.removeChild(archiveItemElement);
-            });
-
-            ActionReport.sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, reportEvidencesPostApiURL);
+            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, deleteEvidenceApiURL);
         });
         event.target.value = "";
     }
@@ -465,13 +457,15 @@ class ActionReport {
      * @date 2026/03/08
      * @param {File} archive Archivo que representa una de las evidencias de un reporte. 
      * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
-     * @param {HTMLLIElement} checkId Elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente. 
-     * @param {HTMLSpanElement} spinnerId Elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia. 
-     * @param {HTMLImageElement} savedIconId Elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
-     * @param {string} apiURL La url del endpoint del backend que espera recibir por medio del método POST a la evidencia del reporte. 
+     * @param {HTMLElement} containerArchives Elemento del formulario donde se mostraran los archivos subidos.
+     * @param {string} checkId Id del elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente. 
+     * @param {string} spinnerId Id del elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia. 
+     * @param {string} savedIconId Id del elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
+     * @param {string} deleteEvidenceButtonId Id del HTMLButtonElement contenido en ArchiveItemElement que permite al empleado borrar una evidencia.
+     * @param {string} postEvidenceApiURL La url del endpoint del backend que espera recibir por medio del método POST a la evidencia del reporte. 
      * @returns {void} No retorna ningún valor.
      */
-    static async sendArchive(archive, archiveItemElement, checkId, spinnerId, savedIconId, apiURL) {
+    static async sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, postEvidenceApiURL, deleteEvidenceApiURL) {
 
         if (navigator.onLine) {
 
@@ -482,7 +476,7 @@ class ActionReport {
                 formData.append("evidenceArchive",archive);
 
                 const response = await fetch(
-                    apiURL,
+                    postEvidenceApiURL,
                     {
                         method: 'POST',
                         body: formData
@@ -491,9 +485,17 @@ class ActionReport {
 
                 if (response.ok) {
 
+                    const data = await response.json();
+
+                    const evidenceId = data.evidenceId;
+
                     const check = archiveItemElement.querySelector(`#${checkId}`);
                     const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
+                    const deleteButton = archiveItemElement.querySelector(`#${deleteEvidenceButtonId}`);
 
+                    deleteButton.addEventListener("click", ActionReport.deleteEvidence.bind(null, archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL));
+                    
+                    deleteButton.classList.remove("d-none");
                     check.classList.remove('d-none');
                     spinner.classList.add('d-none');
                     return;
@@ -502,14 +504,14 @@ class ActionReport {
             } catch (error) {
 
                 console.error("El servidor no se encuentra disponible! Se intentará enviar la evidencia más tarde.");
-                ActionReport.sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
+                ActionReport.sendEvidenceWithBackgroundSync(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId);
                 return;
             }
             
         } else {
 
             console.error("No tienes internet! Se intentará enviar la evidencia más tarde.");
-            ActionReport.sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId);
+            ActionReport.sendEvidenceWithBackgroundSync(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId);
             return;
         }
     }
@@ -520,13 +522,14 @@ class ActionReport {
      * @version 2.0
      * @since 2026/03/06
      * @date 2026/03/08
-     * @param {File} archive Archivo que se enviará al backend cuando el navegador produzca el evento sync y envíe la petición al backend. 
+     * @param {File} archive Archivo que se enviará al backend cuando el navegador produzca el evento sync y envíe la petición al backend.
+     * @param {HTMLElement} containerArchives Elemento del formulario donde se mostraran los archivos subidos.
      * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
-     * @param {HTMLIElement} checkId Elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente.
-     * @param {HTMLSpanElement} spinnerId Elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia.
-     * @param {HTMLIElement} savedIconId Elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
+     * @param {string} checkId Id del elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente.
+     * @param {string} spinnerId Id del elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia.
+     * @param {string} savedIconId Id del elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
      */
-    static async sendEvidenceWithBackgroundSync(archive, archiveItemElement, checkId, spinnerId, savedIconId) {
+    static async sendEvidenceWithBackgroundSync(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId) {
 
         if (navigator.serviceWorker.controller) {
 
@@ -583,12 +586,12 @@ class ActionReport {
      * @date 2026/03/08
      * @param {HTMLDivElement} riskTypesContainer Elemento HTML en el que se renderizan o dibujan los tipos de riesgo que puede selecciona el usuario (empledo) para describir su reporte.
      * @param {HTMLTextAreaElement} riskDescriptionTextarea Elemento HTML que representa un textarea en la que el usuario (empleado) escribe la descripción del riesgo a reportar (opcional).
-     * @param {HTMLDivElement} filesContainer Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
+     * @param {HTMLDivElement} containerArchives Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
      * @param {string} apiURL La url del endpoint del backend que espera recibir por medio del método POST el reporte con su información.
      * @param {MouseEvent} event Evento del mouse (click) que se dispara cuando el usuario da click sobre el botón de "Enviar reporte".
      * @returns {void} No retorna un valor.
      */
-    static async sendReport(riskTypesContainer, riskDescriptionTextarea, filesContainer, apiURL, event) {
+    static async sendReport(riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, apiURL, event) {
 
         const selectedRiskType = riskTypesContainer.querySelector("input[type='radio']:checked");
         if (!selectedRiskType) {
@@ -607,7 +610,7 @@ class ActionReport {
 
         const requestBody = {
             uuid: ActionReport.reportUUID,
-            riskType: selectedRiskType.value,
+            riskType: parseInt(selectedRiskType.value),
             riskDescription: riskDescription,
             userLocation: userLocation
         };
@@ -631,25 +634,33 @@ class ActionReport {
                     //Limpiar y reiniciar los campos y variables
                     riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
                     riskDescriptionTextarea.value = "";
+                    riskDescriptionModalCharacterCount.innerText = "";
+                    riskDescriptionPreview.innerText = "";
                     ActionReport.multipleArchives = [];
-                    ActionReport.userLocation = null;
+                    ActionReport.setUserLocation();
                     ActionReport.setReportUUID();
-                    filesContainer.innerHTML = "";
+                    containerArchives.innerHTML = "";
                     
                     renderSuccessModal("Exito!", "El reporte se envió correctamente!");
+                    return;
+                
+                } else {
+
+                    console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
+                    ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
                     return;
                 }
 
             } catch (error) {
 
                 console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
-                ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer);
+                ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
                 return;
             }
         } else {
 
             console.error("No tienes internet! Se intentará enviar el reporte más tarde.");
-            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer);
+            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
             return;
         }
     }
@@ -663,10 +674,10 @@ class ActionReport {
      * @param {Object} requestBody Objeto literal que luego se convierte a formato JSON que representa el request body de la petición enviada para registrar el reporte.
      * @param {HTMLDivElement} riskTypesContainer Elemento HTML en el que se renderizan o dibujan los tipos de riesgo que puede selecciona el usuario (empledo) para describir su reporte.
      * @param {HTMLTextAreaElement} riskDescriptionTextarea Elemento HTML que representa un textarea en la que el usuario (empleado) escribe la descripción del riesgo a reportar (opcional).
-     * @param {HTMLDivElement} filesContainer Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
+     * @param {HTMLDivElement} containerArchives Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
      * @returns {void} No retorna un valor.
      */
-    static async sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, filesContainer) {
+    static async sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives) {
 
         if (navigator.serviceWorker.controller) {
 
@@ -684,10 +695,12 @@ class ActionReport {
 
             riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
             riskDescriptionTextarea.value = "";
+            riskDescriptionModalCharacterCount.innerText = "";
+            riskDescriptionPreview.innerText = "";
             ActionReport.multipleArchives = [];
-            ActionReport.userLocation = null;
+            ActionReport.setUserLocation();
             ActionReport.setReportUUID();
-            filesContainer.innerHTML = "";
+            containerArchives.innerHTML = "";
             
             renderSuccessModal("Éxito!", "Tu reporte se enviará cuando tengas conexión.");
             return;
@@ -695,6 +708,33 @@ class ActionReport {
         } else {
 
             console.error("El service worker no está listo! Intenta recargar la página.");
+        }
+    }
+
+    static async deleteEvidence(archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL, event) {
+
+        try {
+
+            const response = await fetch(
+                `${deleteEvidenceApiURL}/${evidenceId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (response.ok) {
+
+                ActionReport.multipleArchives.splice(ActionReport.indexOf(archive, 1));
+                containerArchives.removeChild(archiveItemElement);
+            
+            } else {
+
+                throw new Error("No se pudo eliminar la evidencia!");
+            }
+
+        } catch (error) {
+
+            console.error(error);
         }
     }
 }

@@ -3,37 +3,37 @@
         {
             "id": 1,
             "name": "Riesgo mecánico",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 2,
             "name": "Riesgo por incendio",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 3,
             "name": "Riesgo químico",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 4,
             "name": "Riesgo locativo",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 5,
             "name": "Riesgo por ruido",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 6,
             "name": "Riesgo por iluminación",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         },
         {
             "id": 7,
             "name": "Riesgo por ergonomía",
-            "image": "https://placehold.co/48x48/yellow/black"
+            "image": "https://placehold.co/100x100/yellow/black"
         }
     ]
 }

@@ -1,6 +1,6 @@
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v1";
+const VERSION = "v2";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
@@ -216,7 +216,7 @@ const uploadCachedEvidences = async () => {
       });
     } else {
 
-      throw new Error("No se pudo enviar la evidencia, se intentará más tarde");
+      throw new Error("No se pudo enviar la evidencia, se intentará más tarde.");
     }
   }
   

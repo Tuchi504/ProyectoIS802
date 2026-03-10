@@ -18,6 +18,7 @@ class ReportForm extends HTMLElement {
         const reportFormContainerId = this.getAttribute('data-report-form-container-id');
         const reportsPostApiURL = this.getAttribute('data-api-url-reports-post');
         const reportEvidencesPostApiUrl = this.getAttribute('data-api-url-report-evidences-post');
+        const deleteEvidenceApiUrl = this.getAttribute('data-api-url-delete-evidence');
         const riskTypesContainerId = this.getAttribute('data-risk-types-container-id');
         const riskDescriptionModalButtonId = this.getAttribute('data-risk-description-modal-button-id');
         const riskDescriptionPreviewId = this.getAttribute('data-risk-description-preview-id');
@@ -29,65 +30,50 @@ class ReportForm extends HTMLElement {
         const sendReportButtonId = this.getAttribute('data-send-report-button-id');
 
         this.outerHTML = `
-<div class="row justify-content-center">
-    <div class="col-12 col-md-10 col-lg-8 col-xl-6">
-        <div class="d-flex justify-content-center justify-content-sm-end gap-1 mb-2">
-            <button id="${landingButtonId}" class="btn btn-xs btn-outline-secondary py-0">Landing</button>
-            <button id="${helpButtonId}" class="btn btn-xs btn-outline-secondary py-0">Ayuda</button>
-            <button id="${loginButtonId}" class="btn btn-xs btn-primary py-0 px-2">Iniciar sesión</button>
+<div class="w-100 form-outer-wrapper">
+    <div class="d-flex justify-content-center gap-1 mb-2">
+        <button id="${landingButtonId}" class="btn btn-xs btn-outline-secondary py-0">Landing</button>
+        <button id="${helpButtonId}" class="btn btn-xs btn-outline-secondary py-0">Ayuda</button>
+        <button id="${loginButtonId}" class="btn btn-xs btn-primary py-0 px-2">Iniciar sesión</button>
+    </div>
+    <div data-api-url-reports-post="${reportsPostApiURL}" data-api-url-report-evidences-post="${reportEvidencesPostApiUrl}" data-api-url-delete-evidence="${deleteEvidenceApiUrl}" id="${reportFormContainerId}" class="border rounded-3 shadow-sm p-2 bg-white">
+        <div class="text-center mb-1">
+            <h2 class="h4 fw-bold mb-0">Reporte Anónimo</h2>
         </div>
-        <div data-api-url-reports-post="${reportsPostApiURL}" data-api-url-report-evidences-post="${reportEvidencesPostApiUrl}" id="${reportFormContainerId}" class="border rounded-3 shadow-sm p-3 bg-white">
-            <div class="row text-center mb-1">
-                <h2 class="h6 fw-bold mb-0">Reporte Anónimo</h2>
+        <p class="small mb-1">Tipo de riesgo:</p>
+        <div id="${riskTypesContainerId}" class="risk-types-grid mb-1"></div>
+        <div class="text-center mb-2">
+            <button id="${riskDescriptionModalButtonId}" class="btn btn-xs btn-secondary py-0">Ingresar descripción (opcional)</button>
+            <p id="${riskDescriptionPreviewId}" class="small mb-1"></p>
+        </div>
+        <div>
+            <p class="small mb-1">Evidencias:</p>
+            <div id="${filesContainerId}" class="border border-1 shadow-sm overflow-auto mb-1"></div>
+        </div>
+        <div class="d-flex justify-content-evenly w-100">
+            <div class="buttons evidence-input">
+                <label for="${fileInputId}" class="bi bi-upload">
+                    <input type="file" id="${fileInputId}" accept=".pdf,.doc,.docx,.txt,.odf" multiple hidden>
+                </label>
             </div>
-            <div class="row">
-                <div class="col">
-                    <p class="small mb-1">Tipo de riesgo:</p>
-                </div>
+            <div class="buttons evidence-input">
+                <label for="${imageInputId}" class="bi bi-camera">
+                    <input type="file" id="${imageInputId}" accept="image/*" capture="environment" multiple hidden>
+                </label>
             </div>
-            <div id="${riskTypesContainerId}" class="row gx-1 mt-0 d-flex justify-content-center"></div>
-            <div class="row mb-2">
-                <div class="col">
-                    <!--botón opcional-->
-                    <div class="text-center">
-                        <button id="${riskDescriptionModalButtonId}" class="btn btn-xs btn-secondary py-0">Ingresar descripción (opcional)</button>
-                    </div>
-                    <p id="${riskDescriptionPreviewId}" class="small mb-1"></p>
-                </div>
+            <div class="buttons evidence-input">
+                <label for="${videoInputId}" class="bi bi-camera-video">
+                    <input type="file" id="${videoInputId}" accept="video/*" capture="environment" multiple hidden>
+                </label>
             </div>
-            <div class="row mt-1">
-                <div class="col">
-                    <p class="small mb-1">Evidencias:</p>
-                    <div id="${filesContainerId}" class="border border-1 shadow-sm overflow-auto mb-1"></div>
-                </div>
+            <div class="buttons evidence-input">
+                <label for="${audioInputId}" class="bi bi-mic">
+                    <input type="file" id="${audioInputId}" accept="audio/*" capture="user" multiple hidden>
+                </label>
             </div>
-            <div class="d-flex justify-content-evenly w-100">
-                <div class="buttons evidence-input">
-                    <label for="${fileInputId}" class="bi bi-upload">
-                        <input type="file" id="${fileInputId}" accept=".pdf,.doc,.docx,.txt,.odf" multiple hidden>
-                    </label>
-                </div>
-                <div class="buttons evidence-input">
-                    <label for="${imageInputId}" class="bi bi-camera">
-                        <input type="file" id="${imageInputId}" accept="image/*" capture="environment" multiple hidden>
-                    </label>
-                </div>
-                <div class="buttons evidence-input">
-                    <label for="${videoInputId}" class="bi bi-camera-video">
-                        <input type="file" id="${videoInputId}" accept="video/*" capture="environment" multiple hidden>
-                    </label>
-                </div>
-                <div class="buttons evidence-input">
-                    <label for="${audioInputId}" class="bi bi-mic">
-                        <input type="file" id="${audioInputId}" accept="audio/*" capture="user" multiple hidden>
-                    </label>
-                </div>
-            </div>
-            <div class="row text-center mt-2">
-                <div class="col">
-                    <button id="${sendReportButtonId}" type="submit" class="btn btn-primary w-50">Enviar reporte</button>
-                </div>
-            </div>
+        </div>
+        <div class="text-center mt-2">
+            <button id="${sendReportButtonId}" type="submit" class="btn btn-primary w-50">Enviar reporte</button>
         </div>
     </div>
 </div>
