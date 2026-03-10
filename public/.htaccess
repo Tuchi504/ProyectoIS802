@@ -1,0 +1,7 @@
+<Limit DELETE>
+    Allow from all
+</Limit>
+
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+</IfModule>

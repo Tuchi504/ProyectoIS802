@@ -724,7 +724,7 @@ class ActionReport {
 
             if (response.ok) {
 
-                ActionReport.multipleArchives.splice(ActionReport.indexOf(archive, 1));
+                ActionReport.multipleArchives.splice( ActionReport.multipleArchives.indexOf(archive, 1));
                 containerArchives.removeChild(archiveItemElement);
             
             } else {
