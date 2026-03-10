@@ -46,7 +46,7 @@ class EvidenceProcces {
         }
 
         $nameFileS3 = $this->generateN->generateName($nameOriginal, $type);
-         echo $id;
+        
         $isUploaded = $this->s3->uploadFile($tmpPath, $nameFileS3, $category);
         
         if ($isUploaded) {

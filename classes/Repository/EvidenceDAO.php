@@ -26,8 +26,7 @@ class EvidenceDAO {
                  $this->con->closeConnection();
                 return [
                     "status" => true,
-                    "message" => "Evidencia guardada correctamente",
-                    "idEvidencia" => $row["id_report_evidence"]
+                    "evidenceId" => $row["id_report_evidence"]
                 ];
             } else {
                 return  Response::errorMessage(false,"No se pudo obtner el ID");
