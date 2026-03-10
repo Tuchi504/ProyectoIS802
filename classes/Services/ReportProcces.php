@@ -5,6 +5,7 @@ class ReportProcces{
 
     public function saveReport(array $data,string $userAgent) : array {
 
+
         if (empty($data["uuid"])) {
         return Response::errorMessage(false, "El ID único es obligatorio");
     }
@@ -17,12 +18,13 @@ class ReportProcces{
         $description = Validator::clearHTML($description);
         $risk = (int)$data["riskType"];
         $location = $data["userLocation"];
-        $location = $location["longitude"].",".$location["latitude"];
+        $longuitude = (float)$location["longitude"];
+        $latitude = (float)$location["latitude"];
+
         $uuid = $data["uuid"];
         $date = date("Y-m-d H:i:s");
-    
         $reporteDAO = new ReportDAO();
-        return $reporteDAO->saveREport($uuid,$date,$description,$userAgent,$location,$risk);
+        return $reporteDAO->saveReport($uuid,$description,$userAgent,$risk,$longuitude,$latitude);
 
     }
 }

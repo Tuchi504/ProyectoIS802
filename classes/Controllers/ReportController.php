@@ -1,6 +1,7 @@
 <?php 
 
 include_once __DIR__."/../Services/ReportProcces.php";
+include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Controlador encargado de recibir y coordinar el procesamiento de evidencias individuales.
@@ -26,9 +27,9 @@ class ReportController {
             try {
             $userAgent = $_SERVER["HTTP_USER_AGENT"];
             $data = json_decode(file_get_contents("php://input"),true);
-            $this->reportService->saveReport($data,$userAgent);
+            echo json_encode( $this->reportService->saveReport($data,$userAgent));
             }catch(Throwable $e){
-
+              echo json_encode( Response::errorMessage(false,$e->getMessage()));
             }
         }else{
            echo Response::errorMethod();
