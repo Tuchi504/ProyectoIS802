@@ -20,7 +20,6 @@ class ReportProcces{
         $location = $data["userLocation"];
         $longuitude = (float)$location["longitude"];
         $latitude = (float)$location["latitude"];
-
         $uuid = $data["uuid"];
         $date = date("Y-m-d H:i:s");
         $reporteDAO = new ReportDAO();

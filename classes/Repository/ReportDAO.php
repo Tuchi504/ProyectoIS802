@@ -20,13 +20,15 @@ class ReportDAO{
         $row = $result->fetch_assoc();
         
         if ($row) {
-            return Response::errorMessage($row["id_report"],$row["id_report"]);
+            return [
+            "idReport"=>$row["id_report"]
+        ];
         }
 
         return Response::errorMessage(false,"No se recibió respuesta del servidor");
 
     } catch (Throwable $e) {
-        return ["status" => false, "message" => "Error en BD: " . $e->getMessage()];
+        return ["status" => false,"message" => "Error en BD: ".$e->getMessage()];
     }
 }
 
