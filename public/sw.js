@@ -197,7 +197,7 @@ const uploadCachedEvidences = async () => {
 
     const response = await fetch(
 
-      "/api/report-evidences/post",
+      "/api/report-evidences/post/",
       {
         method: "POST",
         body: formData
@@ -259,7 +259,7 @@ const uploadCachedReports = async () => {
     const requestBody = await reportResponse.json();
 
     const response = await fetch(
-      "/api/reports/post",
+      "/api/reports/post/",
       {
         method: "POST",
         body: JSON.stringify(requestBody)

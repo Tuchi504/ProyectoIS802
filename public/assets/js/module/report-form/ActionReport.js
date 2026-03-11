@@ -745,7 +745,7 @@ class ActionReport {
         try {
 
             const response = await fetch(
-                `${deleteEvidenceApiURL}/${evidenceId}`,
+                `${deleteEvidenceApiURL}${evidenceId}`,
                 {
                     method: "DELETE"
                 }
