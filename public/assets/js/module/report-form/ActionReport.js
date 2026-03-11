@@ -605,9 +605,6 @@ class ActionReport {
      */
     static async sendReport(riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, apiURL, event) {
 
-        const sendReportButton = event.target;
-        sendReportButton.disabled = true;
-
         const selectedRiskType = riskTypesContainer.querySelector("input[type='radio']:checked");
         if (!selectedRiskType) {
             renderErrorToast("No se seleccionó ningún tipo de riesgo!");
@@ -620,6 +617,9 @@ class ActionReport {
             renderErrorToast("Al menos debe haber una evidencia!");
             return;
         }
+
+        const sendReportButton = event.target;
+        sendReportButton.disabled = true;
 
         const userLocation = ActionReport.userLocation;
 
