@@ -20,7 +20,7 @@ class ReportDAO{
         $row = $result->fetch_assoc();
         
         if ($row) {
-            return [
+            return ["status"=>true,
             "idReport"=>$row["id_report"]
         ];
         }
