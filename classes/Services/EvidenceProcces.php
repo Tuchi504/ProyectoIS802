@@ -32,9 +32,9 @@ class EvidenceProcces {
         }
 
         if (!ValidatorEvidence::isValidSize($size)) {
-            return Response::errorMessage(false, "El archivo excede el límite de MB");
-        }
-
+    // Esto te dirá cuánto pesa el archivo y cuánto permite tu sistema
+    return Response::errorMessage(false, "El archivo de ($size bytes) excede el límite permitido de (" . Configurations::MAX_FILE_SIZE . " bytes)");
+}
         if (!ValidatorEvidence::isValidMimeType($tmpPath, $type)) {
             return Response::errorMessage(false, "El contenido real del archivo no coincide con su tipo.");
         }

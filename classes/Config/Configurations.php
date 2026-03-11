@@ -1,6 +1,6 @@
 <?php
 class Configurations{
-    public const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    public const MAX_FILE_SIZE = 50 * 1024 * 1024;
     public const MIN_IMG_WIDTH = 50;  
     public const MIN_IMG_HEIGHT = 50; 
     public const FORMATS_EVIDENCE = [
