@@ -1,6 +1,7 @@
 <?php 
 
 include_once __DIR__."/../Services/EvidenceProcces.php";
+include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Controlador encargado de recibir y coordinar el procesamiento de evidencias individuales.
@@ -12,45 +13,48 @@ class EvidenceController {
 
     private $evidenceService;
 
-    /**
-     * Constructor que inicializa el servicio de procesamiento de evidencias.
-     */
     public function __construct() {
-        // Este servicio coordinará al validador, generador de nombres y S3
         $this->evidenceService = new EvidenceProcces();
     }
-
+    
     public function saveEvidence() {
+        
         header("Content-Type: application/json");
 
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             try {
-                if(isset($_FILES['evidence'])) {
-                    
-                    $fileData = $_FILES['evidence'];
+                if(isset($_FILES['evidenceArchive'])) {
+                    $id = $_POST['reportUUID'];
+                   
+                    $fileData = $_FILES['evidenceArchive'];
 
-                    $result = $this->evidenceService->processEvidence($fileData);
-                    
+                    $result = $this->evidenceService->processEvidence($fileData,$id);
                     echo json_encode($result);
 
                 } else {
-                    echo json_encode([
-                        "status" => false, 
-                        "message" => "No se recibió ninguna evidencia"
-                    ]);
+                    echo json_encode(Response::errorMessage(false,"No se recibieron evidencias"));
                 }
 
             } catch (Throwable $e) {
-                echo json_encode([
-                    "status" => false, 
-                    "message" => "Error  "
-                    ]);
+                echo json_encode(Response::errorMessage(false,"Error ".$e->getMessage()));
             }
         } else {
-            echo json_encode([
-                "status" => false, 
-                "message" => "Método no permitido"
-            ]);
+            echo Response::errorMethod();
+        }
+    }
+
+    public function deleteEvidence() {
+        header("Content-Type: application/json");
+
+        try{
+            if ($_SERVER["REQUEST_METHOD"] == "DELETE") {
+                $idEvidencia = $_GET["id"];
+                $result = $this->evidenceService->deletEvidencia($idEvidencia);
+                echo json_encode($result);
+            }
+    
+        }catch(Throwable $e){
+            echo json_encode(Response::errorMessage(false,"Error"));
         }
     }
 }

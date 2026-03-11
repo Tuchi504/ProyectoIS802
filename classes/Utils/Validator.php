@@ -18,7 +18,7 @@ class Validator {
      * @param string $email La dirección de correo electrónico a validar.
      * @return bool Retorna true si el formato es válido, de lo contrario false.
      */
-    public function isEmail(string $email) : bool {
+    public static function isEmail(string $email) : bool {
         $pattern = "/^[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)*@[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)*\.[a-zA-Z]{2,5}$/";
         return (bool) preg_match($pattern, $email);
     }
@@ -31,7 +31,7 @@ class Validator {
      * @param string $text El texto original que puede contener etiquetas o caracteres no deseados.
      * @return string El texto procesado y limpio de marcas HTML.
      */
-    public function clearHTML(string $text) : string {
+    public static function clearHTML(string $text) : string {
 
         $pattern = "/(<[!\/]?\w*(\s\w+(=[\"`][^\"`]*[\"`])?)*\s?>|([`\":;]+))/";
         
