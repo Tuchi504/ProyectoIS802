@@ -1,6 +1,9 @@
 import ReportValidator from "./ReportValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
+import Reportform from "../../../../views/report-form.js";
+import Home from "../../../../views/home.js";
+import Helppage from "../../../../views/help-page.js";
 
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
@@ -764,6 +767,28 @@ class ActionReport {
             console.error(error);
         }
     }
+
+    static indexRoutes(nombre_ruta,mainContainer, event){
+        mainContainer.innerHTML = '';
+
+        switch(nombre_ruta){
+            case '#/home':{
+                return mainContainer.appendChild(Home());
+            }
+            case '#/help-page':{
+                return mainContainer.appendChild(Helppage());
+            }
+            case '#/report-form': 
+                mainContainer.appendChild(Reportform());
+                break;
+            default:
+                return console.log('40444');
+        }
+
+    }
+
+
+
 }
 
 export default ActionReport;

@@ -63,3 +63,7 @@ window.addEventListener("load", () => {
         );
     }
 });
+
+window.addEventListener('hashchange', () => {
+    ActionReport.indexRoutes(window.location.hash,containerSPA);
+});
