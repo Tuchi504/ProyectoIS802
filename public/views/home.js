@@ -1,6 +1,14 @@
 export default () => {
     let view_home = `
-        <h1>Holaaaaaa</h1>
+        <landing-page
+        data-image-previous-id="imgPREV"
+        data-image-next-id="imgNEXT"
+        data-image-central-id="imgRisk"
+        data-button-prev-id="buttonPrev"
+        data-button-next-id="buttonNext"
+        data-text-title-risk-id="titleRisk"
+        data-text-description-risk-id="descriptionRisk"
+    ></landing-page> 
     `;
 
     let div = document.createElement("div");
