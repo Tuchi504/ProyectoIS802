@@ -42,7 +42,7 @@ class ReportForm extends HTMLElement {
         </div>
         <p class="small mb-1">Tipo de riesgo:</p>
         <div id="${riskTypesContainerId}" class="risk-types-grid mb-1"></div>
-        <div class="text-center mb-2">
+        <div class="text-center mt-2 mb-2">
             <button id="${riskDescriptionModalButtonId}" class="btn btn-xs btn-secondary py-0">Ingresar descripción (opcional)</button>
             <p id="${riskDescriptionPreviewId}" class="small mb-1"></p>
         </div>

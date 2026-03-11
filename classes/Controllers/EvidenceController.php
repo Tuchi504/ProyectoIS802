@@ -32,7 +32,7 @@ class EvidenceController {
                     echo json_encode($result);
 
                 } else {
-                    echo json_encode(Response::errorMessage(false,"no se recibieron evidencias"));
+                    echo json_encode(Response::errorMessage(false,"No se recibieron evidencias"));
                 }
 
             } catch (Throwable $e) {

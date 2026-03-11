@@ -1,7 +1,7 @@
 {
   "name": "SIVISO: Sistema de Vigilancia y Seguridad Ocupacional",
   "short_name": "SIVISO",
-  "description": "Plataforma ágil de gestión de riesgos ocupacionales y reportes anónimos. Optimiza la seguridad industrial mediante la resolución iterativa de casos y auditoría de cumplimiento en tiempo real.",
+  "description": "Sistema de reportes anónimos de riesgos ocupacionales. Optimiza la seguridad industrial mediante la resolución iterativa y seguimiento de casos.",
   "start_url": "./index.html",
   "theme_color": "#eeffee",
   "background_color": "#eeffee",

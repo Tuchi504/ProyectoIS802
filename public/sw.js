@@ -20,6 +20,13 @@ const APP_STATIC_RESOURCES = [
   "/assets/fonts/bootstrap-icons.woff2",
   "/assets/icon/siviso.ico",
   "/assets/img/siviso512-512.png",
+  "/assets/img/risk-types/chemical-risk.jpeg",
+  "/assets/img/risk-types/ergonomic-risk.jpeg",
+  "/assets/img/risk-types/fire-risk.jpeg",
+  "/assets/img/risk-types/light-risk.jpeg",
+  "/assets/img/risk-types/local-risk.jpeg",
+  "/assets/img/risk-types/mechanical-risk.jpeg",
+  "/assets/img/risk-types/noise-risk.jpeg",
   "/assets/screenshots/desktop.png",
   "/assets/screenshots/mobile.png",
   "/assets/js/bootstrap/bootstrap.bundle.min.js",
@@ -199,21 +206,33 @@ const uploadCachedEvidences = async () => {
 
     if (response.ok) {
 
-      await cache.delete(metadataRequest);
-      await cache.delete(archiveRequest);
+      const data = await response.json();
 
-      const clients = await self.clients.matchAll();
+      const status = data.status;
 
-      clients.forEach(client => {
+      if (status===true) {
+        
+        await cache.delete(metadataRequest);
+        await cache.delete(archiveRequest);
 
-        client.postMessage(
-          {
-            type: "SYNC_EVIDENCES_UPLOAD_SUCCESS",
-            name: metadata.name,
-            uuid: metadata.uuid
-          }
-        );
-      });
+        const clients = await self.clients.matchAll();
+
+        clients.forEach(client => {
+
+          client.postMessage(
+            {
+              type: "SYNC_EVIDENCES_UPLOAD_SUCCESS",
+              name: metadata.name,
+              uuid: metadata.uuid
+            }
+          );
+        });
+      
+      } else {
+
+        console.error(data.message);
+      }
+
     } else {
 
       throw new Error("No se pudo enviar la evidencia, se intentará más tarde.");
@@ -249,19 +268,29 @@ const uploadCachedReports = async () => {
 
     if (response.ok) {
 
-      await cache.delete(reportRequest);
+      const data = await response.json();
 
-      const clients = await self.clients.matchAll();
+      const status = data.status;
 
-      clients.forEach(client => {
+      if (status===true) {
+        await cache.delete(reportRequest);
 
-        client.postMessage(
-          {
-            type: "SYNC_REPORTS_UPLOAD_SUCCESS",
-            uuid: requestBody.uuid
-          }
-        );
-      });
+        const clients = await self.clients.matchAll();
+
+        clients.forEach(client => {
+
+          client.postMessage(
+            {
+              type: "SYNC_REPORTS_UPLOAD_SUCCESS",
+              uuid: requestBody.uuid
+            }
+          );
+        });
+
+      } else {
+
+        console.error(data.message);
+      } 
     } else {
       
       throw new Error("No se pudo enviar el reporte! Se intentará más tarde.");

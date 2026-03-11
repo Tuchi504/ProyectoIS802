@@ -28,9 +28,9 @@ class ArchiveItem extends HTMLElement {
         <i id="${checkId}" class="bi bi-check-circle-fill text-success me-2 d-none"></i>
         <span id="${spinnerId}" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
         <i id="${savedIconId}" class="bi bi-floppy-fill text-success me-2 d-none"></i>
-        <span>${fileName.length > 20 ? fileName.substring(0, 10) + '...' + fileName.substring(fileName.length - 10) : fileName}</span>
+        <span>${fileName.length > 25 ? fileName.substring(0, 12) + '...' + fileName.substring(fileName.length - 12) : fileName}</span>
     </div>
-    <button id=${deleteEvidenceButtonId} type="button" class="btn-close d-none" aria-label="Close"></button>
+    <button id=${deleteEvidenceButtonId} type="button" class="btn-close" aria-label="Close" disabled></button>
 </div>
         `;
     }

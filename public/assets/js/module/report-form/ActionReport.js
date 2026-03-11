@@ -487,18 +487,27 @@ class ActionReport {
 
                     const data = await response.json();
 
-                    const evidenceId = data.evidenceId;
+                    const status = data.status;
 
-                    const check = archiveItemElement.querySelector(`#${checkId}`);
-                    const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
-                    const deleteButton = archiveItemElement.querySelector(`#${deleteEvidenceButtonId}`);
+                    if (status===true) {
 
-                    deleteButton.addEventListener("click", ActionReport.deleteEvidence.bind(null, archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL));
+                        const evidenceId = data.evidenceId;
+
+                        const check = archiveItemElement.querySelector(`#${checkId}`);
+                        const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
+                        const deleteButton = archiveItemElement.querySelector(`#${deleteEvidenceButtonId}`);
+
+                        deleteButton.addEventListener("click", ActionReport.deleteEvidence.bind(null, archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL));
+                        
+                        deleteButton.disabled = false;
+                        check.classList.remove('d-none');
+                        spinner.classList.add('d-none');
+                        return;
                     
-                    deleteButton.classList.remove("d-none");
-                    check.classList.remove('d-none');
-                    spinner.classList.add('d-none');
-                    return;
+                    } else {
+
+                        console.error(data.message);
+                    }
                 }
 
             } catch (error) {
@@ -631,19 +640,28 @@ class ActionReport {
 
                 if (response.ok) {
 
-                    //Limpiar y reiniciar los campos y variables
-                    riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
-                    riskDescriptionTextarea.value = "";
-                    riskDescriptionModalCharacterCount.innerText = "";
-                    riskDescriptionPreview.innerText = "";
-                    ActionReport.multipleArchives = [];
-                    ActionReport.setUserLocation();
-                    ActionReport.setReportUUID();
-                    containerArchives.innerHTML = "";
+                    const data = await response.json();
+
+                    const status = data.status;
+
+                    if (status===true) {
+                        riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
+                        riskDescriptionTextarea.value = "";
+                        riskDescriptionModalCharacterCount.innerText = "";
+                        riskDescriptionPreview.innerText = "";
+                        ActionReport.multipleArchives = [];
+                        ActionReport.setUserLocation();
+                        ActionReport.setReportUUID();
+                        containerArchives.innerHTML = "";
+                        
+                        renderSuccessModal("Exito!", "El reporte se envió correctamente!");
+                        return;
                     
-                    renderSuccessModal("Exito!", "El reporte se envió correctamente!");
-                    return;
-                
+                    } else {
+
+                        console.error(data.message);
+                    }
+
                 } else {
 
                     console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
@@ -724,9 +742,18 @@ class ActionReport {
 
             if (response.ok) {
 
-                ActionReport.multipleArchives.splice( ActionReport.multipleArchives.indexOf(archive, 1));
-                containerArchives.removeChild(archiveItemElement);
-            
+                const data = await response.json();
+                const status = data.status;
+
+                if (status===true) {
+
+                    ActionReport.multipleArchives.splice( ActionReport.multipleArchives.indexOf(archive, 1));
+                    containerArchives.removeChild(archiveItemElement);
+                } else {
+                    
+                    console.error(data.message);
+                }
+
             } else {
 
                 throw new Error("No se pudo eliminar la evidencia!");

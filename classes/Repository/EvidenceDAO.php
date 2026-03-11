@@ -29,7 +29,7 @@ class EvidenceDAO {
                     "evidenceId" => $row["id_report_evidence"]
                 ];
             } else {
-                return  Response::errorMessage(false,"No se pudo obtner el ID");
+                return Response::errorMessage(false,"No se pudo obtener el ID");
             }
         } catch (Throwable $e) {
             return Response::errorMessage(false,"Error".$e->getMessage());
