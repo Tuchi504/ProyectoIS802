@@ -686,7 +686,7 @@ class ActionReport {
         } else {
 
             console.error("No tienes internet! Se intentará enviar el reporte más tarde.");
-            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives), sendReportButton;
+            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, sendReportButton);
             return;
         }
     }
@@ -707,18 +707,6 @@ class ActionReport {
 
         if (navigator.serviceWorker.controller) {
 
-            navigator.serviceWorker.controller.postMessage(
-                {
-                    type: "SAVE_REPORT",
-                    payload: {
-                        uuid: requestBody.uuid,
-                        riskType: requestBody.riskType,
-                        riskDescription: requestBody.riskDescription,
-                        userLocation: requestBody.userLocation
-                    }
-                }
-            );
-
             riskTypesContainer.querySelector("input[type='radio']:checked").checked = false;
             riskDescriptionTextarea.value = "";
             riskDescriptionModalCharacterCount.innerText = "";
@@ -731,6 +719,19 @@ class ActionReport {
             sendReportButton.disabled = false;
             
             renderSuccessModal("Éxito!", "Tu reporte se enviará cuando tengas conexión.");
+
+            navigator.serviceWorker.controller.postMessage(
+                {
+                    type: "SAVE_REPORT",
+                    payload: {
+                        uuid: requestBody.uuid,
+                        riskType: requestBody.riskType,
+                        riskDescription: requestBody.riskDescription,
+                        userLocation: requestBody.userLocation
+                    }
+                }
+            );
+
             return;
 
         } else {

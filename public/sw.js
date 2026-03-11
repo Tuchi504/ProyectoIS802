@@ -1,6 +1,6 @@
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v2";
+const VERSION = "v3";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
