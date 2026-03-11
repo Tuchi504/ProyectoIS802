@@ -1,9 +1,9 @@
 import ReportValidator from "./ReportValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
-import Reportform from "../../../../views/report-form.js";
-import Home from "../../../../views/home.js";
-import Helppage from "../../../../views/help-page.js";
+import reportForm from "../../../../views/report-form.js";
+import home from "../../../../views/home.js";
+import helpPage from "../../../../views/help-page.js";
 
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
@@ -605,6 +605,9 @@ class ActionReport {
      */
     static async sendReport(riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, apiURL, event) {
 
+        const sendReportButton = event.target;
+        sendReportButton.disabled = true;
+
         const selectedRiskType = riskTypesContainer.querySelector("input[type='radio']:checked");
         if (!selectedRiskType) {
             renderErrorToast("No se seleccionó ningún tipo de riesgo!");
@@ -656,6 +659,8 @@ class ActionReport {
                         ActionReport.setUserLocation();
                         ActionReport.setReportUUID();
                         containerArchives.innerHTML = "";
+
+                        sendReportButton.disabled = false;
                         
                         renderSuccessModal("Exito!", "El reporte se envió correctamente!");
                         return;
@@ -668,20 +673,20 @@ class ActionReport {
                 } else {
 
                     console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
-                    ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
+                    ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, sendReportButton);
                     return;
                 }
 
             } catch (error) {
 
                 console.error("El servidor no se encuentra disponible! Se intentará enviar el reporte más tarde.");
-                ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
+                ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, sendReportButton);
                 return;
             }
         } else {
 
             console.error("No tienes internet! Se intentará enviar el reporte más tarde.");
-            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives);
+            ActionReport.sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives), sendReportButton;
             return;
         }
     }
@@ -698,7 +703,7 @@ class ActionReport {
      * @param {HTMLDivElement} containerArchives Elemento HTML en el que se dibujan o renderizan los archivos que sube el usuario (empleado) como evidencia para el reporte. 
      * @returns {void} No retorna un valor.
      */
-    static async sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives) {
+    static async sendReportWithBackgroundSync(requestBody, riskTypesContainer, riskDescriptionTextarea, riskDescriptionModalCharacterCount, riskDescriptionPreview, containerArchives, sendReportButton) {
 
         if (navigator.serviceWorker.controller) {
 
@@ -722,6 +727,8 @@ class ActionReport {
             ActionReport.setUserLocation();
             ActionReport.setReportUUID();
             containerArchives.innerHTML = "";
+
+            sendReportButton.disabled = false;
             
             renderSuccessModal("Éxito!", "Tu reporte se enviará cuando tengas conexión.");
             return;
@@ -773,22 +780,18 @@ class ActionReport {
 
         switch(nombre_ruta){
             case '#/home':{
-                return mainContainer.appendChild(Home());
+                return mainContainer.appendChild(home());
             }
             case '#/help-page':{
-                return mainContainer.appendChild(Helppage());
+                return mainContainer.appendChild(helpPage());
             }
             case '#/report-form': 
-                mainContainer.appendChild(Reportform());
+                mainContainer.appendChild(reportForm());
                 break;
             default:
                 return console.log('40444');
         }
-
     }
-
-
-
 }
 
 export default ActionReport;

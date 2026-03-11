@@ -11,7 +11,7 @@ const [
     descriptionRisk,
     buttonNxt,
     buttonPrev
-] = await renderLandingPage();
+] = renderLandingPage();
 
 
 buttonNxt.addEventListener("click", () => {

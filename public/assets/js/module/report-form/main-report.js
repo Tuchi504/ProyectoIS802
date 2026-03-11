@@ -64,6 +64,8 @@ window.addEventListener("load", () => {
     }
 });
 
+const appContainer = document.querySelector("main#app-container");
+
 window.addEventListener('hashchange', () => {
-    ActionReport.indexRoutes(window.location.hash,containerSPA);
+    ActionReport.indexRoutes(window.location.hash,appContainer);
 });

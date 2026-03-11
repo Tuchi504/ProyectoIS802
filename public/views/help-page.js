@@ -1,6 +1,6 @@
 export default () => {
     let view_help_page = `
-        <h1>Hola inestroza</h1>
+        <h1>Hola Ing. Inestroza</h1>
     `;
 
     let div = document.createElement("div");
