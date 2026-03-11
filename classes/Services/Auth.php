@@ -72,29 +72,6 @@ class Auth {
         $user = new User($email,$password);
         $result = $this->userDAO->validateUser($user);
 
-        if($result["status"]){
-            return $this->createSesion($user,$result);
-        }else{
-            return ["message"=>"Datos invalidos"];
-        }
-    }
-
-    /**
-     * Finaliza el proceso de autenticación iniciando la sesión global de PHP y 
-     * almacenando la información de identidad y permisos del usuario.
-     * @author agblandin@unah.hn
-     * @version 1.0
-     * @since 2026/03/01
-     * @param User $user Objeto modelo que contiene los datos del usuario.
-     * @param array $result Datos adicionales obtenidos del repositorio (permisos, estado).
-     * @return array Mensaje confirmando el éxito de la operación.
-     */
-    public function createSesion(User $user,array $result) : array {
-        session_start();
-        $_SESSION["user"] = $user->getEmail();
-        $_SESSION["auth"] = $result["status"];
-        $_SESSION["permissions"] = $result["permissions"];
-        
-        return ["message"=>"Bienvenido"];
+        return $result;
     }
 }

@@ -26,19 +26,35 @@ class AuthController{
     /**
      * Método que gestiona el inicio de sesión mediante una petición POST, procesando credenciales en formato JSON.
      * * @author agblandin@unah.hn
-     * @version 2.0
+     * @version 2.1
      * @since 2026/02/27
      * @date 2026/03/01
      */
-    public function authLogin() : void {
-        if($_SERVER["REQUEST_METHOD"] == "POST"){
+    public function authLogin(){
+        header("Content-Type: application/json");
 
+        if($_SERVER["REQUEST_METHOD"] == "POST"){
+            try{
             $data = json_decode(file_get_contents("php://input"),true);
+           
+            if(isset($data["email"]) && isset($data["password"])){
+                 
             $user = $data["email"];
             $password = $data["password"];
-           
-            header("Content-Type: application/json");
-            echo json_encode($this->authService->proccess($user,$password));
+                echo json_encode($this->authService->proccess($user,$password));
+            }else{
+                echo json_encode(["status"=>false,"message"=>"Datos vacios"]);
+            }
+
+            }catch(Throwable $e){
+             echo json_encode(["status"=>false,"message"=>"Formato incorrecto"]);
+        
+            }
+        }else {
+            echo json_encode([
+                "status" => false, 
+                "message" => "Método no permitido"
+            ]);
         }
         
     }

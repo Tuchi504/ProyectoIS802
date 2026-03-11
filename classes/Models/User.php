@@ -35,7 +35,7 @@ class User {
         return $this->email;
     }
 
-    /**
+    /*
      * Recupera la contraseña almacenada en la instancia.
      * @author agblandin@unah.hn
      * @version 1.0
