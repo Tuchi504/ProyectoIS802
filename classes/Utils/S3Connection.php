@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/../../vendor/autoload.php';
+require_once __DIR__."/../../vendor/aws/aws/aws-autoloader.php";
 require_once __DIR__."/../Utils/ValidatorEvidence.php";
 require_once __DIR__."/../Utils/EnviromentReader.php";
 
@@ -34,7 +34,7 @@ class S3ConnectionService {
             ],
         ]);
     } catch (Throwable $e){
-    
+   
     }
     }
     /**
@@ -55,7 +55,8 @@ class S3ConnectionService {
             ]);
             return true;
 
-        } catch (S3Exception $e) {
+        } catch (Throwable $e) {
+            
            return false;
     }
     }

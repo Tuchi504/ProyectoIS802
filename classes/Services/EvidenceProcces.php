@@ -26,15 +26,14 @@ class EvidenceProcces {
         $type = $fileData["type"];
        
         $category = $this->determineCategory($nameOriginal); 
-
+    
         if (!ValidatorEvidence::isCorrectExtension($nameOriginal, $category)) {
             return Response::errorMessage(false, "Extensión no permitida para la categoría:".$category);
         }
 
         if (!ValidatorEvidence::isValidSize($size)) {
-    // Esto te dirá cuánto pesa el archivo y cuánto permite tu sistema
-    return Response::errorMessage(false, "El archivo de ($size bytes) excede el límite permitido de (" . Configurations::MAX_FILE_SIZE . " bytes)");
-}
+            return Response::errorMessage(false, "El archivo de ($size bytes) excede el límite permitido de (".Configurations::MAX_FILE_SIZE." bytes)");
+        }
         if (!ValidatorEvidence::isValidMimeType($tmpPath, $type)) {
             return Response::errorMessage(false, "El contenido real del archivo no coincide con su tipo.");
         }
