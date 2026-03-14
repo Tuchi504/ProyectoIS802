@@ -14,12 +14,22 @@ const APP_STATIC_RESOURCES = [
   "/index.html",
   "/assets/css/bootstrap/bootstrap-icons.css",
   "/assets/css/bootstrap/bootstrap.min.css",
-  "/assets/css/report-form/report-form.css",
+  "/assets/css/report-form/style.css",
+  "/assets/css/landing-page/style.css",
+  "/assets/css/spa/style.css",
   "/assets/data/risk-types.data.json",
   "/assets/fonts/bootstrap-icons.woff",
   "/assets/fonts/bootstrap-icons.woff2",
   "/assets/icon/siviso.ico",
+  "/assets/img/siviso128-128.png",
   "/assets/img/siviso512-512.png",
+  "/assets/img/landing-page/risk_ergonomic.png",
+  "/assets/img/landing-page/risk_fire.png",
+  "/assets/img/landing-page/risk_light.png",
+  "/assets/img/landing-page/risk_local.png",
+  "/assets/img/landing-page/risk_mecanical.png",
+  "/assets/img/landing-page/risk_quimical.png",
+  "/assets/img/landing-page/risk_sound.png",
   "/assets/img/risk-types/chemical-risk.jpeg",
   "/assets/img/risk-types/ergonomic-risk.jpeg",
   "/assets/img/risk-types/fire-risk.jpeg",
@@ -30,14 +40,21 @@ const APP_STATIC_RESOURCES = [
   "/assets/screenshots/desktop.png",
   "/assets/screenshots/mobile.png",
   "/assets/js/bootstrap/bootstrap.bundle.min.js",
+  "/assets/js/module/spa/main.js",
+  "/assets/js/module/spa/SPARouter.js",
+  "/assets/js/module/spa/Navbar.js",
+  "/assets/js/module/spa/mount-report-form.js",
+  "/assets/js/module/spa/mount-landing-page.js",
+  "/assets/js/module/spa/mount-help-page.js",
   "/assets/js/module/report-form/ActionReport.js",
   "/assets/js/module/report-form/ActionRiskDescriptionModal.js",
   "/assets/js/module/report-form/archive-item.js",
-  "/assets/js/module/report-form/main-report.js",
   "/assets/js/module/report-form/report-form.js",
   "/assets/js/module/report-form/ReportValidator.js",
   "/assets/js/module/report-form/risk-type-item.js",
   "/assets/js/module/report-form/riskDescriptionModal.js",
+  "/assets/js/module/landing-page/landing-page.js",
+  "/assets/js/module/landing-page/ActionLandingPage.js",
   "/assets/js/module/utils/ErrorToast.js",
   "/assets/js/module/utils/SuccessModal.js"
 ];
@@ -80,6 +97,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
 
+  //Peticiones para SPA
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      caches.match("/index.html").then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        return fetch(event.request);
+      })
+    );
+    return;
+  }
+
+  // Peticiones de recursos estáticos
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {

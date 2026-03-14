@@ -1,0 +1,47 @@
+import SPARouter from "./SPARouter.js";
+import { registerNavbar } from "./Navbar.js";
+import { registerErrorToast } from "../utils/ErrorToast.js";
+import { registerSuccessModal } from "../utils/SuccessModal.js";
+import { registerRiskTypeItem } from "../report-form/risk-type-item.js";
+import { registerArchiveItem } from "../report-form/archive-item.js";
+import { registerRiskDescriptionModal } from "../report-form/riskDescriptionModal.js";
+import { registerReportForm } from "../report-form/report-form.js";
+import { registerLandingPage } from "../landing-page/landing-page.js";
+
+registerErrorToast();
+registerSuccessModal();
+registerRiskTypeItem();
+registerArchiveItem();
+registerRiskDescriptionModal();
+registerReportForm();
+registerLandingPage();
+registerNavbar();
+
+const routes = {
+    "/home": {
+        viewLoader: () => import("./mount-landing-page.js"),
+        css: "/assets/css/landing-page/style.css"
+    },
+    "/report-form": {
+        viewLoader: () => import("./mount-report-form.js"),
+        css: "/assets/css/report-form/style.css"
+    },
+    "/help": {
+        viewLoader: () => import("./mount-help-page.js"),
+        css: null
+    }
+};
+
+const router = new SPARouter(routes, "/report-form");
+
+window.addEventListener("DOMContentLoaded", () => {
+    router.handleRoute();
+});
+
+window.addEventListener("load", () => {
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js")
+            .then(() => console.log("Service worker registrado!"))
+            .catch(err => console.error("Error registrando SW:", err));
+    }
+});

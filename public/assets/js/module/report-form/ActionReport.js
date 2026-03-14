@@ -659,6 +659,16 @@ class ActionReport {
                         ActionReport.setUserLocation();
                         ActionReport.setReportUUID();
                         containerArchives.innerHTML = "";
+                        
+                        // Reset Wizard to Step 1
+                        const step1 = document.querySelector("#step-1-container");
+                        const step2 = document.querySelector("#step-2-container");
+                        const nextBtn = document.querySelector("#next-step-button");
+                        if (step1 && step2 && nextBtn) {
+                            step1.classList.replace('d-none', 'd-flex');
+                            step2.classList.replace('d-flex', 'd-none');
+                            nextBtn.disabled = true;
+                        }
 
                         sendReportButton.disabled = false;
                         
@@ -715,6 +725,16 @@ class ActionReport {
             ActionReport.setUserLocation();
             ActionReport.setReportUUID();
             containerArchives.innerHTML = "";
+
+            // Reset Wizard to Step 1
+            const step1 = document.querySelector("#step-1-container");
+            const step2 = document.querySelector("#step-2-container");
+            const nextBtn = document.querySelector("#next-step-button");
+            if (step1 && step2 && nextBtn) {
+                step1.classList.replace('d-none', 'd-flex');
+                step2.classList.replace('d-flex', 'd-none');
+                nextBtn.disabled = true;
+            }
 
             sendReportButton.disabled = false;
             
