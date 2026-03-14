@@ -2,6 +2,7 @@
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Models/User.php";
 include_once __DIR__."/../Repository/UserDAO.php";
+include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Clase de servicio encargada de la lógica de negocio para la autenticación de usuarios.
@@ -38,24 +39,23 @@ class Auth {
      */
     public function proccess(string $email,string $password) : array {
         
-        if (!empty($email) && !empty($password)) {
+        if (empty($email) || empty($password)){
+            return Response::errorMessage(false,"Llene todos los campos!");
+        }
 
             $email = $this->validator->clearHtml($email);
             $password = $this->validator->clearHtml($password);
             
-            if ($this->validator->isEmail($email)) {
-                
-                return $this->authUser($email,$password);
-                
-            } else {
-                
-                return ["message"=>"Formato de correo inválido!"];
+            if (!$this->validator->isEmail($email)){
+                return Response::errorMessage(false,"Formato de correo inválido!");
             }
-
-        } else {
-            
-            return ["message"=>"Llene todos los campos!"];
-        }
+                
+            $result=  $this->authUser($email,$password);
+            if ($result['status']) {
+               $this->createSession($result);
+            }
+                
+            return $result;
     }
 
     /**
@@ -73,5 +73,38 @@ class Auth {
         $result = $this->userDAO->validateUser($user);
 
         return $result;
+    }
+
+    /**
+     * Inicializa la sesión de PHP y almacena  datos  del usuario.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/03/14
+     * @param array $data Arreglo con la información dle usuario.
+     * @return void
+     */
+    private function createSession(array $data): void {
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $_SESSION['AUTH'] = true;
+        $_SESSION['USER_NAME'] = $data['name_user'];
+        $_SESSION['ROLE'] = $data['role'];
+        $_SESSION['PERMISSIONS'] = $data['permissions'];
+    }
+    
+    /**
+     * Finaliza la sesión actual elimina las variables de sesión y destruye los datos en el servidor.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/03/14
+     * @return void
+     */
+    public function deleteSession() : void {
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        session_unset();
+        session_destroy();
     }
 }

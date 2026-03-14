@@ -6,6 +6,12 @@ require_once __DIR__."/../Utils/EnviromentReader.php";
 use Aws\S3\S3Client;
 use Aws\S3\Exception\S3Exception;
 
+/**
+ * Servicio encargado de la gestión de archivos y conexión con Amazon S3.
+ * @version 1.5
+ * @since 2026/03/01
+ * @date 2026/03/14
+ */
 class S3ConnectionService {
     private $s3Client;
     private $bucketName;
@@ -15,35 +21,44 @@ class S3ConnectionService {
     private $secret;
     private $version;
 
-    public function  __construct(){
+    /**
+     * Constructor que inicializa las credenciales y el cliente de S3 desde el entorno.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/03/14
+     */
+    public function __construct(){
         
         try{
-        $this->data = EnviromentReader::read();
-        $this->bucketName = trim($this->data["BUCKET_NAME"]); 
-        $this->region = trim($this->data["REGION"]);
-        $this->key = trim($this->data['KEY']);
-        $this->secret = trim($this->data['SECRET']);
-        $this->version = trim($this->data['VERSION']);
+            $this->data = EnviromentReader::read();
+            $this->bucketName = trim($this->data["BUCKET_NAME"]); 
+            $this->region = trim($this->data["REGION"]);
+            $this->key = trim($this->data['KEY']);
+            $this->secret = trim($this->data['SECRET']);
+            $this->version = trim($this->data['VERSION']);
 
-        $this->s3Client = new S3Client([
-            'version'     => $this->version,
-            'region'      => $this->region,
-            'credentials' => [
-                'key'    => $this->key,
-                'secret' => $this->secret,
-            ],
-        ]);
-    } catch (Throwable $e){
-   
+            $this->s3Client = new S3Client([
+                'version'     => $this->version,
+                'region'      => $this->region,
+                'credentials' => [
+                    'key'    => $this->key,
+                    'secret' => $this->secret,
+                ],
+            ]);
+        } catch (Throwable $e){
+          throw new Exception("Error ".$e->getMessage());
+        }
     }
-    }
+
     /**
-     * Sube un archivo a S3.
+     * Sube un archivo físico al bucket configurado en S3.
      * @author agblandin@unah.hn
-     * @param string $tempPath Ruta temporal de PHP
-     * @param string $s3Key la ruta con el que se guardará en S3
-     * @param string $mimeType Tipo de archivo 
      * @version 1.2
+     * @since 2026/03/01
+     * @param string $tempPath Ruta temporal del archivo en el servidor PHP.
+     * @param string $s3Key Ruta de destino y nombre del archivo en S3.
+     * @param string $mimeType Tipo de contenido (MIME) del archivo.
+     * @return bool True si la subida fue exitosa, False en caso contrario.
      */
     public function uploadFile($tempPath, $s3Key, $mimeType) : bool {
         try {
@@ -56,23 +71,31 @@ class S3ConnectionService {
             return true;
 
         } catch (Throwable $e) {
-            
            return false;
-    }
+        }
     }
 
-      public function deleteEvidence(string $path) : array{
-      try{
-        $result = $this->s3Client->deleteObject(
-           [ "Bucket" => $this->bucketName,
-           "Key" => $path
-      ]);
-       if($result){
-        return Response::errorMessage(true,"Evidencia eliminada");
-       } 
-       return Response::errorMessage(false,"Fallo eliminacion enS3");
-      } catch(Throwable $e){
-       return Response::errorMessage(false,"Fallo intento de eliminación");
-      }
+    /**
+     * Elimina de forma permanente un objeto del bucket de S3.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/03/01
+     * @param string $path La llave o ruta del archivo en el bucket.
+     * @return array Arreglo con el estado y mensaje de la operación.
+     */
+    public function deleteEvidence(string $path) : array{
+        try {
+            $result = $this->s3Client->deleteObject([ 
+                "Bucket" => $this->bucketName,
+                "Key" => $path
+            ]);
+
+            if ($result) {
+                return Response::errorMessage(true, "Evidencia eliminada");
+            } 
+            return Response::errorMessage(false, "Fallo eliminación en S3");
+        } catch(Throwable $e) {
+            return Response::errorMessage(false, "Fallo intento de eliminación");
+        }
     }
 }

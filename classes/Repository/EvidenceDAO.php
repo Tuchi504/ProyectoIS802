@@ -1,69 +1,96 @@
-<?php 
+<?php
+
 include_once __DIR__."/../Utils/ConnectionBD.php";
 include_once __DIR__."/../Utils/Response.php";
 
+/**
+ * Clase encargada del acceso a los datos de las evidencias  de los reportes.
+ * @version 1.2
+ * @since 2026/02/25
+ * @date 2026/03/14
+ */
 class EvidenceDAO {
+
     private $con;
 
+    /**
+     * Constructor de la clase que inicializa el objeto de conexión.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/02/25
+     */
     public function __construct() {
         $this->con = new ConnectionBD();
     }
 
-    public function saveEvidence(string $id,string $s3Key, string $mimeType, string $name) : array {
-       
-        $connection = $this->con->getConnection();
-        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?, ?, ?)"; 
+    /**
+     * Registra una nueva evidencia asociada a un reporte en la base de datos.
+     * @author agblandin@unah.hn
+     * @version 1.1
+     * @since 2026/02/25
+     * @param string $id Identificador del reporte relacionado.
+     * @param string $s3Key Ruta o llave del archivo almacenado en S3.
+     * @param string $mimeType Tipo de contenido del archivo.
+     * @param string $name Nombre original del archivo.
+     * @return array Arreglo con el estado de la operación e ID de la evidencia generada.
+     */
+    public function saveEvidence(string $id, string $s3Key, string $mimeType, string $name) : array {
+        $connection = null;
+        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?,?,?)"; 
         
         try {
-            $stmt = $connection->prepare($sp);
-            $stmt->bind_param("ssss", $s3Key,$name, $mimeType,$id);
-            $stmt->execute();
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$s3Key, $name, $mimeType, $id]);
             
-            $result = $stmt->get_result();
-            $row = $result->fetch_assoc();
-
-            if (isset($row["id_report_evidence"])) {
-                 $this->con->closeConnection();
+            if ($result && $row = $result->fetch_assoc()) {
                 return [
                     "status" => true,
                     "evidenceId" => $row["id_report_evidence"]
                 ];
-            } else {
-                return Response::errorMessage(false,"No se pudo obtener el ID");
             }
+
+            return Response::errorMessage(false, "No se pudo obtener el ID de la evidencia");
+
         } catch (Throwable $e) {
-            return Response::errorMessage(false,"Error".$e->getMessage());
-        }finally{
-            $this->con->closeConnection();
+            return Response::errorMessage(false, "Error en el servidor: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
         }
     }
 
-   public function delete(int $id) : array {
-    $connection = $this->con->getConnection();
-    $sp = "CALL SP_DELETE_EVIDENCE(?)";
+    /**
+     * Elimina el registro de una evidencia y retorna la ruta para su eliminación en S3.
+     * @author agblandin@unah.hn
+     * @version 1.1
+     * @since 2026/03/02
+     * @param int $id Identificador único de la evidencia.
+     * @return array Arreglo con el estado y la ruta del archivo para su gestión externa.
+     */
+    public function delete(int $id) : array {
+        $connection = null;
+        $sp = "CALL SP_DELETE_EVIDENCE(?)";
 
-    try {
-        $stmt = $connection->prepare($sp);
-        $stmt->bind_param("i", $id);
-        $stmt->execute();
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$id]);
+            
+            if ($result && $row = $result->fetch_assoc()) {
+                return [
+                    "status" => true,
+                    "ids3" => $row["FILE_PATH"] 
+                ];
+            }
 
-        $result = $stmt->get_result();
-        
-        $row = $result->fetch_assoc();
+            return Response::errorMessage(false, "No se encontró la evidencia con ID: " . $id);
 
-        if ($row && isset($row["FILE_PATH"])) {
-            return [
-                "status" => true,
-                "ids3" => $row["FILE_PATH"] 
-            ];
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
         }
-
-        return Response::errorMessage(false, "No se encontró la evidencia con ID".$id);
-
-    } catch (Throwable $e) {
-        return Response::errorMessage(false, "Error en BD:".$e->getMessage());
-    }finally{
-        $this->con->closeConnection();
     }
-}
 }
