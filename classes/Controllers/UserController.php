@@ -3,6 +3,12 @@
 include_once __DIR__."/../Services/UserProcess.php";
 include_once __DIR__."/../Utils/Response.php";
 
+/**
+ * Controlador encargado de gestionar las peticiones HTTP relacionadas con el módulo de usuarios.
+ * @version 1.1
+ * @since 2026/02/25
+ * @date 2026/03/14
+ */
 class UserController {
 
     private $userProcces;
@@ -11,17 +17,75 @@ class UserController {
         $this->userProcces = new UserProcess();
     }
 
+    /**
+     * Endpoint para obtener el catálogo de roles mediante una petición GET.
+     * @version 1.0
+     * @date 2026/03/14
+     * @return void Imprime un JSON con la lista de roles.
+     */
     public function getRoles() {
         header("Content-Type: application/json");
-
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
-           $result=  $this->userProcces->getRoles();
+           $result = $this->userProcces->getRoles();
            echo json_encode($result);
            
-        }else{
+        } else {
            echo Response::errorMethod();
         }  
     }
 
+    /**
+     * Método para obtener los estados de usuario permitidos mediante una petición GET.
+     * @version 1.0
+     * @date 2026/03/14
+     * @return void Imprime un JSON con los estados disponibles.
+     */
+    public function getUserState() {
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->userProcces->getUserState();
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
+
+    /**
+     * Método para procesar el registro de un nuevo usuario mediante una petición POST.
+     * @version 1.1
+     * @date 2026/03/14
+     * @return void Imprime el resultado del proceso de creación en formato JSON.
+     */
+    public function createUser() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $data = json_decode(file_get_contents('php://input'), true);
+            $result = $this->userProcces->process($data);
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
     
+    /**
+     * Método para eliminar un usuario mediante una petición DELETE.
+     * @version 1.1
+     * @date 2026/03/14
+     * @return void Imprime el estado de la eliminación basado en el ID .
+     */
+    public function deleteUser() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == 'DELETE') {
+            $idUser = $_GET["id"];
+            $result = $this->userProcces->deleteUser($idUser);
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
 }

@@ -1,14 +1,89 @@
 <?php
 include_once __DIR__."/../Repository/UserRDAO.php";
+include_once __DIR__."/../Utils/Response.php";
 
-class UserProcess{
+/**
+ * Clase encargada de la lógica de negocio y procesamiento de datos de usuarios.
+ * Actúa como intermediario entre los controladores y el acceso a datos (DAO).
+ * @version 1.1
+ * @since 2026/02/25
+ * @date 2026/03/14
+ */
+class UserProcess {
 
     private $userDao;
 
     public function __construct() {
-        $this->userDao = new  UserRDAO();
+        $this->userDao = new UserRDAO();
     }
+
+    /**
+     * Obtiene los roles disponibles.
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array Listado de roles procesados.
+     */
     public function getRoles() : array {
         return $this->userDao->getRoles();
+    }
+
+    /**
+     * Obtiene los estados de usuario disponibles .
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array Listado de estados procesados.
+     */
+    public function getUserState() : array {
+        return $this->userDao->getUserState();
+    }
+
+    /**
+     * Valida y procesa la información para el registro de un nuevo usuario.
+     * @version 1.2
+     * @date 2026/03/14
+     * @param array $data Conjunto de datos provenientes de la petición.
+     * @return array Respuesta con el resultado del registro o mensaje de validación.
+     */
+    public function process(array $data) : array {
+        try {
+            $firstName  = $data['first_name'] ?? null;
+            $middleName = $data['middle_name'] ?? ''; 
+            $lastName   = $data['last_name'] ?? null;  
+            $secondLast = $data['second_last_name'] ?? '';
+            $email      = $data['email'] ?? null;
+            $password   = $data['password'] ?? null;
+            $idState    = $data['id_user_state'] ?? 1;
+
+            if (!$firstName || !$lastName || !$email || !$password) {
+                return Response::errorMessage(false, "Los campos obligatorios (First Name, Last Name, Email, Password) son requeridos.");
+            }
+
+            return $this->userDao->insertUser($firstName, $middleName, $lastName, $secondLast, $email, $password, $idState);
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Gestiona la eliminación de un usuario.
+     * @version 1.1
+     * @date 2026/03/14
+     * @param string $id Identificador del usuario (proveniente de la URL o JSON).
+     * @return array Confirmación de la operación o error de validación.
+     */
+    public function deleteUser(string $id) : array {
+        try {
+            $idUser = (int)$id;
+
+            if ($idUser <= 0) {
+                return Response::errorMessage(false, "El ID de usuario proporcionado no es válido.");
+            }
+
+            return $this->userDao->deleteUser($idUser);
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
     }
 }
