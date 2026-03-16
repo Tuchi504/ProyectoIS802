@@ -1,6 +1,6 @@
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v3";
+const VERSION = "v5";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
@@ -15,6 +15,7 @@ const APP_STATIC_RESOURCES = [
   "/assets/css/bootstrap/bootstrap-icons.css",
   "/assets/css/bootstrap/bootstrap.min.css",
   "/assets/css/report-form/style.css",
+  "/assets/css/help-page/style.css",
   "/assets/css/landing-page/style.css",
   "/assets/css/spa/style.css",
   "/assets/data/risk-types.data.json",
@@ -23,13 +24,14 @@ const APP_STATIC_RESOURCES = [
   "/assets/icon/siviso.ico",
   "/assets/img/siviso128-128.png",
   "/assets/img/siviso512-512.png",
-  "/assets/img/landing-page/risk_ergonomic.png",
-  "/assets/img/landing-page/risk_fire.png",
-  "/assets/img/landing-page/risk_light.png",
-  "/assets/img/landing-page/risk_local.png",
-  "/assets/img/landing-page/risk_mecanical.png",
-  "/assets/img/landing-page/risk_quimical.png",
-  "/assets/img/landing-page/risk_sound.png",
+  "/assets/img/landing-page/industry2.webp",
+  "/assets/img/landing-page/risk_ergonomic.webp",
+  "/assets/img/landing-page/risk_fire.webp",
+  "/assets/img/landing-page/risk_light.webp",
+  "/assets/img/landing-page/risk_local.webp",
+  "/assets/img/landing-page/risk_mecanical.webp",
+  "/assets/img/landing-page/risk_quimical.webp",
+  "/assets/img/landing-page/risk_sound.webp",
   "/assets/img/risk-types/chemical-risk.jpeg",
   "/assets/img/risk-types/ergonomic-risk.jpeg",
   "/assets/img/risk-types/fire-risk.jpeg",
@@ -55,6 +57,8 @@ const APP_STATIC_RESOURCES = [
   "/assets/js/module/report-form/riskDescriptionModal.js",
   "/assets/js/module/landing-page/landing-page.js",
   "/assets/js/module/landing-page/ActionLandingPage.js",
+  "/assets/js/module/help-page/ActionHelpPage.js",
+  "/assets/js/module/help-page/help-page.js",
   "/assets/js/module/utils/ErrorToast.js",
   "/assets/js/module/utils/SuccessModal.js"
 ];

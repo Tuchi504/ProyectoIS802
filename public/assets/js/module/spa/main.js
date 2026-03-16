@@ -7,6 +7,7 @@ import { registerArchiveItem } from "../report-form/archive-item.js";
 import { registerRiskDescriptionModal } from "../report-form/riskDescriptionModal.js";
 import { registerReportForm } from "../report-form/report-form.js";
 import { registerLandingPage } from "../landing-page/landing-page.js";
+import {registerHelpPage} from "../help-page/help-page.js";
 
 registerErrorToast();
 registerSuccessModal();
@@ -15,6 +16,7 @@ registerArchiveItem();
 registerRiskDescriptionModal();
 registerReportForm();
 registerLandingPage();
+registerHelpPage();
 registerNavbar();
 
 const routes = {
@@ -28,7 +30,7 @@ const routes = {
     },
     "/help": {
         viewLoader: () => import("./mount-help-page.js"),
-        css: null
+        css: "/assets/css/help-page/style.css"
     }
 };
 

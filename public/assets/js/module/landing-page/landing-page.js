@@ -12,7 +12,7 @@ class LandingPage extends HTMLElement{
 
         this.innerHTML =`
 <header class="position-relative overflow-hidden">
-    <img src="assets/img/landing-page/industry2.png" class="position-absolute w-100 h-100 object-fit-cover img-fluid" alt="stock-industry-image">
+    <img src="assets/img/landing-page/industry2.webp" class="position-absolute w-100 h-100 object-fit-cover img-fluid" alt="stock-industry-image">
     
     <div class="container text-start text-md-start pt-3 pb-2" style="z-index: 1;">
         <h1 class="display-3 fw-bold text-white">Reporte de<br>riesgos<br>ocupacionales</h1>
@@ -39,13 +39,13 @@ class LandingPage extends HTMLElement{
             
             <div class="position-relative container-carrousel">
                 
-                    <img id="${imgPREV}" src="assets/img/landing-page/risk_ergonomic.png"
+                    <img id="${imgPREV}" src="assets/img/landing-page/risk_ergonomic.webp"
                         class="img-carrousel img-left border border-black">
                     
-                    <img id="${imgNEXT}" src="assets/img/landing-page/risk_mecanical.png" 
+                    <img id="${imgNEXT}" src="assets/img/landing-page/risk_mecanical.webp" 
                         class="img-carrousel img-right border border-black">
                     
-                    <img id="${imgRisk}" src="assets/img/landing-page/risk_local.png" 
+                    <img id="${imgRisk}" src="assets/img/landing-page/risk_local.webp" 
                         class="img-carrousel img-central border border-white">
             </div>
         
