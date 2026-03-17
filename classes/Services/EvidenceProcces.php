@@ -67,17 +67,19 @@ class EvidenceProcces {
         return "vacio";
     }
 
-    public function deletEvidencia(int $id) : array {
-        if(is_int($id)){
-           $result=  $this->evidenceDAO->delete($id);
+    public function deletEvidencia(string $id) : array {
 
-           if($result["status"]==true){
-            return $this->s3->deleteEvidence($result["ids3"]);
-           }
-
-
+        if(!is_numeric($id)){
+            return Response::errorMessage(false,"Debe eviar un número como parametro");
         }
-        return Response::errorMessage(false,"Id invalido");
-        
+          $idInt = (int)$id;
+        $result = $this->evidenceDAO->delete($idInt);
+
+        if ($result["status"] === true) {
+            return $this->s3->deleteEvidence($result["ids3"]);
+        }
+
+        return Response::errorMessage(false, $result["message"] ?? "Id inválido o no encontrado");
     }
+    
 }

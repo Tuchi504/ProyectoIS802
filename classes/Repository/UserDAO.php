@@ -2,7 +2,8 @@
 
 include_once __DIR__."/../Models/User.php";
 include_once __DIR__."/../Utils/ConnectionBD.php";
-include_once __DIR__."/../Utils/EnvironmentReader.php";
+include_once __DIR__."/../Utils/EnviromentReader.php";
+include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Clase encargada del acceso a los datos del usuario.
@@ -36,6 +37,7 @@ class UserDAO {
      * @return array Arreglo con el estado de la autenticación, mensaje, rol y permisos del usuario.
      */
     public function validateUser(User $user) {
+        $connection = null;
         try {
             $data = EnviromentReader::read();
             $seedEmail = trim($data['SEED_EMAIL']);
@@ -46,11 +48,7 @@ class UserDAO {
 
             $sql = "CALL db_auth.SP_AUTHENTICATION(?,?,?,?)";
             $connection = $this->con->getConnection();
-            $stmt = $connection->prepare($sql);
-
-            $stmt->bind_param("ssss", $email, $password, $seedEmail, $seedPass);
-            $stmt->execute();
-            $result = $stmt->get_result();
+            $result = $connection->execute_query($sql,[$email,$password,$seedEmail,$seedPass]);
 
             $permissions = [];
             $userData = null;
@@ -68,50 +66,26 @@ class UserDAO {
                 $permissions[] = $row['PERMISSION_NAME'];
                 $row = $result->fetch_assoc();
             }
-             echo $row;
             if ($userData) {
-                if (session_status() === PHP_SESSION_NONE) { 
-                    session_start(); 
-                }
-                
-                $_SESSION['AUTH'] = true;
-                $_SESSION['ROLE'] = $userData['role'];
-                $_SESSION['PERMISSIONS'] = $permissions;
-                $_SESSION['USER_NAME'] = $userData['name'];
-
                 return [
                     "status" => true,
-                    "message" => "Bienvenido " . $userData['name'],
+                    "message" => "Bienvenido ". $userData['name'],
                     "role" => $userData['role'],
                     "name_user" => $userData['name'],
                     "permissions" => $permissions
                 ];
             }
 
-            return ["status" => false, "message" => "Credenciales incorrectas"];
+            return Response::errorMessage(false,"Credenciales incorrectas");
 
         } catch(Throwable $e) {
-            return ["status" => false, "message" => "Error en el servidor ".$e->getMessage()];
+            return Response::errorMessage(false,"Error en el servidor ".$e->getMessage());
+        }finally{
+          if($connection instanceof mysqli){
+            $connection->close();
+          }
         }
     }
     
-    /**
-     * Ejecuta una consulta SQL directa y retorna el conjunto de resultados.
-     * @author agblandin@unah.hn
-     * @version 1.0
-     * @since 2026/03/01
-     * @param string $query Sentencia SQL a ejecutar.
-     * @throws Exception Si la ejecución de la consulta falla.
-     * @return mysqli_result Resultado de la consulta.
-     */
-    public function executeQuery(string $query): mysqli_result {
-        $connection = $this->con->getConnection();
-        $result = $connection->query($query);
-
-        if (!$result) {
-            throw new Exception("Error en la ejecución de la base de datos");
-        }
-
-        return $result;
-    }
+  
 }
