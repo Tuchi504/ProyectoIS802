@@ -40,8 +40,31 @@ window.addEventListener("DOMContentLoaded", () => {
 
 window.addEventListener("load", () => {
     if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js")
-            .then(() => console.log("Service worker registrado!"))
-            .catch(err => console.error("Error registrando SW:", err));
+        navigator.serviceWorker.register("/sw.js", {type: "module"})
+            .then(async (registration) => {
+                
+                console.log("Service worker registrado!");
+                
+                //Inicio de carga en segundo plano de pendientes
+                const swReady = await navigator.serviceWorker.ready;
+                //Si SyncManager está disponible
+                if ("SyncManager" in window) {
+                    //Registrar sync en caso de que hubieran pendientes
+                    try {
+                        await swReady.sync.register("sync-reports");
+                        console.log("Sync de pedientes registrado.");
+                    } catch (e) {
+                        console.error("No se pudo registrar el sync de pedientes", e);
+                    }
+                } else {
+                    //Si Background Sync no está disponible pero hay Service Worker
+                    if (navigator.serviceWorker.controller) {
+                        console.log("Background Sync no soportado. Forzando a procesar pendientes en primer plano.");
+                        navigator.serviceWorker.controller.postMessage({ type: "FORCE_SYNC" });
+                    }
+                }
+            }
+        )
+        .catch(err => console.error("Error registrando SW:", err));
     }
 });

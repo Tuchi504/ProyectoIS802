@@ -13,8 +13,10 @@ class SPARouter {
 
             const link = event.target.closest("a");
 
+            //Si es un enlace de la aplicación
             if (link && link.href.startsWith(window.location.origin)) {
                 
+                //Si es un enlace no de la SPA sino de otras partes que son MPA
                 if (link.dataset.external === "true" || link.target === "_blank") {
                     return;
                 }
@@ -43,7 +45,7 @@ class SPARouter {
 
         const route = this.routes[path];
         
-        //Si la ruta es cualquiera menos de las definidas
+        //Si no es ruta SPA, redirigimos a la ruta por defecto
         if (!route) {
             history.replaceState(null, "", this.defaultRoute);
             this.handleRoute();
