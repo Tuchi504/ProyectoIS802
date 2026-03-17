@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Usuarios</title>
+    <link rel="stylesheet" href="../assets/css/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/login/style.css">
+    <link rel="shortcut icon" href="../assets/icon/siviso.ico" type="image/x-icon">
+</head>
+
+<body>  
+        
+        <nav class="navbar navbar-expand fixed-top bg-light border border-bottom border-light-subtle" id="menuTray">
+                <div class="container-fluid">
+                    <a class="nav-item navbar-start"> 
+                        <img src="../assets/img/menu-icons/menu-tray.png" width="45" height="45" class="img-fluid" id="menu-button" alt="Menú principal"> 
+                    </a>
+                    <span class="navbar-text navbar-center" id="current-menu-text">
+                        GESTIÓN DE USUARIOS
+                    </span>
+                    <a class="nav-item nav-link navbar-end"> 
+                        <img src="../assets/img/menu-icons/logout-icon.png" width="30" height="30" class="img-fluid me-2" id="logout-button" alt="Cerrar sesión" href=""> 
+                    </a>
+                </div>
+        </nav>
+        
+        <main id="registered-users-view" class="container" style="position: fixed; top: 10%;">
+
+            <div class="container container-fluid rounded border bg-white p-2 m-1" style="height: 80vh; width: 90vw;">
+                
+                <h4>Bienvenido, [USER].</h4>
+                <p>Actualmente hay <b>[N]</b> usuarios activos y <b>[M]</b> usuarios inactivos.</p>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="showInactiveToggle">
+                    <label class="form-check-label" for="showInactiveToggle"><i>Incluir usuarios inactivos</i></label>
+                </div>
+
+                <div class="container container-fluid bg-light rounded border border-2 py-2 scroll" style="width: 100%; height: 70%; overflow-y: scroll;">
+
+                    <div class="list-group">
+                        <a href="" class="list-group-item list-group-item-action" aria-current="true">
+
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">USUARIO 1</h5>
+                                <small>hace 2 meses</small>
+                            </div>
+
+                            <p class="mb-1">Some placeholder content in a paragraph.</p>
+                            <small>And some small print.</small>
+
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">USUARIO 2</h5>
+                                <small class="text-body-secondary">hace 3 meses</small>
+                            </div>
+
+                            <p class="mb-1">Some placeholder content in a paragraph.</p>
+                            <small class="text-body-secondary">And some muted small print.</small>
+
+                        </a>
+
+                        <a href="#" class="list-group-item list-group-item-action">
+
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">USUARIO 3</h5>
+                                <small class="text-body-secondary">hace 4 meses</small>
+                            </div>
+
+                            <p class="mb-1">Some placeholder content in a paragraph.</p>
+                            <small class="text-body-secondary">And some muted small print.</small>
+
+                        </a>
+
+                        <a href="#" class="list-group-item list-group-item-action">
+
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">USUARIO 4</h5>
+                                <small class="text-body-secondary">hace 5 meses</small>
+                            </div>
+
+                            <p class="mb-1">Some placeholder content in a paragraph.</p>
+                            <small class="text-body-secondary">And some muted small print.</small>
+
+                        </a>
+
+                        <a href="#" class="list-group-item list-group-item-action">
+
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">USUARIO 5</h5>
+                                <small class="text-body-secondary">hace 1 año</small>
+                            </div>
+
+                            <p class="mb-1">Some placeholder content in a paragraph.</p>
+                            <small class="text-body-secondary">And some muted small print.</small>
+
+                        </a>
+                        
+                    </div>
+
+                </div>
+                <button type="button" data-bs-toggle="modal" data-bs-target="#register-modal" class="btn btn-dark my-2">Registrar un nuevo usuario</button>
+            </div>
+        
+        </main>
+
+        <div id="register-modal" class="modal fade" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Registro de Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="register-modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        
+                        <div class="input-group" id="nameInput">
+                            <span class="input-group-text">Nombres</span>
+                            <input type="text" aria-label="Primer nombre" class="form-control">
+                            <input type="text" aria-label="Segundo nombre" class="form-control">
+                        </div>
+
+                        <div class="input-group my-1" id="surnameInput">
+                            <span class="input-group-text">Apellidos</span>
+                            <input type="text" aria-label="Primer apellido" class="form-control">
+                            <input type="text" aria-label="Segundo apellido" class="form-control">
+                        </div>
+
+                        <div class="input-group my-1" id="emailInput">
+                            <span class="input-group-text">Correo</span>
+                            <input type="text" class="form-control" placeholder="Usuario" aria-label="Usuario">
+                            <span class="input-group-text">@</span>
+                            <input type="text" class="form-control" placeholder="Dominio" aria-label="Dominio">
+                        </div>
+
+                        <div class="input-group mt-1 mb-2" id="passwordInput">
+                            <span class="input-group-text">Contraseña</span>
+                            <input type="password" class="form-control" placeholder="Contraseña" aria-label="Contraseña">
+                        </div>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="admin">
+                            <label class="form-check-label" for="inlineCheckbox1">Admin</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="caseManager">
+                            <label class="form-check-label" for="inlineCheckbox2">Gestor</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="reportChecker">
+                            <label class="form-check-label" for="inlineCheckbox3">Revisor</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="statisticsAnalyst">
+                            <label class="form-check-label" for="inlineCheckbox4">Analista</label>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary">Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+    <!--<script type="module" src="../assets/js/module/login/main-login.js"></script>-->
+    <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+    </body>
+
+    <!--
+        PENDIENTES: 
+            -Poblar el HTML dinámicamente con información de la base de datos
+                -Recoger IDs y nombres de roles de la base
+                -Recoger información de usuarios existentes de la base
+                -Mostrar el nombre del módulo actual dinámicamente en el Navbar
+            -Otras funcionalidades generales (menú, cerrar sesión)
+            -Agregar modal que despliega información al seleccionarse un usuario ya existente y permite modificar sus roles / desactivar su cuenta
+            -En general: las peticiones HTML 
+    -->
+
+</html>
