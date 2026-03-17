@@ -758,7 +758,7 @@ class ActionReport {
 
                     await FileSystemManager.deleteFile(ActionReport.reportUUID, archive.name);
                     const metadataFile = await FileSystemManager.readFile(ActionReport.reportUUID, "metadata.json");
-                    const metadata = JSON.parse(metadataFile);
+                    const metadata = JSON.parse(await metadataFile.text());
                     metadata.files = metadata.files.filter(file => file !== archive.name);
                     await FileSystemManager.saveFile(ActionReport.reportUUID, "metadata.json", JSON.stringify(metadata));
 
