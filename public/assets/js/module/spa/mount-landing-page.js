@@ -1,7 +1,16 @@
 import ActionLandingPage from "../landing-page/ActionLandingPage.js";
 
+//Controlador para abortar eventos al cambiar de vista y así evitar eventos duplicados
 let controller = null;
 
+/**
+ * Función que monta la vista de la landing page.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ * @param {HTMLElement} container Contenedor donde se montará la vista.
+ */
 const mountView = async (container) => {
     controller = new AbortController();
     const { signal } = controller;
@@ -53,6 +62,13 @@ const mountView = async (container) => {
     }
 }
 
+/**
+ * Función que limpia la vista de la landing page (aborta los eventos asociados a los elementos de la vista).
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ */
 const cleanView = () => {
     if (controller) {
         controller.abort();

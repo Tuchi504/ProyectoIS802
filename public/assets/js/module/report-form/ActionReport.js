@@ -6,9 +6,9 @@ import FileSystemManager from "./FileSystemManager.js";
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
  * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
- * @version 3.0
+ * @version 4.0
  * @since 2026/02/28
- * @date 2026/03/08
+ * @date 2026/03/16
  */
 class ActionReport {
 
@@ -453,9 +453,9 @@ class ActionReport {
     /**
      * Método que se encarga de enviar una evidencia al backend, incluyendo sincronización en background en caso de que el usuario no tenga conexión o el servidor no esté disponible.
      * @author jesus.zepeda@unah.hn
-     * @version 3.0
+     * @version 4.0
      * @since 2026/03/06
-     * @date 2026/03/15
+     * @date 2026/03/16
      * @param {File} archive Archivo que representa una de las evidencias de un reporte. 
      * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
      * @param {HTMLElement} containerArchives Elemento del formulario donde se mostraran los archivos subidos.
@@ -463,7 +463,8 @@ class ActionReport {
      * @param {string} spinnerId Id del elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia. 
      * @param {string} savedIconId Id del elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
      * @param {string} deleteEvidenceButtonId Id del HTMLButtonElement contenido en ArchiveItemElement que permite al empleado borrar una evidencia.
-     * @param {string} postEvidenceApiURL La url del endpoint del backend que espera recibir por medio del método POST a la evidencia del reporte. 
+     * @param {string} postEvidenceApiURL La url del endpoint del backend que espera recibir por medio del método POST a la evidencia del reporte.
+     * @param {string} deleteEvidenceApiURL La url del endpoint del backend que espera recibir por medio del método DELETE al Id de la evidencia del reporte.
      * @returns {void} No retorna ningún valor.
      */
     static async sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, postEvidenceApiURL, deleteEvidenceApiURL) {
@@ -578,6 +579,7 @@ class ActionReport {
 
                         const check = archiveItemElement.querySelector(`#${checkId}`);
                         const spinner = archiveItemElement.querySelector(`#${spinnerId}`);
+                        const savedIcon = archiveItemElement.querySelector(`#${savedIconId}`);
                         const deleteButton = archiveItemElement.querySelector(`#${deleteEvidenceButtonId}`);
 
                         deleteButton.addEventListener("click", ActionReport.deleteEvidence.bind(null, archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL));
@@ -585,6 +587,7 @@ class ActionReport {
                         deleteButton.disabled = false;
                         check.classList.remove('d-none');
                         spinner.classList.add('d-none');
+                        savedIcon.classList.add('d-none');
                         return;
                     
                     } else {
@@ -721,6 +724,20 @@ class ActionReport {
         }
     }
 
+    /**
+     * Método que se encarga de borrar una evidencia si aun el usuario no ha enviado el reporte.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/09
+     * @date 2026/03/09
+     * @param {File} archive El archivo de la evidencia que se desea borrar. 
+     * @param {string} evidenceId El id de la evidencia que se desea borrar.
+     * @param {HTMLDivElement} containerArchives El contenedor en el DOM de las evidencias.
+     * @param {HTMLDivElement} archiveItemElement El elemento en el DOM de la evidencia que se desea borrar.
+     * @param {string} deleteEvidenceApiURL La url del endpoint del backend que espera recibir por medio del método DELETE el id de la evidencia que se desea borrar.
+     * @param {MouseEvent} event Evento del mouse (click) que se dispara cuando el usuario da click sobre el botón de "X" de eliminar evidencia.
+     * @returns {void} No retorna un valor.
+     */
     static async deleteEvidence(archive, evidenceId, containerArchives, archiveItemElement, deleteEvidenceApiURL, event) {
 
         try {
@@ -739,7 +756,13 @@ class ActionReport {
 
                 if (status===true) {
 
-                    ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive, 1));
+                    await FileSystemManager.deleteFile(ActionReport.reportUUID, archive.name);
+                    const metadataFile = await FileSystemManager.readFile(ActionReport.reportUUID, "metadata.json");
+                    const metadata = JSON.parse(metadataFile);
+                    metadata.files = metadata.files.filter(file => file !== archive.name);
+                    await FileSystemManager.saveFile(ActionReport.reportUUID, "metadata.json", JSON.stringify(metadata));
+
+                    ActionReport.multipleArchives.splice(ActionReport.multipleArchives.indexOf(archive), 1);
                     containerArchives.removeChild(archiveItemElement);
                 } else {
                     

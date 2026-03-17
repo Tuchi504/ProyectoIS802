@@ -13,9 +13,9 @@ const APP_STATIC_RESOURCES = [
   "/index.html",
   "/assets/css/bootstrap/bootstrap-icons.css",
   "/assets/css/bootstrap/bootstrap.min.css",
+  "/assets/css/help-page/style.css",
   "/assets/css/landing-page/style.css",
   "/assets/css/report-form/style.css",
-  "/assets/css/help-page/style.css",
   "/assets/css/spa/style.css",
   "/assets/data/risk-types.data.json",
   "/assets/fonts/bootstrap-icons.woff",
@@ -39,8 +39,10 @@ const APP_STATIC_RESOURCES = [
   "/assets/img/siviso128-128.png",
   "/assets/img/siviso512-512.png",
   "/assets/js/bootstrap/bootstrap.bundle.min.js",
-  "/assets/js/module/landing-page/landing-page.js",
+  "/assets/js/module/help-page/ActionHelpPage.js",
+  "/assets/js/module/help-page/help-page.js",
   "/assets/js/module/landing-page/ActionLandingPage.js",
+  "/assets/js/module/landing-page/landing-page.js",
   "/assets/js/module/report-form/ActionReport.js",
   "/assets/js/module/report-form/ActionRiskDescriptionModal.js",
   "/assets/js/module/report-form/archive-item.js",
@@ -57,8 +59,6 @@ const APP_STATIC_RESOURCES = [
   "/assets/js/module/spa/SPARouter.js",
   "/assets/js/module/utils/ErrorToast.js",
   "/assets/js/module/utils/SuccessModal.js",
-  "/assets/js/module/help-page/ActionHelpPage.js",
-  "/assets/js/module/help-page/help-page.js",
   "/assets/screenshots/desktop.png",
   "/assets/screenshots/mobile.png"
 ];
@@ -133,19 +133,36 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+/**
+ * Listener para mensaje del frontend al Service Worker
+ * @param {MessageEvent} event Evento de mensaje
+ */
 self.addEventListener("message", (event) => {
+  //Si el mensaje es para forzar sincronización de los reportes y evidencias pendientes de envío
   if (event.data && event.data.type === "FORCE_SYNC") {
     processFiles();
   }
 });
 
+/**
+ * Listener para sincronización en background
+ * @param {SyncEvent} event Evento de sincronización
+ */
 self.addEventListener("sync", event => {
+  //Si el tag es sync-reports de sincronización de reportes, se procesan los archivos
   if (event.tag === "sync-reports") {
     console.log("Sync recibido, comenzando a subir en background.");
     event.waitUntil(processFiles());
   }
 });
 
+/**
+ * Función que procesa los archivos pendientes de envío
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 2.0
+ * @since 2026/03/14
+ * @date 2026/03/15
+ */
 const processFiles = async () => {
 
   try {
@@ -187,6 +204,7 @@ const processFiles = async () => {
 
         for (const fileName of metadata.files) {
           try {
+            //Leer el archivo y preparar el cuerpo de la petición
             const file = await FileSystemManager.readFile(directoryName, fileName);
             const formData = new FormData();
             formData.append("reportUUID", metadata.reportUUID);
@@ -200,6 +218,7 @@ const processFiles = async () => {
               }
             );
 
+            //Si la respuesta no es exitosa, se lanza un error
             if (!response.ok) {
 
               throw new Error(`Error al subir archivo ${fileName}: ${response.statusText}`);
@@ -212,7 +231,7 @@ const processFiles = async () => {
               throw new Error(`Error al subir archivo ${fileName}: ${data.message}`);
 
             } else {
-
+              //Si se subió correctamente, se elimina el archivo y se actualiza metadata para que no se vuelva a subir la misma evidencia
               await FileSystemManager.deleteFile(directoryName, fileName);
               metadata.files = metadata.files.filter(file => file !== fileName);
               await FileSystemManager.saveFile(directoryName, "metadata.json", JSON.stringify(metadata));
@@ -262,7 +281,7 @@ const processFiles = async () => {
         const data = await response.json();
         
         if (data.status === true) {
-
+          //Si se subió correctamente, se elimina el directorio junto con todos los archivos que contiene
           console.log(`Reporte ${directoryName} finalizado con éxito. Borrando de OPFS`);
           await FileSystemManager.deleteDirectory(directoryName);
 

@@ -1,16 +1,31 @@
+/**
+ * Clase que maneja el enrutamiento de la SPA utilizando History API.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 2.0
+ * @since 2026/03/13
+ * @date 2026/03/14
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/History_API
+ */
 class SPARouter {
 
-    constructor(routes, defaultRoute) {
+    /**
+     * Constructor del enrutador SPA.
+     * @param {Object} routes Objeto con las rutas de la SPA.
+     * @param {string} defaultRoute Ruta por defecto de la SPA, por defecto es "/report-form".
+     */
+    constructor(routes, defaultRoute = "/report-form") {
         this.routes = routes;
         this.defaultRoute = defaultRoute;
         this.currentCleanup = null;
-
+        //Evento que se dispara cuando el usuario navega entre rutas usando el historial del navegador
         window.addEventListener("popstate", () => this.handleRoute());
-        
+        //Evento personalizado que se dispara cuando se navega a una ruta de la SPA
         document.addEventListener("spa-navigate", () => this.handleRoute());
         
+        //Evento que se dispara cuando el usuario hace clic en un enlace
         document.body.addEventListener("click", (event) => {
 
+            //Obtener el enlace más cercano al elemento que disparó el evento
             const link = event.target.closest("a");
 
             //Si es un enlace de la aplicación
@@ -20,18 +35,24 @@ class SPARouter {
                 if (link.dataset.external === "true" || link.target === "_blank") {
                     return;
                 }
-                
+                //Prevenir el comportamiento por defecto del enlace
                 event.preventDefault();
+
                 const path = link.getAttribute("href");
                 
+                //Si la ruta es la misma que la actual, no hacer nada
                 if (path === window.location.pathname) return;
-                
+
                 history.pushState(null, "", path);
                 this.handleRoute();
             }
         });
     }
 
+    /**
+     * Maneja la ruta actual de la SPA.
+     * @returns {Promise<void>}
+     */
     handleRoute = async () => {
 
         //Obtener ruta actual
@@ -43,6 +64,7 @@ class SPARouter {
             path = this.defaultRoute;
         }
 
+        //Obtener la ruta de las rutas definidas
         const route = this.routes[path];
         
         //Si no es ruta SPA, redirigimos a la ruta por defecto
@@ -52,6 +74,7 @@ class SPARouter {
             return;
         }
 
+        //Cerrar el navbar si está abierto
         const navbarCollapse = document.querySelector('#navbarNavAltMarkup');
         if (navbarCollapse && navbarCollapse.classList.contains('show')) {
             navbarCollapse.classList.remove('show');
@@ -59,6 +82,7 @@ class SPARouter {
 
         const appContainer = document.querySelector("#app-container");
 
+        //Ajustar el contenedor según la ruta (si es landing page o formulario de reporte)
         if (path === "/" || path === "/report-form") {
             appContainer.classList.add("container-fluid");
             appContainer.classList.add("d-flex");
@@ -75,11 +99,12 @@ class SPARouter {
             appContainer.classList.remove("py-2");
         }
 
+        //Llamar a la función de limpieza de la vista actual
         if (this.currentCleanup) {
             try {
                 this.currentCleanup();
             } catch (error) {
-                console.error("Error al borrar la vista:", e);
+                console.error("Error al borrar la vista:", error);
             }
         }
         

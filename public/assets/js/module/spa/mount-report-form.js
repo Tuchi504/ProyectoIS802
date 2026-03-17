@@ -1,8 +1,17 @@
 import ActionReport from "../report-form/ActionReport.js";
 import ActionRiskDescriptionModal from "../report-form/ActionRiskDescriptionModal.js";
 
+//Controlador para abortar eventos al cambiar de vista y así evitar eventos duplicados
 let controller = null;
 
+/**
+ * Función que monta la vista del formulario de reporte.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ * @param {HTMLElement} container Contenedor donde se montará la vista.
+ */
 const mountView = async (container) => {
     controller = new AbortController();
     const { signal } = controller;
@@ -36,17 +45,20 @@ const mountView = async (container) => {
         ></risk-description-modal>
     `;
 
+    //Espera a que se definan los web components 
     await Promise.all([
         customElements.whenDefined('report-form'),
         customElements.whenDefined('risk-description-modal')
     ]);
 
+    //Establece el UUID del reporte y la ubicación del usuario
     ActionReport.setReportUUID();
     ActionReport.setUserLocation();
 
     const riskTypesContainer = document.querySelector("#risk-types-container");
     if (riskTypesContainer) {
         try {
+            //Obtiene los tipos de riesgo desde el archivo JSON y los muestra en el contenedor
             const response = await fetch("/assets/data/risk-types.data.json");
             const data = await response.json();
             const riskTypes = data.riskTypes;
@@ -136,6 +148,13 @@ const mountView = async (container) => {
     }
 }
 
+/**
+ * Función que limpia la vista del formulario de reporte (aborta los eventos asociados a los elementos de la vista).
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ */
 const cleanView = () => {
     if (controller) {
         controller.abort();

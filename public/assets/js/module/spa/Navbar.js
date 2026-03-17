@@ -1,6 +1,15 @@
-
+/**
+ * Clase Navbar que representa la barra de navegación de la SPA.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 2.0
+ * @since 2026/03/13
+ * @date 2026/03/14
+ */
 class Navbar extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el web component se monta en el DOM.
+     */
     connectedCallback() {
         this.innerHTML = `
 <nav class="navbar navbar-expand-lg bg-black fixed-top shadow-sm">
@@ -32,13 +41,22 @@ class Navbar extends HTMLElement {
         this.updateActiveState(window.location.pathname);
     }
     
+    /**
+     * Método que se ejecuta cuando el web component se desmonta del DOM.
+     * Remueve el escuchador de eventos del cambio de ruta.
+     */
     disconnectedCallback() {
         document.removeEventListener("spa-route-changed", this.routeListener);
     }
     
+    /**
+     * Actualiza el estado activo de los enlaces de la barra de navegación.
+     * @param {string} currentPath Ruta actual.
+     */
     updateActiveState(currentPath) {
         this.querySelectorAll(".nav-link").forEach(link => {
             const href = link.getAttribute("href");
+            //Si la ruta actual es igual al href del enlace o si la ruta actual es la raíz y el href es el formulario de reporte, se marca como activo
             if (href === currentPath || (currentPath === "/" && href === "/report-form")) {
                 link.classList.add("active");
                 link.style.textDecoration = "underline";
@@ -50,6 +68,13 @@ class Navbar extends HTMLElement {
     }
 }
 
+/**
+ * Registra el web component Navbar en el DOM.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ */
 const registerNavbar = () => {
     
     customElements.define('spa-navbar', Navbar);

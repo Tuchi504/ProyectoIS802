@@ -1,9 +1,19 @@
 import ActionHelpPage from "../help-page/ActionHelpPage.js";
 
+//Controlador para abortar eventos al cambiar de vista y así evitar eventos duplicados
 let controller = null;
 
+/**
+ * Función que monta la vista de la página de ayuda.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/15
+ * @param {HTMLElement} container Contenedor donde se montará la vista.
+ */
 const mountView = async (container) => {
     controller = new AbortController();
+    //Se obtiene la señal del controlador para poder abortar los eventos.
     const { signal } = controller;
 
     container.innerHTML = `
@@ -18,6 +28,7 @@ const mountView = async (container) => {
         ></help-page>
     `;
     
+    //Se espera a que el custom element se defina.
     await customElements.whenDefined('help-page');
 
     let textsOriginalAccordion = {};
@@ -53,9 +64,15 @@ const mountView = async (container) => {
            }, { signal }); 
         }
     }
-    
 }
 
+/**
+ * Función que limpia la vista de la página de ayuda (aborta los eventos asociados a los elementos de la vista).
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 1.0
+ * @since 2026/03/13
+ * @date 2026/03/13
+ */
 const cleanView = () => {
     if (controller) {
         controller.abort();

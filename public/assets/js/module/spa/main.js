@@ -7,8 +7,9 @@ import { registerArchiveItem } from "../report-form/archive-item.js";
 import { registerRiskDescriptionModal } from "../report-form/riskDescriptionModal.js";
 import { registerReportForm } from "../report-form/report-form.js";
 import { registerLandingPage } from "../landing-page/landing-page.js";
-import {registerHelpPage} from "../help-page/help-page.js";
+import { registerHelpPage } from "../help-page/help-page.js";
 
+//Registro de web components
 registerErrorToast();
 registerSuccessModal();
 registerRiskTypeItem();
@@ -19,27 +20,31 @@ registerLandingPage();
 registerHelpPage();
 registerNavbar();
 
+//Definición de rutas de la SPA
 const routes = {
-    "/home": {
+    "/home": { //Ruta de la landing page
         viewLoader: () => import("./mount-landing-page.js"),
         css: "/assets/css/landing-page/style.css"
     },
-    "/report-form": {
+    "/report-form": { //Ruta del formulario de reporte (por defecto)
         viewLoader: () => import("./mount-report-form.js"),
         css: "/assets/css/report-form/style.css"
     },
-    "/help": {
+    "/help": { //Ruta de la página de ayuda
         viewLoader: () => import("./mount-help-page.js"),
         css: "/assets/css/help-page/style.css"
     }
 };
 
+//Se instancia el SPARouter y se define como ruta por defecto la del formulario de reporte
 const router = new SPARouter(routes, "/report-form");
 
+//Empezar a manejar las rutas cuando el DOM esté cargado
 window.addEventListener("DOMContentLoaded", () => {
     router.handleRoute();
 });
 
+//Inicialización del service worker, manejo de carga de reportes y evidencias pendientes ya sea por background sync o forzando carga en primer plano
 window.addEventListener("load", () => {
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js", {type: "module"})
