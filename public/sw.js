@@ -1,7 +1,7 @@
 import FileSystemManager from "./assets/js/module/report-form/FileSystemManager.js";
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v4";
+const VERSION = "v5";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
