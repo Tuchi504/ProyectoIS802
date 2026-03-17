@@ -3,6 +3,7 @@
 include_once __DIR__."/../Utils/S3Connection.php";
 include_once __DIR__."/../Utils/GenerateNameFile.php";
 include_once __DIR__."/../Repository/EvidenceDAO.php";
+include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
 include_once __DIR__."/../Config/Configurations.php";
@@ -11,11 +12,13 @@ class EvidenceProcces {
     private $s3;
     private $generateN;
     private $evidenceDAO;
+    private $reporteDAO;
 
     public function __construct() {
         $this->s3 = new S3ConnectionService();
         $this->generateN = new GenerateNameFile();
         $this->evidenceDAO = new EvidenceDAO();
+        $this->reporteDAO = new ReportDAO();
     }
 
     public function processEvidence(array $fileData,string $id): array {
@@ -45,7 +48,7 @@ class EvidenceProcces {
         }
 
         $nameFileS3 = $this->generateN->generateName($nameOriginal, $type);
-        
+        echo json_encode(["name"=>$this->s3->getEvidence($nameFileS3)]);
         $isUploaded = $this->s3->uploadFile($tmpPath, $nameFileS3, $category);
         
         if ($isUploaded) {
@@ -79,5 +82,24 @@ class EvidenceProcces {
         }
         return Response::errorMessage(false,"Id invalido");
         
+    }
+
+
+    public function getReports(string $page) : array {
+        $limitReports = 10;
+        $page = Validator::clearHTML($page);
+        if(!Validator::isNumber($page)){
+            return Response::errorMessage(false,"Número de pagina incorrecto");
+        }
+        $Page = (int)$page;
+        $offset = ($page - 1) * $limitReports;
+        $reports = $this->reporteDAO->getReports($limitReports,$offset);
+
+        foreach ($reports as &$reporte) {
+            foreach ($reporte['EVIDENCES'] as &$evidencia) {
+                $evidencia['URL_S3'] = $this->s3->getEvidence($evidencia['FILE_PATH'], '+15 minutes');
+            }
+    }
+    return $reports;
     }
 }
