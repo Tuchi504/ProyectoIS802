@@ -3,6 +3,7 @@
 include_once __DIR__."/../Utils/S3Connection.php";
 include_once __DIR__."/../Utils/GenerateNameFile.php";
 include_once __DIR__."/../Repository/EvidenceDAO.php";
+include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
 include_once __DIR__."/../Config/Configurations.php";
@@ -11,11 +12,13 @@ class EvidenceProcces {
     private $s3;
     private $generateN;
     private $evidenceDAO;
+    private $reporteDAO;
 
     public function __construct() {
         $this->s3 = new S3ConnectionService();
         $this->generateN = new GenerateNameFile();
         $this->evidenceDAO = new EvidenceDAO();
+        $this->reporteDAO = new ReportDAO();
     }
 
     public function processEvidence(array $fileData,string $id): array {
@@ -45,7 +48,6 @@ class EvidenceProcces {
         }
 
         $nameFileS3 = $this->generateN->generateName($nameOriginal, $type);
-        
         $isUploaded = $this->s3->uploadFile($tmpPath, $nameFileS3, $category);
         
         if ($isUploaded) {
@@ -67,17 +69,19 @@ class EvidenceProcces {
         return "vacio";
     }
 
-    public function deletEvidencia(int $id) : array {
-        if(is_int($id)){
-           $result=  $this->evidenceDAO->delete($id);
+    public function deletEvidencia(string $id) : array {
 
-           if($result["status"]==true){
-            return $this->s3->deleteEvidence($result["ids3"]);
-           }
-
-
+        if(!is_numeric($id)){
+            return Response::errorMessage(false,"Debe eviar un número como parametro");
         }
-        return Response::errorMessage(false,"Id invalido");
-        
+          $idInt = (int)$id;
+        $result = $this->evidenceDAO->delete($idInt);
+
+        if ($result["status"] === true) {
+            return $this->s3->deleteEvidence($result["ids3"]);
+        }
+
+        return Response::errorMessage(false, $result["message"] ?? "Id inválido o no encontrado");
     }
+    
 }

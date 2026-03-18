@@ -70,7 +70,7 @@ class EvidenceDAO {
      */
     public function delete(int $id) : array {
         $connection = null;
-        $sp = "CALL SP_DELETE_EVIDENCE(?)";
+        $sp = "CALL db_reporting.SP_DELETE_EVIDENCE_BEFORE_SEND_REPORT(?)";
 
         try {
             $connection = $this->con->getConnection();
@@ -79,7 +79,7 @@ class EvidenceDAO {
             if ($result && $row = $result->fetch_assoc()) {
                 return [
                     "status" => true,
-                    "ids3" => $row["FILE_PATH"] 
+                    "ids3" => $row["deleted_evidence_file_path"] 
                 ];
             }
 

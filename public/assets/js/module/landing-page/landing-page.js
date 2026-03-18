@@ -9,88 +9,152 @@ class LandingPage extends HTMLElement{
         const buttonNext = this.getAttribute('data-button-next-id');
         const titleRisk = this.getAttribute('data-text-title-risk-id');
         const descriptionRisk = this.getAttribute('data-text-description-risk-id');
+        const buttonMedical = this.getAttribute('data-button-medical-id');
+        const buttonPsych = this.getAttribute('data-button-psych-id')
+        const buttonTecn = this.getAttribute('data-button-tecn-id');
+        const imgTech = this.getAttribute('data-image-tech-id');
+        const titleTech = this.getAttribute('data-text-tech-id');
+        const descriptionTech = this.getAttribute('data-description-tech-id');
 
-        this.outerHTML =`
-        <header class="position-relative overflow-hidden">
-        <img src="assets/img/landing-page/industry2.png" class="position-absolute w-100 h-100 object-fit-cover img-fluid" alt="stock-industry-image">
 
-        <nav class="navbar navbar-expand-lg bg-black fixed-top">
-            <div class="container-fluid">
-                <a class="navbar-brand text-white" href="#">Home</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+        this.innerHTML =`
+<header class="position-relative overflow-hidden">
+    <img src="assets/img/landing-page/industry2.webp" class="position-absolute w-100 h-100 object-fit-cover img-fluid" alt="stock-industry-image">
+    
+    <div class="container text-start text-md-start pt-3 pb-2" style="z-index: 1;">
+        <h1 class="display-3 fw-bold text-white">Reporte de<br>riesgos<br>ocupacionales</h1>
+        <p class="lead text-white">Promoviendo espacios de trabajo más seguros</p>
+        <a class="btn btn-secondary btn-lg text-white w-100" href="/report-form">!A reportar!</a>
+    </div>
+
+</header>
+
+<div class="container-fluid position-relative bg-dark rounded-5 w-100 p-2">
+    <div class="row align-items-center">
+        <div class="col-12 col-md-6 px-3 px-md-5 mb-5 mb-md-0 text-center text-md-start">
+            <h1 class="display-3 text-white mb-3">Tipos de riesgos ocupacionales</h1>
+        
+            <div class="mb-2">
+                <h1 id="${titleRisk}" class="text-black text m-0">Riesgo Locativo</h1>
+            </div>
+            <div class="pb-2 w-100 w-md-75 mx-auto mx-md-0">
+                <p id="${descriptionRisk}" class="lead text-white m-0">Riesgos inherentes a las instalaciones físicas del sitio de trabajo, pudiendo ser pisos,techos,ventanas,puertas, ventilacion,etc.</p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 d-flex flex-column align-items-center justify-content-center pt-3 pt-md-5" style="overflow:visible !important;">
+            
+            <div class="position-relative container-carrousel">
+                
+                    <img id="${imgPREV}" src="assets/img/landing-page/risk_ergonomic.webp"
+                        class="img-carrousel img-left border border-black">
+                    
+                    <img id="${imgNEXT}" src="assets/img/landing-page/risk_mecanical.webp" 
+                        class="img-carrousel img-right border border-black">
+                    
+                    <img id="${imgRisk}" src="assets/img/landing-page/risk_local.webp" 
+                        class="img-carrousel img-central border border-white">
+            </div>
+        
+            <div class="position-relative d-flex gap-3 mt-3" style="left:0px">
+                <button type="button" id="${buttonPrev}" class="btn btn-outline-light">
+                    <span class="bi bi-arrow-left"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                    <div class="navbar-nav">
-                    <a class="nav-link text-white" href="#/help-page"><u>¿Cómo lleno mi formulario?</u></a>
+                <button type="button" id="${buttonNext}" class="btn btn-outline-light">
+                    <span class="bi bi-arrow-right"></span>
+                </button>
+            </div>
+        </div>    
+    </div>
+</div>
+
+<div id="hygieneAndSecurity" class="container-fluid position-relative bg-dark w-100 p-2">
+    <h1 class="text-white text-center display-3"> <u>Higiene</u> y <u>Seguridad</u> en<br>nuestro lugar de trabajo</h1>
+    <div class="row pt-4 gap-4 justify-content-center">
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/higiene.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">Higiene</h4>
+                <p class="card-text text-start pt-1 text-white-50">Representada por todas aquellas técnicas que previenen la aparición de <strong>enfermedades profesionales</strong> modificando para ello el <strong>medio ambiente físico, químico o biológico</strong>.</p>
+            </div>
+        </div>
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/seguridad.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">Seguridad</h4>
+                <p class="card-text text-start pt-1 text-white-50">Es la prevención de riesgos laborales cuyo objetivo es la aplicación de medidas y el desarrollo de las actividades necesarias para la prevención de riesgos derivados del trabajo.</p>
+            </div>
+        </div>
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/importancy.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">¿Por qué son importantes?</h4>
+                <p class="card-text text-start pt-1 text-white-50">Son pilares fundamentales para proteger la vida, salud y bienestar de compañeros, preveniendo así accidentes o enfermedades profesionales.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid position-relative bg-dark w-100" style="height: 25vh"></div>
+
+
+<div id="preventiveManners" class="container-fluid position-relative rounded-5 bg-black w-100 p-2">
+     <h1 class="text-white text-center display-3">Medidas preventivas <br>de accidentes</h1>
+     <div class="row pt-4 gap-4 justify-content-center">
+            <div class="col-md-5 d-flex justify-content-center align-items-start">
+                <div class="btn-group-vertical" role="group" aria-label="Vertical button group">
+                    <button type="button" id="${buttonMedical}" class="btn btn-danger w-100 py-3 mb-1">Medidas médicas</button>
+                    <button type="button" id="${buttonPsych}" class="btn btn-secondary w-100 py-3 mb-1">Medidas psicológicas</button>
+                    <button type="button" id="${buttonTecn}" class="btn btn-secondary w-100 py-3">Medidas técnicas</button>
+                </div>
+            </div>
+
+            <div class="col-md-5 d-flex justify-content-center">
+                <div class="card p-0 bg-dark border-0" style="width: 350px; min-height: 450px;">
+                    <img id="${imgTech}" src="assets/img/landing-page/medida-medica.webp" 
+                        class="card-img-top rounded-3">
+                    <div class="card-body p-4">
+                        <h4 id="${titleTech}" class="card-title text-white pt-1 pb-2">Medidas preventivas médicas</h4>
+                        <p id="${descriptionTech}" class="card-text text-start text-white-50">Uso de equipo de protección personal(EPP), la capacitación continua, el orden o limpieza de las areas y los protocolos de bioseguridad como el lavado de manos y manejo de residuos.</p>
                     </div>
                 </div>
             </div>
-        </nav>
+     </div>
+</div>
 
-        <div class="container text-start text-md-start pt-3 pb-2" style="z-index: 1;">
-            <h1 class="display-3 fw-bold text-white">Reporte de<br>riesgos<br>ocupacionales</h1>
-            <p class="lead text-white">Promoviendo espacios de trabajo más seguros</p>
-            <a class="btn btn-secondary btn-lg text-white w-100" href="#/report-form">!A reportar!</a>
-        </div>
 
-    </header>
+<div class="container-fluid bg-dark"> 
+    <footer class="container d-flex flex-wrap justify-content-between align-items-center py-4"> 
+        <div class="col-md-4 d-flex align-items-center"> 
+            <a href="/" class="mb-3 me-2 mb-md-0 text-white text-decoration-none lh-1"> 
+                <i class="bi bi-bootstrap-fill fs-4"></i>
+            </a> 
+            <span class="mb-3 mb-md-0 text-white-50">© 2026 Reporte de Riesgos Ocupacionales</span> 
+        </div> 
 
-    <div class="container-fluid position-relative bg-dark rounded-5 w-100 p-2">
-        <div class="row align-items-center">
-            <div class="col-12 col-md-6 px-3 px-md-5 mb-5 mb-md-0 text-center text-md-start">
-                <h1 class="display-3 text-white mb-3">Tipos de riesgos ocupacionales</h1>
-            
-                <div class="mb-2">
-                    <h1 id="${titleRisk}" class="text-black text m-0">Riesgo Locativo</h1>
-                </div>
-                <div class="pb-2 w-100 w-md-75 mx-auto mx-md-0">
-                    <p id="${descriptionRisk}" class="lead text-white m-0">Riesgos inherentes a las instalaciones físicas del sitio de trabajo, pudiendo ser pisos,techos,ventanas,puertas, ventilacion,etc.</p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 d-flex flex-column align-items-center justify-content-center pt-3 pt-md-5" style="overflow:visible !important;">
-                
-                <div class="position-relative container-carrousel">
-                    
-                        <img id="${imgPREV}" src="assets/img/landing-page/risk_ergonomic.png"
-                            class="img-carrousel img-left border border-black">
-                     
-                        <img id="${imgNEXT}" src="assets/img/landing-page/risk_mecanical.png" 
-                            class="img-carrousel img-right border border-black">
-                     
-                        <img id="${imgRisk}" src="assets/img/landing-page/risk_local.png" 
-                            class="img-carrousel img-central border border-white">
-                </div>
-            
-                <div class="position-relative d-flex gap-3 mt-3" style="left:0px">
-                 <button type="button" id="${buttonPrev}" class="btn btn-outline-light">
-                        <span class="bi bi-arrow-left"></span>
-                    </button>
-                    <button type="button" id="${buttonNext}" class="btn btn-outline-light">
-                        <span class="bi bi-arrow-right"></span>
-                    </button>
-                </div>
-            </div>    
-        </div>
-    </div>      
+        <ul class="nav col-md-4 justify-content-end list-unstyled d-flex"> 
+            <li class="ms-3">
+                <a class="text-white-50 fs-4" href="#"><i class="bi bi-instagram"></i></a>
+            </li> 
+            <li class="ms-3">
+                <a class="text-white-50 fs-4" href="#"><i class="bi bi-facebook"></i></a>
+            </li> 
+        </ul> 
+    </footer> 
+</div>
         `;
     }
 
 }
 
-const renderLandingPage = () => {
+const registerLandingPage = () => {
+
     customElements.define('landing-page',LandingPage);
-
-    const imgRisk = document.getElementById("imgRisk");
-    const imgPrev = document.getElementById("imgPREV");
-    const imgNXT = document.getElementById("imgNEXT");
-    const titleRisk = document.getElementById("titleRisk");
-    const descriptionRisk = document.getElementById("descriptionRisk")
-    const buttonNxt = document.getElementById("buttonNext");
-    const buttonPrev = document.getElementById("buttonPrev");
-
-    return [imgRisk,imgPrev,imgNXT,titleRisk,descriptionRisk,buttonNxt,buttonPrev]
 }
 
-export {renderLandingPage};
+export { registerLandingPage };

@@ -39,4 +39,9 @@ class Validator {
         
         return $text;
     }
+
+    public static function isNumber(string $value) : bool {
+        $pattern = "/^[0-9]+$/";
+        return (bool) preg_match($pattern, $value);
+    }
 }

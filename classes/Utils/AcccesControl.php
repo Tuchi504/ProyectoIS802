@@ -1,77 +1,51 @@
 <?php
-include_once __DIR__."/../Utils/Validator.php";
-include_once __DIR__."/../Models/User.php";
-include_once __DIR__."/../Repository/UserDAO.php";
 
 /**
- * Clase de servicio encargada de la lógica de negocio para la autenticación de usuarios.
- * Gestiona la validación de datos, la verificación contra el repositorio y la creación de sesiones.
+ * Clase  encargada de centralizar el control de acceso y la seguridad de las rutas.
+ * Proporciona métodos estáticos para verificar la identidad del usuario y sus privilegios específicos.
  * @author agblandin@unah.hn
- * @version 3.0
+ * @version 1.0
  * @since 2026/02/28
  * @date 2026/03/01
  */
-class Auth {
-
-    private $validator;
-    private $userDAO;
+class AcccesControl{
 
     /**
-     * Constructor que inicializa las dependencias necesarias para la validación y el acceso a datos.
-     * @author agblandin@unah.hn
-     * @version 1.0
-     * @since 2026/03/01
-     */
-    public function __construct(){
-       $this->validator = new Validator();
-       $this->userDAO = new UserDAO();
-    }
-    
-    /**
-     * verifica el formato del correo y limipia los valores de iniciio de sesión antes de proceder con la autenticación.
+     * Valida si existe una sesión activa y autenticada en el servidor.
+     * Si el usuario no está autenticado, interrumpe la ejecución y retorna un error en formato JSON.
      * @author agblandin@unah.hn
      * @version 2.0
-     * @since 2026/02/01
-     * @param string $email Correo electrónico proporcionado por el usuario.
-     * @param string $password Contraseña proporcionada por el usuario.
-     * @return array Respuesta con el estado del proceso o mensajes de error.
+     * @since 2026/02/28
      */
-    public function proccess(string $email,string $password) : array {
-        
-        if (!empty($email) && !empty($password)) {
+    public static function checkAuth(){
 
-            $email = $this->validator->clearHtml($email);
-            $password = $this->validator->clearHtml($password);
-            
-            if ($this->validator->isEmail($email)) {
-                
-                return $this->authUser($email,$password);
-                
-            } else {
-                
-                return ["message"=>"Formato de correo inválido!"];
-            }
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
-        } else {
-            
-            return ["message"=>"Llene todos los campos!"];
+        if(!isset($_SESSION["AUTH"]) || $_SESSION["AUTH"] !== true){
+           header("Location: index.php");
+            exit;
         }
     }
 
     /**
-     * Método interno para validar la existencia del usuario.
+     * Verifica si el usuario actual posee un permiso específico dentro de su lista de privilegios.
      * @author agblandin@unah.hn
-     * @version 2.0
-     * @since 2026/02/28
-     * @param string $email Email ya validado.
-     * @param string $password Contraseña del usuario.
-     * @return array Resultado de la validación y estado de la cuenta.
+     * @version 1.2
+     * @since 2026/03/01
+     * @param string $permission El nombre del permiso o funcionalidad que se desea validar.
      */
-    private function authUser(string $email, string $password) : array {
+    public static function checkPermission(string $rol){
 
-        $user = new User($email,$password);
-        $result = $this->userDAO->validateUser($user);
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
 
-        return $result;
+        if(!isset($_SESSION['ROLE']) || $_SESSION["ROLE"] !== $rol){
+            header("Location: /login/index.php");
+            exit;
+        }
     }
+
 }
