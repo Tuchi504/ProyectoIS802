@@ -24,6 +24,12 @@ const mountView = async (container) => {
             data-button-next-id="buttonNext"
             data-text-title-risk-id="titleRisk"
             data-text-description-risk-id="descriptionRisk"
+            data-button-medical-id="buttonMedical"
+            data-button-psych-id="buttonPsych"
+            data-button-tecn-id="buttonTecn"
+            data-image-tech-id="imgTech"
+            data-text-tech-id="titleTech"
+            data-description-tech-id="descriptionTech"
         ></landing-page>
     `;
 
@@ -37,6 +43,14 @@ const mountView = async (container) => {
     const buttonNxt = document.getElementById("buttonNext");
     const buttonPrev = document.getElementById("buttonPrev");
 
+    const buttonMedical = document.getElementById("buttonMedical");
+    const buttonPsych = document.getElementById("buttonPsych");
+    const buttonTecn = document.getElementById("buttonTecn");
+    const imgTech = document.getElementById("imgTech");
+    const titleTech = document.getElementById("titleTech");
+    const descriptionTech = document.getElementById("descriptionTech");
+
+    let listButtons = document.querySelectorAll("button.w-100");
     let aIndex = 0;
 
     if (buttonNxt) {
@@ -60,6 +74,26 @@ const mountView = async (container) => {
             ActionLandingPage.showRisks(imgRisk,imgPrev,imgNXT,titleRisk,descriptionRisk,aIndex,direction);
         }, { signal });
     }
+
+    if(buttonMedical){
+    buttonMedical.addEventListener("click", (event) => {
+        ActionLandingPage.updateTech(0,imgTech,titleTech,descriptionTech,listButtons,event);
+    });
+    }
+
+    if(buttonPsych){
+    buttonPsych.addEventListener("click", (event) => {
+        ActionLandingPage.updateTech(1,imgTech,titleTech,descriptionTech,listButtons,event);
+    });
+    }
+
+    if(buttonTecn){
+    buttonTecn.addEventListener("click", (event) => {
+        ActionLandingPage.updateTech(2,imgTech,titleTech,descriptionTech,listButtons,event);
+    });
+}
+
+
 }
 
 /**

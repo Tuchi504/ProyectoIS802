@@ -39,6 +39,11 @@
     right: -35px;
 }
 
+.card-img-top.rounded-3{
+    height: 250px; 
+    object-fit: cover;
+}
+
 .position-relative.overflow-hidden{
     min-height: 95vw; 
     display: flex; 
@@ -52,11 +57,24 @@
 }
 
 .container-fluid.position-relative.bg-dark.rounded-5.w-100.p-2{
-    height: 100vh;
+    min-height: 100vh;
     margin-top: -10vw;
     z-index: 2;
     box-shadow: 0px 0px 10px white;
 }
+
+#hygieneAndSecurity{
+    min-height: 100vh;
+    margin-top: -5vw;
+    z-index: 2;
+}
+
+#preventiveManners{
+    min-height: 100vh;
+    margin-top: -5vw;
+    z-index: 2;
+}
+
 
 .position-relative.container-carrousel{
     width: 300px; 

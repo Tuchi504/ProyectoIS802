@@ -9,6 +9,13 @@ class LandingPage extends HTMLElement{
         const buttonNext = this.getAttribute('data-button-next-id');
         const titleRisk = this.getAttribute('data-text-title-risk-id');
         const descriptionRisk = this.getAttribute('data-text-description-risk-id');
+        const buttonMedical = this.getAttribute('data-button-medical-id');
+        const buttonPsych = this.getAttribute('data-button-psych-id')
+        const buttonTecn = this.getAttribute('data-button-tecn-id');
+        const imgTech = this.getAttribute('data-image-tech-id');
+        const titleTech = this.getAttribute('data-text-tech-id');
+        const descriptionTech = this.getAttribute('data-description-tech-id');
+
 
         this.innerHTML =`
 <header class="position-relative overflow-hidden">
@@ -59,7 +66,87 @@ class LandingPage extends HTMLElement{
             </div>
         </div>    
     </div>
-</div>      
+</div>
+
+<div id="hygieneAndSecurity" class="container-fluid position-relative bg-dark w-100 p-2">
+    <h1 class="text-white text-center display-3"> <u>Higiene</u> y <u>Seguridad</u> en<br>nuestro lugar de trabajo</h1>
+    <div class="row pt-4 gap-4 justify-content-center">
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/higiene.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">Higiene</h4>
+                <p class="card-text text-start pt-1 text-white-50">Representada por todas aquellas técnicas que previenen la aparición de <strong>enfermedades profesionales</strong> modificando para ello el <strong>medio ambiente físico, químico o biológico</strong>.</p>
+            </div>
+        </div>
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/seguridad.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">Seguridad</h4>
+                <p class="card-text text-start pt-1 text-white-50">Es la prevención de riesgos laborales cuyo objetivo es la aplicación de medidas y el desarrollo de las actividades necesarias para la prevención de riesgos derivados del trabajo.</p>
+            </div>
+        </div>
+        <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+            <img src="assets/img/landing-page/importancy.webp" 
+                 class="card-img-top rounded-3">
+            
+            <div class="card-body p-0">
+                <h4 class="card-title text-white pt-1 pb-1">¿Por qué son importantes?</h4>
+                <p class="card-text text-start pt-1 text-white-50">Son pilares fundamentales para proteger la vida, salud y bienestar de compañeros, preveniendo así accidentes o enfermedades profesionales.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid position-relative bg-dark w-100" style="height: 25vh"></div>
+
+
+<div id="preventiveManners" class="container-fluid position-relative rounded-5 bg-black w-100 p-2">
+     <h1 class="text-white text-center display-3">Medidas preventivas <br>de accidentes</h1>
+     <div class="row pt-4 gap-4 justify-content-center">
+            <div class="col-md-5 d-flex justify-content-center align-items-start">
+                <div class="btn-group-vertical" role="group" aria-label="Vertical button group">
+                    <button type="button" id="${buttonMedical}" class="btn btn-danger w-100 py-3 mb-1">Medidas médicas</button>
+                    <button type="button" id="${buttonPsych}" class="btn btn-secondary w-100 py-3 mb-1">Medidas psicológicas</button>
+                    <button type="button" id="${buttonTecn}" class="btn btn-secondary w-100 py-3">Medidas técnicas</button>
+                </div>
+            </div>
+
+            <div class="col-md-5 d-flex justify-content-center">
+                <div class="card p-0 bg-dark border-0" style="width: 350px; min-height: 450px;">
+                    <img id="${imgTech}" src="assets/img/landing-page/medida-medica.webp" 
+                        class="card-img-top rounded-3">
+                    <div class="card-body p-4">
+                        <h4 id="${titleTech}" class="card-title text-white pt-1 pb-2">Medidas preventivas médicas</h4>
+                        <p id="${descriptionTech}" class="card-text text-start text-white-50">Uso de equipo de protección personal(EPP), la capacitación continua, el orden o limpieza de las areas y los protocolos de bioseguridad como el lavado de manos y manejo de residuos.</p>
+                    </div>
+                </div>
+            </div>
+     </div>
+</div>
+
+
+<div class="container-fluid bg-dark"> 
+    <footer class="container d-flex flex-wrap justify-content-between align-items-center py-4"> 
+        <div class="col-md-4 d-flex align-items-center"> 
+            <a href="/" class="mb-3 me-2 mb-md-0 text-white text-decoration-none lh-1"> 
+                <i class="bi bi-bootstrap-fill fs-4"></i>
+            </a> 
+            <span class="mb-3 mb-md-0 text-white-50">© 2026 Reporte de Riesgos Ocupacionales</span> 
+        </div> 
+
+        <ul class="nav col-md-4 justify-content-end list-unstyled d-flex"> 
+            <li class="ms-3">
+                <a class="text-white-50 fs-4" href="#"><i class="bi bi-instagram"></i></a>
+            </li> 
+            <li class="ms-3">
+                <a class="text-white-50 fs-4" href="#"><i class="bi bi-facebook"></i></a>
+            </li> 
+        </ul> 
+    </footer> 
+</div>
         `;
     }
 
