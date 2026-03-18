@@ -81,8 +81,7 @@ class ReportDAO {
                         "STATE_NAME"  => $row["STATE_NAME"],
                         "LATITUDE"  => $row["LATITUDE"],
                         "LONGITUDE"  => $row["LONGITUDE"],   
-                        "USER_AGENT"  => $row["REPORTANT_USER_AGENT"],   
-                        "STATE_NAME"  => $row["STATE_NAME"],   
+                        "USER_AGENT"  => $row["REPORTANT_USER_AGENT"],      
                         "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"],   
                         "EVIDENCES"   => [] 
                 ];
