@@ -62,18 +62,17 @@ class ReportDAO {
         }
     }
     
-    public function getReports(int $limit, int $offset) : array {
+    public function getReports(int $limit, int $offset, ?int $riskType,?int $stateId, ?string $start, ?string $end) : array {
         $connection = null;
-        $sp = "CALL db_reporting.SP_GET_REPORTS(?,?)";
+        $sp = "CALL SP_GET_REPORTS_FILTERED(?,?,?,?,?,?)";
         $data = []; 
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$limit, $offset]);
+            $result = $connection->execute_query($sp, [$limit, $offset, $riskType,$stateId, $start, $end]);
             
             foreach ($result as $row) {
                 $id = $row["ID_REPORT"];
-
                 if (!isset($data[$id])) {
                     $data[$id] = [
                         "ID_REPORT"   => $row["ID_REPORT"],
@@ -86,9 +85,8 @@ class ReportDAO {
                         "STATE_NAME"  => $row["STATE_NAME"],   
                         "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"],   
                         "EVIDENCES"   => [] 
-                    ];
+                ];
                 }
-
                 if ($row["ID_REPORT_EVIDENCE"] !== null) {
                     $data[$id]["EVIDENCES"][] = [
                         "ID_EVIDENCE" => $row["ID_REPORT_EVIDENCE"],
@@ -97,15 +95,63 @@ class ReportDAO {
                     ];
                 }
             }
-
             return array_values($data); 
-
         } catch (Throwable $e) {
             throw new Exception("Error en DAO: " . $e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
-                $connection->close();
+                $connection->close(); 
             }
         }
     }
-}
+
+    public function getRiskTypes() : array {
+        $data = []; 
+        $connection = null;
+        $sp = "CALL db_reporting.SP_GET_RISK_TYPES()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->getIterator();
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "id"   => $row['ID_RISK_TYPE'],
+                    "name" => $row['NAME']
+                ];
+            }
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){
+                $connection->close();
+            }
+        }
+        return $data;
+    }
+
+    public function getStatesReport() : array {
+        $data = []; 
+        $connection = null;
+        $sp = "CALL db_reporting.SP_GET_REPORT_STATES()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->getIterator();
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "id"   => $row['ID_REPORT_STATE'],
+                    "name" => $row['NAME']
+                ];
+            }
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){
+                $connection->close();
+            }             
+        }
+        return $data;
+    } 
+} 

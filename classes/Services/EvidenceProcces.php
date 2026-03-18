@@ -85,21 +85,5 @@ class EvidenceProcces {
     }
 
 
-    public function getReports(string $page) : array {
-        $limitReports = 10;
-        $page = Validator::clearHTML($page);
-        if(!Validator::isNumber($page)){
-            return Response::errorMessage(false,"Número de pagina incorrecto");
-        }
-        $Page = (int)$page;
-        $offset = ($page - 1) * $limitReports;
-        $reports = $this->reporteDAO->getReports($limitReports,$offset);
-
-        foreach ($reports as &$reporte) {
-            foreach ($reporte['EVIDENCES'] as &$evidencia) {
-                $evidencia['URL_S3'] = $this->s3->getEvidence($evidencia['FILE_PATH'], '+15 minutes');
-            }
-    }
-    return $reports;
-    }
+  
 }

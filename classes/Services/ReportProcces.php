@@ -15,7 +15,6 @@ class ReportProcces{
 
     public function saveReport(array $data,string $userAgent) : array {
 
-
         if (empty($data["uuid"])) {
         return Response::errorMessage(false, "El ID único es obligatorio");
     }
@@ -37,7 +36,7 @@ class ReportProcces{
 
     }
 
-     public function getReports(string $page) : array {
+     public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
@@ -46,7 +45,7 @@ class ReportProcces{
         $Page = (int)$page;
         $offset = ($page - 1) * $limitReports;
 
-        $reports = $this->reporteDAO->getReports($limitReports,$offset);
+        $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
 
         foreach ($reports as &$reporte) {
 
@@ -60,8 +59,15 @@ class ReportProcces{
             }
         }
 
-    return $reports;
+        return $reports;
     }
     
+    public function getRiskTypes() : array {
+        return $this->reporteDAO->getRiskTypes();
+    }  
+
+    public function getStatesReport() : array {
+        return $this->reporteDAO->getStatesReport();
+    }
 
 }
