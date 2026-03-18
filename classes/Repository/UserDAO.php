@@ -51,27 +51,31 @@ class UserDAO {
             $result = $connection->execute_query($sql,[$email,$password,$seedEmail,$seedPass]);
 
             $permissions = [];
+            $roles = [];
             $userData = null;
-            $row = $result->fetch_assoc();
-
-            while ($row) {
+            foreach ($result as $row) {
                 if (!$userData) {
                     $userData = [
-                        "id" => $row['ID_USER'],
-                        "name" => $row['FIRST_NAME']." ".$row['LAST_NAME'],
-                        "role" => $row['ROLE_NAME'],
+                        "id"    => $row['ID_USER'],
+                        "name"  => $row['FIRST_NAME']." ".$row['LAST_NAME'],
                         "state" => $row['STATE_NAME']
                     ];
                 }
-                $permissions[] = $row['PERMISSION_NAME'];
-                $row = $result->fetch_assoc();
+
+                if (!in_array($row['ROLE_NAME'], $roles)) {
+                    $roles[] = $row['ROLE_NAME'];
+                }
+
+                if (!in_array($row['PERMISSION_NAME'], $permissions)) {
+                    $permissions[] = $row['PERMISSION_NAME'];
+                }
             }
+
             if ($userData) {
                 return [
-                    "status" => true,
-                    "message" => "Bienvenido ". $userData['name'],
-                    "role" => $userData['role'],
-                    "name_user" => $userData['name'],
+                    "status"      => true,
+                    "name_user"   => $userData['name'],
+                    "roles"       => $roles,
                     "permissions" => $permissions
                 ];
             }
@@ -86,6 +90,5 @@ class UserDAO {
           }
         }
     }
-    
   
 }
