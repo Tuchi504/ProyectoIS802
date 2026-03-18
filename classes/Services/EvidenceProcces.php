@@ -48,7 +48,6 @@ class EvidenceProcces {
         }
 
         $nameFileS3 = $this->generateN->generateName($nameOriginal, $type);
-        echo json_encode(["name"=>$this->s3->getEvidence($nameFileS3)]);
         $isUploaded = $this->s3->uploadFile($tmpPath, $nameFileS3, $category);
         
         if ($isUploaded) {
