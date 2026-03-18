@@ -33,7 +33,6 @@ class ReportProcces{
         $date = date("Y-m-d H:i:s");
 
         return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risk,$longuitude,$latitude);
-
     }
 
      public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
@@ -43,7 +42,7 @@ class ReportProcces{
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
         $Page = (int)$page;
-        $offset = ($page - 1) * $limitReports;
+        $offset = ($Page - 1) * $limitReports;
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
 
@@ -58,8 +57,9 @@ class ReportProcces{
                 unset($evidencia['FILE_PATH']);
             }
         }
-
-        return $reports;
+        $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
+        $numPages = ceil($totalResults/$limitReports);
+        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
     }
     
     public function getRiskTypes() : array {

@@ -95,9 +95,9 @@ class ReportDAO {
                     ];
                 }
             }
-            return array_values($data); 
+            return array_values($data);
         } catch (Throwable $e) {
-            throw new Exception("Error en DAO: " . $e->getMessage());
+            throw new Exception("Error en DAO: ".$e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close(); 
@@ -139,7 +139,7 @@ class ReportDAO {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp)->getIterator();
 
-            foreach ($result as $row) {
+            foreach ($result as $row){
                 $data[] = [
                     "id"   => $row['ID_REPORT_STATE'],
                     "name" => $row['NAME']
@@ -154,4 +154,23 @@ class ReportDAO {
         }
         return $data;
     } 
+
+    public function getNUmberPage(?int $riskType,?int $stateId, ?string $start, ?string $end) : int {
+        $sp = "CALL db_reporting.SP_COUNT_REPORTS_FILTERED(?, ?, ?, ?)";
+        $connection = null;
+        try {
+
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$riskType, $stateId, $start, $end]);
+            $row = $result->fetch_assoc();
+            return (int)$row['TOTAL'];
+
+        }catch(Throwable $e) {
+            return 0; 
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 } 
