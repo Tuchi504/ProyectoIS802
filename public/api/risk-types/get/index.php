@@ -1,9 +1,9 @@
 <?php 
-require_once __DIR__."../../../../../../classes/Controllers/ReportController.php";
+require_once __DIR__."../../../../../classes/Controllers/ReportController.php";
  
 header("Content-Type:application/json");
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
     $auth = new ReportController();
-    $auth->getStatesReport();
+    $auth->getRiskTypes();
    
 }
