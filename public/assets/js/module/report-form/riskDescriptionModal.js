@@ -2,9 +2,9 @@
 /**
  * Clase que representa una ventana modal para que el empleado ingrese la descripción del riesgo reportado.
  * @author jesus.zepeda@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/08
- * @date 2026/03/08
+ * @date 2026/03/13
  */
 class RiskDescriptionModal extends HTMLElement {
 
@@ -46,22 +46,14 @@ class RiskDescriptionModal extends HTMLElement {
 /**
  * Método que registra el elemento personalizado RiskDescriptionModal en el DOM.
  * @author jesus.zepeda@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/08
- * @date 2026/03/08
+ * @date 2026/03/13
  * @returns {Array} Array con los elementos del DOM relacionados con el RiskDescriptionModal.
  */
 const registerRiskDescriptionModal = () => {
 
     customElements.define("risk-description-modal", RiskDescriptionModal);
-
-    const riskDescriptionModal = document.querySelector("#risk-description-modal");
-    const riskDescriptionModalTextarea = document.querySelector("#risk-description-modal-textarea");
-    const riskDescriptionModalCharacterCount = document.querySelector("#risk-description-modal-character-count");
-    const riskDescriptionModalCloseButton = document.querySelector("#risk-description-modal-close-button");
-    const riskDescriptionModalSaveButton = document.querySelector("#risk-description-modal-save-button");
-
-    return [riskDescriptionModal, riskDescriptionModalTextarea, riskDescriptionModalCharacterCount, riskDescriptionModalCloseButton, riskDescriptionModalSaveButton];
 }
 
 export { registerRiskDescriptionModal, RiskDescriptionModal };

@@ -1,39 +1,57 @@
+const techs = [
+ {
+    title: "Medidas preventivas medicas",
+    description: "Uso de equipo de protección personal(EPP), la capacitación continua, el orden o limpieza de las areas y los protocolos de bioseguridad como el lavado de manos y manejo de residuos.",
+    image: "assets/img/landing-page/medida-medica.webp"
+},
+ {
+    title: "Medidas preventivas psicológicas",
+    description: "Evaluación de riesgos psicosociales(estrés,carga mental) fomento de una cultura de seguridad, comunicación clara, capacitación en manejo de emociones y pausas activas para evitar fatiga cognitiva.",
+    image: "assets/img/landing-page/medida-psicologica.webp"
+},
+ {
+    title: "Medidas preventivas tecnicas",
+    description: "Enfocadas en eliminar o controlar peligros en la fuente mediante ingeniería, mantenimiento y diseño seguro. Incluye también la instalacion de protecciones en maquinaria, sistemas de ventilación, señalización, ergonomía del puesto y el uso de equipos de protección individual.",
+    image: "assets/img/landing-page/medida-tecnica.webp"
+}, 
+];
+
 //Arreglo de datos donde se aloja la información de los tipos de riesgos ocupacionales.
 const risks = [
 {
     title: "Riesgo locativo",
     description: "Riesgos inherentes a las instalaciones físicas del sitio de trabajo, pudiendo ser pisos,techos,ventanas,puertas, ventilacion,etc.",
-    image: "assets/img/landing-page/risk_local.png"
+    image: "assets/img/landing-page/risk_local.webp"
 },
 {
     title: "Riesgo mecánico",
     description: "Variedad de elementos que pueden convertirse en factores de riesgo cuyos elementos son todos aquellos instrumentos que permiten realizar el trabajo de forma eficiente como herramientas o maquinas",
-    image: "assets/img/landing-page/risk_mecanical.png"
+    image: "assets/img/landing-page/risk_mecanical.webp"
 },
 {
     title: "Riesgo por incendio",
     description: "Los incendios pueden provocar graves consecuencias, incluyendo destrucción de infraestructura, perdida de equipos, vidas humanas y daños económicos",
-    image: "assets/img/landing-page/risk_fire.png"
+    image: "assets/img/landing-page/risk_fire.webp"
 },
 {
     title: "Riesgos químicos",
     description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
-    image: "assets/img/landing-page/risk_quimical.png"
+    image: "assets/img/landing-page/risk_quimical.webp"
 },
 {
     title: "Riesgos por ruido",
     description: "Exposición a niveles excesivos y prolongados de ruido que pueden perjudicar la salud humana",
-    image: "assets/img/landing-page/risk_sound.png"
+    image: "assets/img/landing-page/risk_sound.webp"
 },
 {
     title: "Riesgos por iluminación",
     description: "Toda eventualidad que surge en el ambito laboral por la cantidad de luminosidad(carencia, exceso) o por sus defectos(centelleo,deslumbramiento,contrastes inadecuados).",
-    image: "assets/img/landing-page/risk_light.png"
+    image: "assets/img/landing-page/risk_light.webp"
 },
 {
     title: "Riesgos ergonómico",
     description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
-    image: "assets/img/landing-page/risk_ergonomic.png"
+    image: "assets/img/landing-page/risk_ergonomic.webp"
 }
 ];
 /**
@@ -144,6 +162,45 @@ class ActionLandingPage {
         }
     }
 
+    static updateTech(position,imgTech,titleTech,descriptionTech,listButtons,event){
+        const data = techs[position];
+        let button = event.target;
+
+        if(data){
+            imgTech.src = data.image;
+            titleTech.textContent = data.title;
+            descriptionTech.textContent = data.description;
+
+            if(position==0){
+                button.classList.remove('btn-secondary');
+                button.classList.add('btn-danger');
+
+                listButtons[1].classList.remove('btn-danger');
+                listButtons[1].classList.add('btn-secondary');
+
+                listButtons[2].classList.remove('btn-danger');
+                listButtons[2].classList.add('btn-secondary');
+            }else if(position==1){
+                button.classList.remove('btn-secondary');
+                button.classList.add('btn-danger');
+
+                listButtons[0].classList.remove('btn-danger');
+                listButtons[0].classList.add('btn-secondary');
+
+                listButtons[2].classList.remove('btn-danger');
+                listButtons[2].classList.add('btn-secondary');
+            }else{
+                button.classList.remove('btn-secondary');
+                button.classList.add('btn-danger');
+
+                listButtons[0].classList.remove('btn-danger');
+                listButtons[0].classList.add('btn-secondary');
+
+                listButtons[1].classList.remove('btn-danger');
+                listButtons[1].classList.add('btn-secondary');
+            }
+        }
+    }
 }
 
 
