@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración de Usuarios</title>
+    <title>Administración de Usuarios - SIVISO</title>
     <link rel="stylesheet" href="../assets/css/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/admin-user/style.css">
     <link rel="shortcut icon" href="../assets/icon/siviso.ico" type="image/x-icon">
@@ -114,7 +114,11 @@
                         <h5 class="modal-title">Registro de Usuario</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="register-modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
+
+                    <register-form data-firstname-input-id="primer-nombre" data-middlename-input-id="segundo-nombre" data-surname-input-id="primer-apellido" 
+                     data-secondsurname-input-id="segundo-apellido" data-email-input-id="correo" data-password-input-id="pass" data-role-form-id="roles" 
+                     data-register-button-id="boton-regisrar"></register-form>
+                    <!--<div class="modal-body">
                         <form id="registration-form">
                             <label for="new-user-data" class="form-label">Llene los siguientes datos del usuario:</label>
                             <div id="new-user-data">
@@ -132,9 +136,7 @@
 
                                 <div class="input-group my-1" id="emailInput">
                                     <span class="input-group-text">Correo</span>
-                                    <input type="text" class="form-control" placeholder="Usuario" aria-label="Usuario">
-                                    <span class="input-group-text">@</span>
-                                    <input type="text" class="form-control" placeholder="Dominio" aria-label="Dominio">
+                                    <input type="email" class="form-control" placeholder="Correo" aria-label="Correo">
                                 </div>
 
                                 <div class="input-group mt-1 mb-2" id="passwordInput">
@@ -168,11 +170,12 @@
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
                         <button type="submit" class="btn btn-dark">Enviar</button>
                     </div>
+                    -->
                 </div>
             </div>
         </div>
     
-    <!--<script type="module" src="../assets/js/module/login/main-login.js"></script>-->
+    <script type="module" src="../assets/js/module/admin-user/main-admin.js"></script>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     </body>
 
