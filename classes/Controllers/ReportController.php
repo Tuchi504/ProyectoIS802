@@ -60,8 +60,15 @@ class ReportController {
         header("Content-Type: application/json");
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             try {
+                
                 $result = $this->reportService->getRiskTypes();
-                echo json_encode($result);
+
+                $response = [
+                "status" => true,
+                "data"   => $result
+                ];
+
+                echo json_encode($response);
             } catch(Throwable $e) {
                 echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
             }
@@ -75,7 +82,13 @@ class ReportController {
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             try {
                 $result = $this->reportService->getStatesReport();
-                echo json_encode($result);
+
+                $response = [
+                "status" => true,
+                "data"   => $result
+                ];
+
+                echo json_encode($response);
             } catch(Throwable $e) {
                 echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
             }
