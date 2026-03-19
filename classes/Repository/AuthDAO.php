@@ -11,7 +11,7 @@ include_once __DIR__."/../Utils/Response.php";
  * @since 2026/02/28
  * @date 2026/03/05
  */
-class UserDAO {
+class AuthDAO {
 
     /**
      * @var ConnectionBD Instancia de la clase de conexión a la base de datos.

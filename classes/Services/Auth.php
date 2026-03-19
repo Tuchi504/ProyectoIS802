@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Models/User.php";
-include_once __DIR__."/../Repository/UserDAO.php";
+include_once __DIR__."/../Repository/AuthDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 
 /**
@@ -25,7 +25,7 @@ class Auth {
      */
     public function __construct(){
        $this->validator = new Validator();
-       $this->userDAO = new UserDAO();
+       $this->userDAO = new AuthDAO();
     }
     
     /**

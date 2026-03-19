@@ -33,6 +33,7 @@ class ReportsFilter extends HTMLElement {
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Riesgo</span>
                     <select class="form-select" name="${riskTypeFilterId}" id="${riskTypeFilterId}">
+                        <option value="">Todos</option>
                         ${riskTypes.map(riskType => `<option value="${riskType.id}">${riskType.name}</option>`)}
                     </select>
                 </div>
@@ -41,6 +42,7 @@ class ReportsFilter extends HTMLElement {
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Estado</span>
                     <select class="form-select" name="${statusFilterId}" id="${statusFilterId}">
+                        <option value="">Todos</option>
                         ${reportStates.map(reportState => `<option value="${reportState.id}">${reportState.name}</option>`)}
                     </select>
                 </div>
