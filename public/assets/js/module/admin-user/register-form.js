@@ -1,5 +1,7 @@
 import { LoginValidator } from "../login/LoginValidator.js";
-import { getRoles } from "./role-form.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
+// import { handleLoginResponse } from "../login-response-handler.js";
+
 
 /** 
  * Abstracción del formulario para registrar un nuevo usuario.
@@ -67,6 +69,7 @@ class RegisterForm extends HTMLElement {
  * @version 1.1
  * @since 2026/03/17
  * @date 2026/03/18
+ * @returns datos para identificar al formulario, los datos ingresados, y el botón de envío
  */
 
 const renderRegisterUserForm = () => {
@@ -90,8 +93,84 @@ const renderRegisterUserForm = () => {
             surnameInput, secondSurnameInput, registerButton];
 };
 
-const pushRegisterUserButton = async () => {
+/**
+ * Realiza el envío de datos de registro del usuario, así como las validaciones. 
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @since 2026/03/18
+ * @date 2026/03/18
+ * @param {string} apiURL  
+ * @returns {void}
+ */
+const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname) => {
+    
+    // Pendiente: validaciones de nombres y apellidos (recuerde que mname y ssname pueden ser nulos)
+    // Considerar cambiar nombre de clase "LoginValidator"
+    LoginValidator.sanitizeInput(emailInput);
+    LoginValidator.sanitizeInput(fname);
+    LoginValidator.sanitizeInput(mname);
+    LoginValidator.sanitizeInput(sname);
+    LoginValidator.sanitizeInput(ssname);
+    
+    // Bastante de este código se comparte con "PushLoginButton". ¿Será adecuado unir eso en una sola función?
+    const errores = [];
+
+    if (!LoginValidator.isEmail(emailInput.value)) {
+        errores.push("El correo electrónico no es válido.");
+        emailInput.classList.add("is-invalid");
+    }
+
+    if (!LoginValidator.isNotEmpty(passwordInput.value)) {
+        errores.push("La contraseña no puede estar vacía.");
+        passwordInput.classList.add("is-invalid");
+    }
+
+    if (!LoginValidator.isNotEmpty(fname.value)) {
+        errores.push("El primer nombre no puede estar vacío.");
+        fname.classList.add("is-invalid");
+    }
+
+    if (!LoginValidator.isNotEmpty(sname.value)) {
+        errores.push("El primer apellido no puede estar vacío.");
+        sname.classList.add("is-invalid");
+    }
+
+    if (errores.length > 0) {
+
+        renderErrorToast(errores.join("<br>"));
+        return;
+    }
+
+    const data = {
+        email: emailInput.value,
+        password: passwordInput.value,
+        first_name: fname.value,
+        middle_name: mname.value,
+        last_name: sname.value,
+        second_last_name: ssname.value
+    };
+
+    try {
+         const response = await fetch(
+            apiURL,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+        console.log(response);
+        // Crear clase para respuestas de registro, o fusionarlas
+        //handleLoginResponse(response);
+
+    } catch (error) {
         
+        renderErrorToast("Error en el registro.");
+        return;
+    }
+            
 };
 
 export {renderRegisterUserForm, pushRegisterUserButton};

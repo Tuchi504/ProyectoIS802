@@ -115,62 +115,10 @@
                         <button type="button" class="btn-close" data-bs-dismiss="register-modal" aria-label="Close"></button>
                     </div>
 
-                    <register-form data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
+                    <register-form data-api-url="/api/users/post" data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
                      data-secondsurname-input-id="secondSurnameID" data-email-input-id="emailID" data-password-input-id="passID" 
                      data-register-button-id="registerButtonID"></register-form>
-                    <!--<div class="modal-body">
-                        <form id="registration-form">
-                            <label for="new-user-data" class="form-label">Llene los siguientes datos del usuario:</label>
-                            <div id="new-user-data">
-                                <div class="input-group" id="nameInput">
-                                    <span class="input-group-text">Nombres</span>
-                                    <input type="text" aria-label="Primer nombre" class="form-control">
-                                    <input type="text" aria-label="Segundo nombre" class="form-control">
-                                </div>
-
-                                <div class="input-group my-1" id="surnameInput">
-                                    <span class="input-group-text">Apellidos</span>
-                                    <input type="text" aria-label="Primer apellido" class="form-control">
-                                    <input type="text" aria-label="Segundo apellido" class="form-control">
-                                </div>
-
-                                <div class="input-group my-1" id="emailInput">
-                                    <span class="input-group-text">Correo</span>
-                                    <input type="email" class="form-control" placeholder="Correo" aria-label="Correo">
-                                </div>
-
-                                <div class="input-group mt-1 mb-2" id="passwordInput">
-                                    <span class="input-group-text">Contraseña</span>
-                                    <input type="password" class="form-control" placeholder="Contraseña" aria-label="Contraseña">
-                                </div>
-                            </div>
-
-                            <label for="role-check" class="form-label">Seleccione uno o más roles para el nuevo usuario:</label>
-                            <div id="role-check">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="admin">
-                                    <label class="form-check-label" for="inlineCheckbox1">Admin</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="caseManager">
-                                    <label class="form-check-label" for="inlineCheckbox2">Gestor</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="reportChecker">
-                                    <label class="form-check-label" for="inlineCheckbox3">Revisor</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="statisticsAnalyst">
-                                    <label class="form-check-label" for="inlineCheckbox4">Analista</label>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
-                        <button type="submit" class="btn btn-dark">Enviar</button>
-                    </div>
-                    -->
+                    
                 </div>
             </div>
         </div>
@@ -180,9 +128,9 @@
     </body>
 
     <!--
-        PENDIENTES: 
+        TAREAS:
             -Poblar el HTML dinámicamente con información de la base de datos
-                -Recoger IDs y nombres de roles de la base
+                -(HECHO)       Recoger IDs y nombres de roles de la base
                 -Recoger información de usuarios existentes de la base
                 -Mostrar el nombre del módulo actual dinámicamente en el Navbar
             -Otras funcionalidades generales (menú, cerrar sesión)
