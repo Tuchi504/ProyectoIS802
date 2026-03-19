@@ -6,7 +6,7 @@ let controller = null;
 /**
  * Función que monta la vista de la página de ayuda.
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/13
  * @date 2026/03/15
  * @param {HTMLElement} container Contenedor donde se montará la vista.

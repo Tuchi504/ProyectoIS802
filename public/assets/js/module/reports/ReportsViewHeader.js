@@ -1,5 +1,15 @@
+/**
+ * Clase que representa al header de la vista de reportes anónimos.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/03/16
+ * @date 2026/03/17
+ */
 class ReportsViewHeader extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el componente se conecta al DOM.
+     */
     connectedCallback() {
 
         const revisorNameSpanId = this.getAttribute("data-revisor-name-span-id");
@@ -51,6 +61,14 @@ class ReportsViewHeader extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el componente ReportsViewHeader en el DOM.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/03/16
+ * @date 2026/03/17
+ * @returns {Promise<Array<HTMLElement>>} Array de elementos del header.
+ */
 const registerReportsViewHeader = async () => {
 
     customElements.define("reports-header", ReportsViewHeader);
