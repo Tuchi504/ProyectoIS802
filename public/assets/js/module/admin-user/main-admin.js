@@ -1,3 +1,3 @@
 import {renderRegisterUserForm} from './register-form.js';
 
-const form = renderRegisterUserForm();
+const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton] = renderRegisterUserForm();

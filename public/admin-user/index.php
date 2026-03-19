@@ -115,9 +115,9 @@
                         <button type="button" class="btn-close" data-bs-dismiss="register-modal" aria-label="Close"></button>
                     </div>
 
-                    <register-form data-firstname-input-id="primer-nombre" data-middlename-input-id="segundo-nombre" data-surname-input-id="primer-apellido" 
-                     data-secondsurname-input-id="segundo-apellido" data-email-input-id="correo" data-password-input-id="pass" data-role-form-id="roles" 
-                     data-register-button-id="boton-regisrar"></register-form>
+                    <register-form data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
+                     data-secondsurname-input-id="secondSurnameID" data-email-input-id="emailID" data-password-input-id="passID" 
+                     data-register-button-id="registerButtonID"></register-form>
                     <!--<div class="modal-body">
                         <form id="registration-form">
                             <label for="new-user-data" class="form-label">Llene los siguientes datos del usuario:</label>
