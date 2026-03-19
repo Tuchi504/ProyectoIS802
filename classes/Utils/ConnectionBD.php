@@ -7,7 +7,6 @@ include_once __DIR__ . "/EnviromentReader.php";
  * @author agblandin@unah.hn
  * @version 1.2
  * @since 2026/03/02
- * @date 2026/03/06
  */
 class ConnectionBD {
     private $con = null;

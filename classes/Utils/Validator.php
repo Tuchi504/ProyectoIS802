@@ -1,21 +1,18 @@
 <?php
 
 /**
- * Clase  diseñada para la validación y limpieza de datos de entrada.
- * Proporciona métodos basados en expresiones regulares para asegurar la integridad de la información.
+ * Clase diseñada para la validación y limpieza de datos de entrada en el sistema RBD.
  * @author agblandin@unah.hn
  * @version 1.0
- * @since 2026/02/26
- * @date 2026/03/01
+ * @since 2026/02/03
  */
 class Validator {
 
     /**
      * Valida si una cadena de texto cumple con el formato estándar de un correo electrónico.
-     * @author agblandin@unah.hn,jose.inestroza@unah.edu.hn
      * @version 1.0
-     * @since 2026/03/01
      * @param string $email La dirección de correo electrónico a validar.
+     * @since 2026/02/03
      * @return bool Retorna true si el formato es válido, de lo contrario false.
      */
     public static function isEmail(string $email) : bool {
@@ -24,11 +21,10 @@ class Validator {
     }
 
     /**
-     * Sanitiza una cadena de texto eliminando etiquetas HTML y caracteres especiales de riesgo.
-     * @author agblandin@unah.hn
+     * Sanitiza una cadena de texto eliminando etiquetas HTML y caracteres especiales de riesgo mediante expresiones regulares.
      * @version 1.0
-     * @since 2026/02/28
      * @param string $text El texto original que puede contener etiquetas o caracteres no deseados.
+     * @since 2026/02/03
      * @return string El texto procesado y limpio de marcas HTML.
      */
     public static function clearHTML(string $text) : string {
@@ -40,6 +36,13 @@ class Validator {
         return $text;
     }
 
+    /**
+     * Verifica si una cadena de texto está compuesta exclusivamente por caracteres numéricos.
+     * @version 1.0
+     * @param string $value Valor a evaluar.
+     * @since 2026/02/03
+     * @return bool True si la cadena es puramente numérica.
+     */
     public static function isNumber(string $value) : bool {
         $pattern = "/^[0-9]+$/";
         return (bool) preg_match($pattern, $value);

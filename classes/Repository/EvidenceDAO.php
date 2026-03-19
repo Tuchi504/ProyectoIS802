@@ -15,7 +15,6 @@ class EvidenceDAO {
 
     /**
      * Constructor de la clase que inicializa el objeto de conexión.
-     * @author agblandin@unah.hn
      * @version 1.0
      * @since 2026/02/25
      */
@@ -25,7 +24,6 @@ class EvidenceDAO {
 
     /**
      * Registra una nueva evidencia asociada a un reporte en la base de datos.
-     * @author agblandin@unah.hn
      * @version 1.1
      * @since 2026/02/25
      * @param string $id Identificador del reporte relacionado.

@@ -8,12 +8,23 @@ include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
 include_once __DIR__."/../Config/Configurations.php";
 
+/**
+ * Clase de servicio encargada de la lógica de negocio para el procesamiento, validación y gestión de evidencias en S3 y BD.
+ * @author agblandin@unah.hn
+ * @version 1.3
+ * @since 2026/03/01
+ */
 class EvidenceProcces {
     private $s3;
     private $generateN;
     private $evidenceDAO;
     private $reporteDAO;
 
+    /**
+     * Constructor que inicializa los servicios de S3, generación de nombres y repositorios de datos.
+     * @version 1.0
+     * @since 2026/03/01
+     */
     public function __construct() {
         $this->s3 = new S3ConnectionService();
         $this->generateN = new GenerateNameFile();
@@ -21,6 +32,14 @@ class EvidenceProcces {
         $this->reporteDAO = new ReportDAO();
     }
 
+    /**
+     * Ejecuta el flujo de validación técnica y subida de archivos a AWS S3 antes de registrar la referencia en BD.
+     * @version 1.1
+     * @param array $fileData Datos del archivo provenientes de $_FILES.
+     * @param string $id Identificador del reporte asociado.
+     * @since 2026/03/01
+     * @return array Resultado del proceso de validación y almacenamiento.
+     */
     public function processEvidence(array $fileData,string $id): array {
        
         $nameOriginal = $fileData["name"];
@@ -58,8 +77,11 @@ class EvidenceProcces {
     }
 
     /**
-     * Método auxiliar para determinar la categoría basada en la extensión
-     * o recibirla desde el cliente.
+     * Clasifica el archivo en categorías (imagen, video, etc.) según su extensión para aplicar validaciones específicas.
+     * @version 1.0
+     * @param string $filename Nombre completo del archivo.
+     * @since 2026/03/02
+     * @return string Categoría identificada o "vacio" si no coincide.
      */
     private function determineCategory(string $filename): string {
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
@@ -69,6 +91,13 @@ class EvidenceProcces {
         return "vacio";
     }
 
+    /**
+     * Gestiona la eliminación de una evidencia tanto en el registro de base de datos como en el almacenamiento de S3.
+     * @version 1.0
+     * @param string $id Identificador único de la evidencia.
+     * @since 2026/03/01
+     * @return array Confirmación de eliminación o mensaje de error.
+     */
     public function deletEvidencia(string $id) : array {
 
         if(!is_numeric($id)){

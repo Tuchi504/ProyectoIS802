@@ -5,7 +5,6 @@
  * @author jose.inestroza@unah.edu.hn
  * @version 1.0
  * @since 2026/02/28
- * @date 2026/02/28
  */
 class EnviromentReader {
 

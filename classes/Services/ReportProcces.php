@@ -4,15 +4,34 @@ include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Utils/S3Connection.php";
 
+/**
+ * Clase de servicio que gestiona la lógica de negocio para la creación, consulta y filtrado de reportes anónimos.
+ * @author agblandin@unah.hn
+ * @version 1.0
+ * @since 2026/03/02
+ */
 class ReportProcces{
     private $reporteDAO;
     private $s3;
 
+    /**
+     * Constructor que inicializa el acceso a datos de reportes y el servicio de conexión con S3.
+     * @version 1.0
+     * @since 2026/03/02
+     */
     public function __construct() {
         $this->reporteDAO = new ReportDAO();
         $this->s3 = new S3ConnectionService();
     }
 
+    /**
+     * Valida y procesa los datos de un nuevo reporte para su almacenamiento persistente.
+     * @version 1.3
+     * @param array $data Conjunto de datos del reporte (UUID, descripción, ubicación, riesgo).
+     * @param string $userAgent Información del navegador o dispositivo del informante.
+     * @since 2026/03/02
+     * @return array Respuesta con el estado de la creación y el ID generado.
+     */
     public function saveReport(array $data,string $userAgent) : array {
 
         if (empty($data["uuid"])) {
@@ -35,6 +54,17 @@ class ReportProcces{
         return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risk,$longuitude,$latitude);
     }
 
+    /**
+     * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
+     * @version 1.0
+     * @param int $page Número de la página a consultar.
+     * @param int $riskType Filtro por tipo de riesgo.
+     * @param int $stateId Filtro por estado del reporte.
+     * @param string $start Fecha de inicio para el rango de búsqueda.
+     * @param string $end Fecha de fin para el rango de búsqueda.
+     * @since 2026/03/02
+     * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
+     */
      public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
@@ -62,10 +92,22 @@ class ReportProcces{
         return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
     }
     
+    /**
+     * Obtiene el listado de tipos de riesgo configurados.
+     * @version 1.0
+     * @since 2026/03/02
+     * @return array Catálogo de tipos de riesgo.
+     */
     public function getRiskTypes() : array {
         return $this->reporteDAO->getRiskTypes();
     }  
 
+    /**
+     * Obtiene el listado de los estados posibles para la gestión de reportes.
+     * @version 1.0
+     * @since 2026/03/05
+     * @return array Catálogo de estados de reporte.
+     */
     public function getStatesReport() : array {
         return $this->reporteDAO->getStatesReport();
     }

@@ -6,11 +6,9 @@ include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Clase de servicio encargada de la lógica de negocio para la autenticación de usuarios.
- * Gestiona la validación de datos, la verificación contra el repositorio y la creación de sesiones.
  * @author agblandin@unah.hn
  * @version 3.0
  * @since 2026/02/28
- * @date 2026/03/01
  */
 class Auth {
 
@@ -81,7 +79,6 @@ class Auth {
      * @version 1.0
      * @since 2026/03/14
      * @param array $data Arreglo con la información dle usuario.
-     * @return void
      */
     private function createSession(array $data): void {
         if (session_status() === PHP_SESSION_NONE) { 
@@ -98,7 +95,6 @@ class Auth {
      * @author agblandin@unah.hn
      * @version 1.0
      * @since 2026/03/14
-     * @return void
      */
     public function deleteSession() : void {
         if (session_status() === PHP_SESSION_NONE) { 

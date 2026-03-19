@@ -6,9 +6,9 @@ include_once __DIR__."/../Utils/EnviromentReader.php";
 
 /**
  * Clase encargada del acceso a los datos relacionados con los usuarios.
+ * @author agblandin@unah.hn
  * @version 1.1
  * @since 2026/02/25
- * @date 2026/03/14
  */
 class UserRDAO {
     private $con;
@@ -20,7 +20,6 @@ class UserRDAO {
     /**
      * Obtiene el listado de roles disponibles en el sistema.
      * @version 1.0
-     * @date 2026/03/14
      * @return array Listado de roles con su ID y nombre.
      */
     public function getRoles() : array {
@@ -53,7 +52,6 @@ class UserRDAO {
     /**
      * Recupera los diferentes estados que puede tener un usuario.
      * @version 1.0
-     * @date 2026/03/14
      * @return array Listado de estados de usuario.
      */
     public function getUserState() : array {
@@ -86,7 +84,6 @@ class UserRDAO {
     /**
      * Realiza el registro de un nuevo usuario utilizando encriptación por semillas de entorno.
      * @version 1.1
-     * @date 2026/03/14
      * @param string $firstName Primer nombre del usuario.
      * @param string $middleName Segundo nombre del usuario.
      * @param string $lastName Primer apellido del usuario.
@@ -130,7 +127,6 @@ class UserRDAO {
     /**
      * Elimina  un usuario de la base de datos mediante su ID.
      * @version 1.0
-     * @date 2026/03/14
      * @param int $id Identificador único del usuario a eliminar.
      * @return array Estado de la eliminación y mensaje informativo.
      */

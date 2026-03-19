@@ -7,6 +7,7 @@ include_once __DIR__."/../Utils/Response.php";
 
 /**
  * Clase encargada del acceso a los datos del usuario.
+ * @author agblandin@unah.hn
  * @version 1.2
  * @since 2026/02/28
  * @date 2026/03/05

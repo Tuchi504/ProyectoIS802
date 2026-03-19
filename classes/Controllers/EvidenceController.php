@@ -6,17 +6,27 @@ include_once __DIR__."/../Utils/Response.php";
 /**
  * Controlador encargado de recibir y coordinar el procesamiento de evidencias individuales.
  * @author agblandin@unah.hn
- * @version 1.0
+ * @version 1.1
  * @since 2026/03/06
  */
 class EvidenceController {
 
     private $evidenceService;
 
+    /**
+     * Constructor que inicializa el servicio de procesamiento de evidencias.
+     * @version 1.0
+     * @since 2026/03/06
+     */
     public function __construct() {
         $this->evidenceService = new EvidenceProcces();
     }
     
+    /**
+     * Recibe y procesa archivos de evidencia vinculados a un reporte específico.
+     * @version 1.0
+     * @since 2026/03/06
+     */
     public function saveEvidence() {
         
         header("Content-Type: application/json");
@@ -43,6 +53,11 @@ class EvidenceController {
         }
     }
 
+    /**
+     * Elimina una evidencia específica extrayendo su identificador de la URI.
+     * @version 1.0
+     * @since 2026/03/06
+     */
     public function deleteEvidence() {
         header("Content-Type: application/json");
 

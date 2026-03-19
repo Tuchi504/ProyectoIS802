@@ -1,39 +1,32 @@
-<?php
+<?php 
 
 include_once __DIR__."/../Utils/ConnectionBD.php";
 include_once __DIR__."/../Utils/Response.php";
 
 /**
- * Clase encargada del acceso a los datos relacionados con los reportes.
- * @version 1.1
+ * Clase encargada del acceso a los datos relacionados con los reportes en el sistema RBD.
+ * @author agblandin@unah.hn
+ * @version 1.2
  * @since 2026/02/25
- * @date 2026/03/14
  */
 class ReportDAO {
 
     private $con;
 
-    /**
-     * Constructor de la clase que inicializa el objeto de conexión.
-     * @author agblandin@unah.hn
-     * @version 1.0
-     * @since 2026/02/25
-     */
     public function __construct() {
         $this->con = new ConnectionBD();
     }
 
     /**
      * Registra un nuevo reporte en el sistema mediante un procedimiento almacenado.
-     * @author agblandin@unah.hn
      * @version 1.1
-     * @since 2026/02/25
      * @param string $uuid Identificador único del reporte.
      * @param string $description Detalle del suceso.
      * @param string $userAgent Información del dispositivo de origen.
      * @param int $risk Nivel de riesgo asignado.
      * @param float $longitude Coordenada de longitud geográfica.
      * @param float $latitude Coordenada de latitud geográfica.
+     * @since 2026/02/25
      * @return array Arreglo con el estado de la operación e ID del reporte generado.
      */
     public function saveReport(string $uuid, string $description, string $userAgent, int $risk, float $longitude, float $latitude) : array {
@@ -62,6 +55,18 @@ class ReportDAO {
         }
     }
     
+    /**
+     * Recupera reportes filtrados con soporte para paginación y carga de evidencias asociadas.
+     * @version 1.0
+     * @param int $limit Cantidad de registros a recuperar.
+     * @param int $offset Punto de inicio para la paginación.
+     * @param int $riskType Identificador del tipo de riesgo.
+     * @param int $stateId Identificador del estado del reporte.
+     * @param string $start Fecha inicial de búsqueda.
+     * @param string $end Fecha final de búsqueda.
+     * @since 2026/03/14
+     * @return array Listado estructurado de reportes y sus evidencias.
+     */
     public function getReports(int $limit, int $offset, ?int $riskType,?int $stateId, ?string $start, ?string $end) : array {
         $connection = null;
         $sp = "CALL SP_GET_REPORTS_FILTERED(?,?,?,?,?,?)";
@@ -104,6 +109,13 @@ class ReportDAO {
         }
     }
 
+    /**
+     * Obtiene el catálogo completo de tipos de riesgo desde la base de datos.
+     * @version 1.0
+     * @param void
+     * @since 2026/03/14
+     * @return array Listado de tipos de riesgo 
+     */
     public function getRiskTypes() : array {
         $data = []; 
         $connection = null;
@@ -129,6 +141,12 @@ class ReportDAO {
         return $data;
     }
 
+    /**
+     * Obtiene el catálogo de estados disponibles para los reportes.
+     * @version 1.0
+     * @since 2026/03/14
+     * @return array Listado de estados de reporte
+     */
     public function getStatesReport() : array {
         $data = []; 
         $connection = null;
@@ -154,6 +172,16 @@ class ReportDAO {
         return $data;
     } 
 
+    /**
+     * Cuenta el total de reportes que coinciden con los filtros para el cálculo de paginación.
+     * @version 1.1
+     * @param int $riskType Identificador del tipo de riesgo.
+     * @param int $stateId Identificador del estado del reporte.
+     * @param string $start Fecha inicial de búsqueda.
+     * @param string  $end Fecha final de búsqueda.
+     * @since 2026/03/14
+     * @return int Cantidad total de registros encontrados.
+     */
     public function getNUmberPage(?int $riskType,?int $stateId, ?string $start, ?string $end) : int {
         $sp = "CALL db_reporting.SP_COUNT_REPORTS_FILTERED(?, ?, ?, ?)";
         $connection = null;
@@ -172,4 +200,4 @@ class ReportDAO {
             }
         }
     }
-} 
+}
