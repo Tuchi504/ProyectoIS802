@@ -99,4 +99,19 @@ class UserController {
            echo Response::errorMethod();
         }  
     }
+    /**
+     * Método para obtener la cantidad  usuarios activos y desactivados registrados en el sistema
+     * @version 1.0
+     * @date 2026/03/20
+     */
+    public function getUsersStats() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == 'GET') {
+            $result = $this->userProcces->getUsersStats();
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
 }

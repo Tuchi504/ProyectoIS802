@@ -189,4 +189,29 @@ class UserRDAO {
             }
         }
     }
+    /**
+     * Obtiene de la BD la cantidad de usuarios registrados.
+     * @version 1.0
+     * @return array cantidad total de usuarios activos y desactivados
+     */
+    public function getUsersStats() : array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_USER_STATS()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->fetch_assoc();
+            
+            return ["status"=>true,"active_users"=>$result["active_count"],"inactive_users"=>$result["inactive_count"]];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error al obtener usuarios: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+
+
 }

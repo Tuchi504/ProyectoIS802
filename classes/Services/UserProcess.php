@@ -106,4 +106,43 @@ class UserProcess {
     public function getUsers() : array {
        return $this->userDao->getActiveUsers();
     }
+    /**
+     * Obtiene la cantidad de usuarios activos  y usuarios inactivos
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array cantidad total de usuarios activos y desactivados
+     */
+    public function getUsersStats() : array {
+       return $this->userDao->getUsersStats();
+    }
+
+    /**
+     * Recupera el nombre del usuario almacenada en la sesión activa.
+     * @return array Datos del usuario o estado de la sesión.
+     */
+    public function getUserSessionData() : array {
+        try {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+
+            if (isset($_SESSION["user_name"])) {
+                return [
+                    "status" => true,
+                    "name"   => $_SESSION["user_name"]
+                ];
+            }
+
+            return [
+                "status"  => false, 
+                "message" => "No hay una sesión activa."
+            ];
+
+        } catch (Throwable $e) {
+            return [
+                "status"  => false, 
+                "message" => "Error de sesión: " . $e->getMessage()
+            ];
+        }
+    }
 }
