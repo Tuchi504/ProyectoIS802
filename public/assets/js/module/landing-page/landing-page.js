@@ -18,13 +18,37 @@ class LandingPage extends HTMLElement{
 
 
         this.innerHTML =`
-<header class="position-relative overflow-hidden">
-    <img src="assets/img/landing-page/industry2.webp" class="position-absolute w-100 h-100 object-fit-cover img-fluid" alt="stock-industry-image">
+<header class="position-relative overflow-hidden w-100 py-3 py-md-5" style="min-height: 80vh;">
     
-    <div class="container text-start text-md-start pt-3 pb-2" style="z-index: 1;">
-        <h1 class="display-3 fw-bold text-white">Reporte de<br>riesgos<br>ocupacionales</h1>
-        <p class="lead text-white">Promoviendo espacios de trabajo más seguros</p>
-        <a class="btn btn-secondary btn-lg text-white w-100" href="/report-form">!A reportar!</a>
+    <img src="assets/img/landing-page/industry2.webp" 
+         class="position-absolute w-100 h-100 object-fit-cover" 
+         style="top: 0; left: 0; z-index: 0;" 
+         alt="stock-industry-image">
+
+    <div class="container position-relative py-3" style="z-index: 2;">
+        
+        <div class="row align-items-center gy-4">
+            
+            <div class="col-12 col-lg-6 text-start">
+                <h1 class="display-3 fw-bold text-white mb-2">Reporte de<br>riesgos<br>ocupacionales</h1>
+                <p class="lead text-white mb-4">Promoviendo espacios de trabajo más seguros</p>
+                <a class="btn btn-secondary btn-lg text-white w-75" href="/report-form">!A reportar¡</a>
+            </div>
+
+            <div class="col-12 col-lg-5 offset-lg-1 mt-5 mt-lg-0">
+                <div class="bg-dark p-3 p-md-4 rounded-4 shadow-lg text-center">
+                    <h2 class="text-white h5 mb-2">¿Tienes dudas en cómo llenar nuestro formulario?</h2>
+                    <p class="text-white-50 mb-3 small">Mira este video:</p>
+                    
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary">
+                        <iframe src="https://youtube.com/embed/QnaWrvz0rb0?si=Hm4luqZzTSX6qW3h&rel=0" 
+                                title="YouTube video" 
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
     </div>
 
 </header>
@@ -71,19 +95,30 @@ class LandingPage extends HTMLElement{
 <div id="hygieneAndSecurity" class="container-fluid position-relative bg-dark w-100 p-2">
     <h1 class="text-white text-center display-3"> <u>Higiene</u> y <u>Seguridad</u> en<br>nuestro lugar de trabajo</h1>
     <div class="row pt-4 gap-4 justify-content-center">
+
         <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
-            <img src="assets/img/landing-page/higiene.webp" 
-                 class="card-img-top rounded-3">
-            
+            <div class="position-relative w-100" style="height: 250px;"> 
+                <img src="assets/img/landing-page/higiene.webp" 
+                class="position-absolute card-img-top rounded-3 w-100 h-100 object-fit-cover" 
+                style="z-index: 1;" alt="Higiene Base">
+        
+                <img src="assets/img/landing-page/hygiene-industrial.webp" 
+                class="position-absolute w-100 h-100 rounded-3 object-fit-cover" 
+                style="top: 0; left: 0; z-index: 0;" alt="Higiene Industrial">
+            </div>
+
             <div class="card-body p-0">
                 <h4 class="card-title text-white pt-1 pb-1">Higiene</h4>
                 <p class="card-text text-start pt-1 text-white-50">Representada por todas aquellas técnicas que previenen la aparición de <strong>enfermedades profesionales</strong> modificando para ello el <strong>medio ambiente físico, químico o biológico</strong>.</p>
             </div>
         </div>
+
         <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
-            <img src="assets/img/landing-page/seguridad.webp" 
-                 class="card-img-top rounded-3">
             
+            <div class="position-relative w-100" style="height: 250px;">
+                <img src="assets/img/landing-page/seguridad.webp" class="card-img-top rounded-3">
+            </div>
+
             <div class="card-body p-0">
                 <h4 class="card-title text-white pt-1 pb-1">Seguridad</h4>
                 <p class="card-text text-start pt-1 text-white-50">Es la prevención de riesgos laborales cuyo objetivo es la aplicación de medidas y el desarrollo de las actividades necesarias para la prevención de riesgos derivados del trabajo.</p>

@@ -2,31 +2,13 @@ class HelpPage extends HTMLElement {
 
     async connectedCallback() {
 
-        const modalVideo = this.getAttribute('data-modal-video');
         const inputSearch = this.getAttribute('data-search-word');
-        const buttonModal = this.getAttribute('data-button-modal');
         const accordionOne = this.getAttribute('data-accordion-one');
         const accordionTwo = this.getAttribute('data-accordion-two');
         const accordionThree = this.getAttribute('data-accordion-three');
         const accordionFour = this.getAttribute('data-accordion-four');
 
         this.innerHTML =`
-    <div class="modal fade" id="${modalVideo}" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Guia audiovisual de formulario</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-                <div class="modal-body p-0">
-                    <div class="ratio ratio-16x9">
-                        <iframe src="https://youtube.com/embed/QnaWrvz0rb0?si=Hm4luqZzTSX6qW3h&rel=0" title="YouTube video" allowfullscreen></iframe>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div class="d-flex align-items-center flex-column w-100 h-100">
         <h1 class="pt-4" style="color: #0b3948;">Preguntas Recurrentes</h1>
         <h3 class="pb-4" style="color: #416165;">Clarifica tus dudas sobre los reportes</h3>
@@ -45,7 +27,7 @@ class HelpPage extends HTMLElement {
                 </h2>
                 <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                 <div class="accordion-body" style="background-color: #d0cdd7ff;">
-                    <strong>Sí.</strong> No recopilamos ningún dato personal del empleado, ya que nuestro único interés reside en la información reportada y no en la identidad de quien la proporciona. Por favor, complete el formulario con total tranquilidad, sin temor a consecuencias futuras.
+                    <strong> Sí. </strong> No recopilamos ningún dato personal del empleado, ya que nuestro único interés reside en la información reportada y no en la identidad de quien la proporciona. Por favor, complete el formulario con total tranquilidad, sin temor a consecuencias futuras.
                 </div>
                 </div>
             </div>
@@ -90,10 +72,6 @@ class HelpPage extends HTMLElement {
             </div>
 
         </div>
-        <button id="${buttonModal}" type="button" class="btn w-50 d-flex mt-4 justify-content-center align-items-center text-white" style="background-color: darkslateblue;">
-            ¿Cómo llenar mi formulario?
-        </button>
-    </div>
         `;
     }
 }

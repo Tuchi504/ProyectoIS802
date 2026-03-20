@@ -18,9 +18,7 @@ const mountView = async (container) => {
 
     container.innerHTML = `
         <help-page
-            data-modal-video="modalVideo"
             data-search-word="inputSearch"
-            data-button-modal="buttonModal"
             data-accordion-one="accordionOne"
             data-accordion-two="accordionTwo"
             data-accordion-three="accordionThree"
@@ -44,9 +42,7 @@ const mountView = async (container) => {
         }
         });
     }
-
-    const buttonModal = document.getElementById('buttonModal');
-    const modalVid = document.getElementById('modalVideo');
+    
     const inputT = document.getElementById('inputSearch');
 
     if(inputT){
@@ -57,13 +53,6 @@ const mountView = async (container) => {
         }
     }
     
-    if(buttonModal){
-        if(modalVid){
-           buttonModal.addEventListener("click",() => {
-            ActionHelpPage.showModal(modalVid);
-           }, { signal }); 
-        }
-    }
 }
 
 /**
