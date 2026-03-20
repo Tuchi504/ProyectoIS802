@@ -1,3 +1,4 @@
+//Arreglo de datos que contiene la informacion de los tipos de medidas preventivas
 const techs = [
  {
     title: "Medidas preventivas medicas",
@@ -64,7 +65,7 @@ const risks = [
 class ActionLandingPage {
 
     /**
-     * metodo responsable de agarrar la interaccion del usuario con los tipos de riesgos ocupacionales
+     * método responsable de agarrar la interacción del usuario con los tipos de riesgos ocupacionales
      * logrando que si se efectuan clicks en los botones para ir adelante o atrás se logre cambiar dinamicamente
      * el contenido del tipo de riesgo en cuestión.
      * asimismo, participa en el proceso necesario para agregarle animaciones a los cambios de riesgos ocupacionales. 
@@ -162,6 +163,22 @@ class ActionLandingPage {
         }
     }
 
+    /**
+     * metodo que se encarga de cambiar dinamicamente el contenido de los tipos de medidas preventivas, modificando título, descripción e imagen mostrada al usuario 
+     * también se encarga de cambiar el estilo de los botones según el contenido que se solicite.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @since 17/03/2026
+     * @date 17/03/2026
+     * @version 1.0
+     * @param {Number} position la posición en donde se encuentra la data de los tipos de medidas preventivas.
+     * @param {HTMLElement} imgTech imagen que se le muestra al usuario que representa el tipo de medida mostrado.
+     * @param {HTMLElement} titleTech título respectivo al tipo de medida que se esté mostrando. 
+     * @param {HTMLElement} descriptionTech descripción respectivo al tipo de medida que se esté mostrando. 
+     * @param {HTMLElement} listButtons lista de botones que permiten cambiar entre los distintos tipos de medidas preventivas.
+     * @param {Event} event evento que contiene la interacción del usuario cuando le da click a cualquiera de los botones de listButtons.
+     * @returns {void} 
+     */
     static updateTech(position,imgTech,titleTech,descriptionTech,listButtons,event){
         const data = techs[position];
         let button = event.target;
