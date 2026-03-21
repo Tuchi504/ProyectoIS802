@@ -1,3 +1,8 @@
+<?php 
+include_once __DIR__."/../../classes/Utils/AcccesControl.php";
+AcccesControl::checkAuth();
+AcccesControl::checkPermission("Revisor de reportes anónimos");
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
