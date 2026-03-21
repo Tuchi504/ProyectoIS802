@@ -40,12 +40,17 @@ class EvidenceProcces {
      * @since 2026/03/01
      * @return array Resultado del proceso de validación y almacenamiento.
      */
-    public function processEvidence(array $fileData,string $id): array {
+    public function processEvidence(array $fileData): array {
        
         $nameOriginal = $fileData["name"];
         $tmpPath = $fileData["tmp_name"];
         $size = $fileData["size"];
         $type = $fileData["type"];
+        $id = $_POST["reportUUID"];
+        $location = $_POST["userLocation"];
+        $location = json_decode($location, true);
+        $longuitude = (float)$location["longitude"];
+        $latitude = (float)$location["latitude"];
        
         $category = $this->determineCategory($nameOriginal); 
     
@@ -70,7 +75,7 @@ class EvidenceProcces {
         $isUploaded = $this->s3->uploadFile($tmpPath, $nameFileS3, $category);
         
         if ($isUploaded) {
-            return $this->evidenceDAO->saveEvidence($id,$nameFileS3, $type, $nameOriginal);
+            return $this->evidenceDAO->saveEvidence($id,$nameFileS3, $type, $nameOriginal,$latitude,$longuitude);
         }
 
         return Response::errorMessage(false, "Error crítico al subir archivo a AWS S3.");

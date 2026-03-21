@@ -24,7 +24,7 @@ class EvidenceDAO {
 
     /**
      * Registra una nueva evidencia asociada a un reporte en la base de datos.
-     * @version 1.1
+     * @version 1.2
      * @since 2026/02/25
      * @param string $id Identificador del reporte relacionado.
      * @param string $s3Key Ruta o llave del archivo almacenado en S3.
@@ -32,13 +32,13 @@ class EvidenceDAO {
      * @param string $name Nombre original del archivo.
      * @return array Arreglo con el estado de la operación e ID de la evidencia generada.
      */
-    public function saveEvidence(string $id, string $s3Key, string $mimeType, string $name) : array {
+    public function saveEvidence(string $id, string $s3Key, string $mimeType, string $name,float $latitude,float $longuitude) : array {
         $connection = null;
-        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?,?,?)"; 
+        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?,?,?,?,?)"; 
         
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$s3Key, $name, $mimeType, $id]);
+            $result = $connection->execute_query($sp, [$s3Key, $name, $mimeType, $id,$latitude,$longuitude]);
             
             if ($result && $row = $result->fetch_assoc()) {
                 return [

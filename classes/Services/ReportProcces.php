@@ -26,7 +26,7 @@ class ReportProcces{
 
     /**
      * Valida y procesa los datos de un nuevo reporte para su almacenamiento persistente.
-     * @version 1.3
+     * @version 1.4
      * @param array $data Conjunto de datos del reporte (UUID, descripción, ubicación, riesgo).
      * @param string $userAgent Información del navegador o dispositivo del informante.
      * @since 2026/03/02
@@ -38,20 +38,36 @@ class ReportProcces{
         return Response::errorMessage(false, "El ID único es obligatorio");
     }
     
-    if (empty($data["riskType"])) {
+    if (empty($data["riskTypes"])) {
         return Response::errorMessage(false, "Debes seleccionar un tipo de riesgo");
     }
 
         $description = $data["riskDescription"] ;
         $description = Validator::clearHTML($description);
-        $risk = (int)$data["riskType"];
+        $risks = $data["riskTypes"];
         $location = $data["userLocation"];
         $longuitude = (float)$location["longitude"];
         $latitude = (float)$location["latitude"];
         $uuid = $data["uuid"];
         $date = date("Y-m-d H:i:s");
+        $discardedEvidences = $data["discardedEvidencesIds"] ?? [];
 
-        return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risk,$longuitude,$latitude);
+        foreach($risks as $risk){
+           
+            if (!Validator::isNumber((string)$risk)) {
+                return Response::errorMessage(false,"Id de riesgo incorrecto");
+            }
+        }
+
+        foreach($discardedEvidences as $id){
+           
+            if (!Validator::isNumber((string)$id)) {
+                return Response::errorMessage(false,"Id de evidencia descartada incorrecta ");
+            }
+        }
+        $risks = implode(",",$risks);
+        $discardedEvidences = implode(",",$discardedEvidences);
+        return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risks,$discardedEvidences,$longuitude,$latitude);
     }
 
     /**
