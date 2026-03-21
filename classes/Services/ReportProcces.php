@@ -76,17 +76,6 @@ class ReportProcces{
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
 
-        foreach ($reports as &$reporte) {
-
-            foreach ($reporte['EVIDENCES'] as &$evidencia) {
-                
-                $result = $this->s3->getEvidence($evidencia['FILE_PATH'], '1 hour');
-                if($result["status"]){
-                    $evidencia['URL_S3'] = $result["url"];
-                }
-                unset($evidencia['FILE_PATH']);
-            }
-        }
         $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
         $numPages = ceil($totalResults/$limitReports);
         return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];

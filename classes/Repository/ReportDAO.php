@@ -77,28 +77,15 @@ class ReportDAO {
             $result = $connection->execute_query($sp, [$limit, $offset, $riskType,$stateId, $start, $end]);
             
             foreach ($result as $row) {
-                $id = $row["ID_REPORT"];
-                if (!isset($data[$id])) {
-                    $data[$id] = [
-                        "ID_REPORT"   => $row["ID_REPORT"],
-                        "DESCRIPTION" => $row["DESCRIPTION"],
-                        "CREATED_AT"  => $row["CREATED_AT"],
-                        "STATE_NAME"  => $row["STATE_NAME"],
-                        "LATITUDE"  => $row["LATITUDE"],
-                        "LONGITUDE"  => $row["LONGITUDE"],   
-                        "USER_AGENT"  => $row["REPORTANT_USER_AGENT"],      
-                        "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"],   
-                        "EVIDENCES"   => [] 
+                $data[] = [
+                    "ID_REPORT"   => $row["ID_REPORT"],
+                    "CREATED_AT"  => $row["CREATED_AT"],
+                    "STATE_NAME"  => $row["STATE_NAME"],
+                    "TOTAL_EVIDENCES"  => $row["TOTAL_EVIDENCES"],
+                    "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"]
                 ];
                 }
-                if ($row["ID_REPORT_EVIDENCE"] !== null) {
-                    $data[$id]["EVIDENCES"][] = [
-                        "ID_EVIDENCE" => $row["ID_REPORT_EVIDENCE"],
-                        "FILE_PATH"   => $row["FILE_PATH"],
-                        "MIME_TYPE"   => $row["MIME_TYPE"]
-                    ];
-                }
-            }
+            
             return array_values($data);
         } catch (Throwable $e) {
             throw new Exception("Error en DAO: ".$e->getMessage());
