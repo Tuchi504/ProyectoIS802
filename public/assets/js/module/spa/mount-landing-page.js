@@ -43,6 +43,8 @@ const mountView = async (container) => {
     const buttonNxt = document.getElementById("buttonNext");
     const buttonPrev = document.getElementById("buttonPrev");
 
+    const imgHig1 = document.getElementById("imgHig1");
+
     const buttonMedical = document.getElementById("buttonMedical");
     const buttonPsych = document.getElementById("buttonPsych");
     const buttonTecn = document.getElementById("buttonTecn");
@@ -91,9 +93,7 @@ const mountView = async (container) => {
     buttonTecn.addEventListener("click", (event) => {
         ActionLandingPage.updateTech(2,imgTech,titleTech,descriptionTech,listButtons,event);
     });
-}
-
-
+    }
 }
 
 /**

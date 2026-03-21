@@ -71,9 +71,9 @@ class ActionLandingPage {
      * asimismo, participa en el proceso necesario para agregarle animaciones a los cambios de riesgos ocupacionales. 
      *
      * @author cesarmarquez@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 10/03/2026
-     * @date 10/03/2026
+     * @date 21/03/2026
      * @param {HTMLElement} imageR imagen central actual de un riesgo ocupacional
      * @param {HTMLElement} imagePrev imagen de riesgo ocupacional anterior a la imagen central actual.
      * @param {HTMLElement} imageNext imagen de riesgo ocupacional posterior a la imagen central actual.
@@ -93,6 +93,8 @@ class ActionLandingPage {
             titleRisk.textContent = data.title;
             descriptionRisk.textContent = data.description;
 
+            descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+            titleRisk.classList.add(direction === 'next'?'go-right':'go-left');
             imageR.classList.add(direction === 'next'?'slide-out-left':'slide-out-right');
 
             setTimeout(() => {
@@ -101,11 +103,19 @@ class ActionLandingPage {
                 imagePrev.src = dataPrev.image;
                 imageNext.src = dataNxt.image;
 
+                descriptionRisk.classList.remove('go-left','go-right')
+                descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
+                titleRisk.classList.remove('go-left','go-right')
+                titleRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
                 imageR.classList.remove('slide-out-left','slide-out-right');
                 imageR.classList.add(direction === 'next'?'slide-in-right':'slide-in-left');
 
                 setTimeout(() => {
                     imageR.classList.remove('slide-in-right','slide-in-left');
+                    titleRisk.classList.remove('go-left','go-right')
+                    descriptionRisk.classList.remove('go-left','go-right')
                  },600);
         
             },300);
@@ -119,6 +129,8 @@ class ActionLandingPage {
             titleRisk.textContent = data.title;
             descriptionRisk.textContent = data.description;
 
+            descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+            titleRisk.classList.add(direction === 'next'?'go-right':'go-left');
             imageR.classList.add(direction === 'next'?'slide-out-left':'slide-out-right');
 
             setTimeout(() => {
@@ -127,12 +139,20 @@ class ActionLandingPage {
                 imagePrev.src = dataPrev.image;
                 imageNext.src = dataNxt.image;
 
+                descriptionRisk.classList.remove('go-left','go-right')
+                descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
+                titleRisk.classList.remove('go-left','go-right')
+                titleRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
                 imageR.classList.remove('slide-out-left','slide-out-right');
                 imageR.classList.add(direction === 'next'?'slide-in-right':'slide-in-left');
 
                 setTimeout(() => {
                     imageR.classList.remove('slide-in-right','slide-in-left');
-                },600);
+                    titleRisk.classList.remove('go-left','go-right')
+                    descriptionRisk.classList.remove('go-left','go-right')
+                 },600);
         
             },300);
 
@@ -144,6 +164,8 @@ class ActionLandingPage {
             titleRisk.textContent = data.title;
             descriptionRisk.textContent = data.description;
 
+            descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+            titleRisk.classList.add(direction === 'next'?'go-right':'go-left');
             imageR.classList.add(direction === 'next'?'slide-out-left':'slide-out-right');
 
             setTimeout(() => {
@@ -152,14 +174,22 @@ class ActionLandingPage {
                 imagePrev.src = dataPrev.image;
                 imageNext.src = dataNxt.image;
 
+                descriptionRisk.classList.remove('go-left','go-right')
+                descriptionRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
+                titleRisk.classList.remove('go-left','go-right')
+                titleRisk.classList.add(direction === 'next'?'go-right':'go-left')
+
                 imageR.classList.remove('slide-out-left','slide-out-right');
                 imageR.classList.add(direction === 'next'?'slide-in-right':'slide-in-left');
 
                 setTimeout(() => {
                     imageR.classList.remove('slide-in-right','slide-in-left');
-                },600);
+                    titleRisk.classList.remove('go-left','go-right')
+                    descriptionRisk.classList.remove('go-left','go-right')
+                 },600);
         
-             },300);
+            },300);
         }
     }
 
