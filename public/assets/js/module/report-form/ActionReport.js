@@ -594,7 +594,7 @@ class ActionReport {
             const formData = new FormData();
             formData.append("reportUUID", reportUUID);
             formData.append("evidenceArchive", archive);
-            formData.append("userLocation", userLocation);
+            formData.append("userLocation", JSON.stringify(userLocation));
 
             try {
 
