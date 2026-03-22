@@ -70,6 +70,27 @@ class ReportController {
     }
 
     /**
+     * Obtiene la información de un reporte y sus evidencias asociadas.
+     * @version 1.0
+     * @since 2026/03/15
+     */
+    public function getReportEvidence() {
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            try {
+                $idReport = $_GET["idReport"];
+                $result = $this->reportService->getReportEvidence($idReport);
+
+                echo json_encode($result, JSON_UNESCAPED_SLASHES);
+
+            } catch(Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Erro ".$e->getMessage()));
+            }
+        }
+    }
+
+    /**
      * Recupera el catálogo de tipos de riesgo disponibles en el sistema.
      * @version 1.0
      * @since 2026/03/15

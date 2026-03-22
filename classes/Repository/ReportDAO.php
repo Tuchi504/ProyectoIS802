@@ -65,7 +65,7 @@ class ReportDAO {
      * @param string $start Fecha inicial de búsqueda.
      * @param string $end Fecha final de búsqueda.
      * @since 2026/03/14
-     * @return array Listado estructurado de reportes y sus evidencias.
+     * @return array Listado estructurado de reportes,
      */
     public function getReports(int $limit, int $offset, ?int $riskType,?int $stateId, ?string $start, ?string $end) : array {
         $connection = null;
@@ -95,7 +95,61 @@ class ReportDAO {
             }
         }
     }
+    /**
+     * Recupera la información de un reporte y sus evdencias 
+     * @version 1.1
+     * @param int $id id del reporte 
+     * @since 2026/03/14
+     * @return array Listado estructurado de reportes y sus evidencias.
+     */
+    public function getReportEvidence(int $id) : array {
+        $connection = null;
+        $sp = "CALL SP_GET_REPORT_DETAILS(?)";
+        $report = []; 
 
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$id]);
+
+            foreach ($result as $row) {
+                
+                if (empty($report)) {
+                    $report = [
+                        "id"          => $row["ID_REPORT"],
+                        "uuid"        => $row["UUID"],
+                        "createdDate" => $row["CREATED_AT"],
+                        "description" => $row["DESCRIPTION"],
+                        "userAgent"   => $row["REPORTANT_USER_AGENT"],
+                        "latitude"    => $row["REPORT_LAT"],
+                        "longitude"   => $row["REPORT_LON"],
+                        "reportState" => $row["STATE_NAME"],
+                        "riskTypes"   => $row["RISK_TYPES"],
+                        "evidences"   => [] 
+                    ];
+                }
+
+                if ($row["ID_REPORT_EVIDENCE"] !== null) {
+                    $report["evidences"][] = [
+                        "id"        => $row["ID_REPORT_EVIDENCE"],
+                        "urlS3"     => $row["FILE_PATH"],
+                        "mimeType"  => $row["MIME_TYPE"],
+                        "state"     => $row["EVIDENCE_STATE"],
+                        "latitude"  => $row["EVID_LAT"],
+                        "longitude" => $row["EVID_LON"]
+                    ];
+                }
+            }
+
+            return $report;
+
+        } catch (Throwable $e) {
+            throw new Exception("Error al obtener reporte: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
     /**
      * Obtiene el catálogo completo de tipos de riesgo desde la base de datos.
      * @version 1.0
