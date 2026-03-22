@@ -83,7 +83,6 @@ class ReportProcces{
         }
         return $report;
     }
-    
     /*
      * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
      * @version 1.0
@@ -95,7 +94,7 @@ class ReportProcces{
      * @since 2026/03/02
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
-     public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
+     public function getReports(int $page,?string $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
@@ -119,6 +118,7 @@ class ReportProcces{
         }
         $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
         $numPages = ceil($totalResults/$limitReports);
+        
         return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
     }
     

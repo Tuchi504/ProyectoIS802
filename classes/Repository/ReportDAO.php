@@ -67,7 +67,7 @@ class ReportDAO {
      * @since 2026/03/14
      * @return array Listado estructurado de reportes,
      */
-    public function getReports(int $limit, int $offset, ?int $riskType,?int $stateId, ?string $start, ?string $end) : array {
+    public function getReports(int $limit, int $offset, ?string $riskType,?int $stateId, ?string $start, ?string $end) : array {
         $connection = null;
         $sp = "CALL SP_GET_REPORTS_FILTERED(?,?,?,?,?,?)";
         $data = []; 
@@ -215,7 +215,7 @@ class ReportDAO {
 
     /**
      * Cuenta el total de reportes que coinciden con los filtros para el cálculo de paginación.
-     * @version 1.1
+     * @version 1.2
      * @param int $riskType Identificador del tipo de riesgo.
      * @param int $stateId Identificador del estado del reporte.
      * @param string $start Fecha inicial de búsqueda.
@@ -223,21 +223,21 @@ class ReportDAO {
      * @since 2026/03/14
      * @return int Cantidad total de registros encontrados.
      */
-    public function getNUmberPage(?int $riskType,?int $stateId, ?string $start, ?string $end) : int {
-        $sp = "CALL db_reporting.SP_COUNT_REPORTS_FILTERED(?, ?, ?, ?)";
+    public function getNUmberPage(?string $riskType, ?int $stateId, ?string $start, ?string $end) : int {
         $connection = null;
+        $sp = "CALL SP_COUNT_REPORTS_FILTERED(?,?,?,?)"; 
+        
         try {
-
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$riskType, $stateId, $start, $end]);
             $row = $result->fetch_assoc();
-            return (int)$row['TOTAL'];
+            return  ($row["TOTAL"]>0) ? $row["TOTAL"] : 0;
 
-        }catch(Throwable $e) {
-            return 0; 
+        } catch (Throwable $e) {
+            throw new Exception("Error en conteo DAO: ".$e->getMessage());
         } finally {
-            if ($connection instanceof mysqli) {
-                $connection->close();
+            if ($connection instanceof mysqli){ 
+                $connection->close(); 
             }
         }
     }
