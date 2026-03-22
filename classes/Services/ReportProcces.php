@@ -81,7 +81,7 @@ class ReportProcces{
             
             unset($evidencia["urlS3"]);
         }
-        return $report;
+        return ["status"=>true,"data"=>$report];
     }
     /*
      * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
