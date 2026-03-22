@@ -3,7 +3,7 @@ import { registerReportsViewHeader } from "./ReportsViewHeader.js";
 import { registerReportRow } from "./ReportRow.js";
 import { registerReportsList } from "./ReportsList.js";
 import { registerReportsFooter } from "./ReportsFooter.js";
-import ActionFilterReports from "./ActionFilterReports.js";
+import ActionListReports from "./ActionListReports.js";
 
 const waitReportsViewHeader = new Promise((resolve) => {
     document.addEventListener("reports-header-rendered", () => {
@@ -43,8 +43,8 @@ const reportsFilter = document.querySelector("reports-filter");
 const reportsList = document.querySelector("reports-list");
 const reportsFooter = document.querySelector("reports-footer");
 
-reportsFilter.addEventListener("change", ActionFilterReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
-reportsFooter.addEventListener("click", ActionFilterReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
+reportsFilter.addEventListener("change", ActionListReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
+reportsFooter.addEventListener("click", ActionListReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
 // reportsList.addEventListener("change", ActionRiskCases.updateActionsButtons.bind(null, createCaseButton, attachToCaseButton));
 // createCaseButton.addEventListener("click", ActionRiskCases.createCase.bind(null, reportsList));
 // attachToCaseButton.addEventListener("click", ActionRiskCases.attachToCase.bind(null, reportsList));

@@ -38,10 +38,9 @@ class ReportRow extends HTMLElement {
         <i class="bi bi-calendar-event text-secondary"></i>
         <span>${this.reportDate}</span>
     </div>
-    <div class="report-cell report-risk-type d-flex gap-1 align-items-center">
+    <div class="report-cell report-risk-type d-flex gap-1 align-items-center flex-wrap">
         ${this.riskTypes.map(riskType => {
-            return `<i class="bi bi-exclamation-triangle text-warning"></i>
-                    <span>${riskType}</span>`;
+            return `<span class="badge badge-risk-type ${this.getRiskTypeBadge(riskType)}">${riskType}</span>`;
         }).join("")}
     </div>
     <div class="report-cell report-evidence">
@@ -56,6 +55,35 @@ class ReportRow extends HTMLElement {
     </div>
 </div>
         `;
+    }
+
+    /**
+     * Método que obtiene la clase del badge según el tipo de riesgo.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/21
+     * @date 2026/03/21
+     * @param {string} riskType Tipo de riesgo.
+     * @returns {string} Clase del badge de riesgo.
+     */
+    getRiskTypeBadge(riskType) {
+
+        switch (riskType) {
+            case "Mecánico":
+                return "badge-risk-mecanico";
+            case "Por incendio":
+                return "badge-risk-incendio";
+            case "Químico":
+                return "badge-risk-quimico";
+            case "Locativo":
+                return "badge-risk-locativo";
+            case "Por ruido":
+                return "badge-risk-ruido";
+            case "Por iluminación":
+                return "badge-risk-iluminacion";
+            case "Ergonómico":
+                return "badge-risk-ergonomico";
+        }
     }
 
     /**

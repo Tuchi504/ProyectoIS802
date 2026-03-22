@@ -22,8 +22,17 @@
     overflow: hidden;
 }
 
+reports-header,
 .reports-header {
     flex-shrink: 0;
+}
+
+reports-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .page-title {
@@ -183,6 +192,53 @@
     justify-content: flex-end;
 }
 
+.badge-risk-type {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.3em 0.55em;
+    border-radius: 50rem;
+}
+
+.badge-risk-mecanico {
+    background-color: rgba(220, 38, 38, 0.15);
+    color: #dc2626;
+}
+
+.badge-risk-incendio {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.badge-risk-quimico {
+    background-color: rgba(147, 51, 234, 0.15);
+    color: #9333ea;
+}
+
+.badge-risk-locativo {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #2563eb;
+}
+
+.badge-risk-ruido {
+    background-color: rgba(13, 148, 136, 0.15);
+    color: #0d9488;
+}
+
+.badge-risk-iluminacion {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+}
+
+.badge-risk-ergonomico {
+    background-color: rgba(79, 70, 229, 0.15);
+    color: #4f46e5;
+}
+
+.badge-risk-default {
+    background-color: rgba(107, 114, 128, 0.15);
+    color: #4b5563;
+}
+
 .badge-status {
     font-size: 0.7rem;
     font-weight: 500;
@@ -249,7 +305,7 @@
 
     .report-row {
         display: grid;
-        grid-template-columns: 0.5fr 1.5fr 2.5fr 0.5fr 1fr 1fr;
+        grid-template-columns: 0.5fr 1.5fr 2.2fr 0.3fr 0.5fr 0.5fr;
         grid-template-areas: none;
         align-items: center;
         gap: 1rem;

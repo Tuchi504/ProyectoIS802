@@ -13,6 +13,7 @@ class ReportsFooter extends HTMLElement {
         this.prevAnchorId = null;
         this.nextAnchorId = null;
         this.numberOfPages = null;
+        this.currentPage = null;
     }
 
     /**
@@ -39,6 +40,18 @@ class ReportsFooter extends HTMLElement {
     }
 
     /**
+     * Método que obtiene la página actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/21
+     * @date 2026/03/21
+     * @returns {number} Página actual de la paginación.
+     */
+    getCurrentPage() {
+        return this.currentPage;
+    }
+
+    /**
      * Método que renderiza la paginación.
      * @author jesus.zepeda@unah.hn
      * @version 3.0
@@ -48,6 +61,12 @@ class ReportsFooter extends HTMLElement {
      * @returns {string} HTML en string con los elementos de cada página.
      */
     renderPagination(numberOfPages) {
+
+        if (numberOfPages === 0) {
+            this.currentPage = 0;
+            return "";
+        }
+        this.currentPage = 1;
 
         let pagination = "";
 
