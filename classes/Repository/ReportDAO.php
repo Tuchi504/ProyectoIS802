@@ -57,7 +57,7 @@ class ReportDAO {
     
     /**
      * Recupera reportes filtrados con soporte para paginación y carga de evidencias asociadas.
-     * @version 1.0
+     * @version 1.2
      * @param int $limit Cantidad de registros a recuperar.
      * @param int $offset Punto de inicio para la paginación.
      * @param int $riskType Identificador del tipo de riesgo.
@@ -71,7 +71,6 @@ class ReportDAO {
         $connection = null;
         $sp = "CALL SP_GET_REPORTS_FILTERED(?,?,?,?,?,?)";
         $data = []; 
-
         try {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$limit, $offset, $riskType,$stateId, $start, $end]);
@@ -82,11 +81,12 @@ class ReportDAO {
                     "CREATED_AT"  => $row["CREATED_AT"],
                     "STATE_NAME"  => $row["STATE_NAME"],
                     "TOTAL_EVIDENCES"  => $row["TOTAL_EVIDENCES"],
-                    "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"]
+                    "RISK_TYPES_NAMES" => explode(",",$row["RISK_TYPE_NAMES"])
                 ];
                 }
             
             return array_values($data);
+
         } catch (Throwable $e) {
             throw new Exception("Error en DAO: ".$e->getMessage());
         } finally {

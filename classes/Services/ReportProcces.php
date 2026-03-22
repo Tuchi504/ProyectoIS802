@@ -65,7 +65,7 @@ class ReportProcces{
      * @since 2026/03/02
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
-     public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
+    public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
