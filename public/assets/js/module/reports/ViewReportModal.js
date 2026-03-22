@@ -27,8 +27,6 @@ class ViewReportModal extends HTMLElement {
         this.reportantUserAgentParagraphId = this.getAttribute("data-reportant-user-agent-paragraph-id");
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
 
-        console.log(this.modalId, this.modalTitleId, this.reportDescriptionTextareaId, this.reportRiskTypesContainerId, this.userLocationParagraphId, this.reportantUserAgentParagraphId, this.apiUrlReportEvidencesGet);
-
         this.innerHTML = `
 <div class="modal" id="${this.modalId}" tabindex="-1">
     <div class="modal-dialog">

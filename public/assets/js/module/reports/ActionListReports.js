@@ -1,42 +1,81 @@
 class ActionListReports {
 
+    static isFetching = false;
+
     static async filterReports(reportsList, reportsFooter, event) {
 
-        const reportsFilter = this;
+        if (ActionListReports.isFetching) return;
+        ActionListReports.isFetching = true;
 
-        const startDateInput = reportsFilter.querySelector("#start-date-filter");
-        const endDateInput = reportsFilter.querySelector("#end-date-filter");
-        const selectedRiskTypesFilter = reportsFilter.querySelectorAll("input[name='risk-types-filter']:checked");
-        const statusFilter = reportsFilter.querySelector("#report-status-filter");
-        const currentPage = reportsFooter.getCurrentPage();
+        try {
+            const reportsFilter = this;
 
-        const startDate = startDateInput.value;
-        const endDate = endDateInput.value;
-        const riskTypes = Array.from(selectedRiskTypesFilter).map(checkbox => checkbox.value);
-        const status = statusFilter.value === "" ? null : parseInt(statusFilter.value);
+            const startDateInput = reportsFilter.querySelector("#start-date-filter");
+            const endDateInput = reportsFilter.querySelector("#end-date-filter");
+            const selectedRiskTypesFilter = reportsFilter.querySelectorAll("input[name='risk-types-filter']:checked");
+            const statusFilter = reportsFilter.querySelector("#report-status-filter");
+            const currentPage = reportsFooter.getCurrentPage();
 
-        const apiURL = new URL(`${window.location.origin}${reportsList.apiUrlReportsGet}`);
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            const riskTypes = Array.from(selectedRiskTypesFilter).map(checkbox => checkbox.value);
+            const status = statusFilter.value === "" ? null : parseInt(statusFilter.value);
 
-        apiURL.searchParams.append("page", parseInt(currentPage));
-        riskTypes.forEach(riskType => apiURL.searchParams.append("riskTypes[]", parseInt(riskType)));
-        if (status) {
-            apiURL.searchParams.append("stateId", status);
+            const apiURL = new URL(`${window.location.origin}${reportsList.apiUrlReportsGet}`);
+
+            apiURL.searchParams.append("page", parseInt(currentPage));
+            riskTypes.forEach(riskType => apiURL.searchParams.append("riskTypes[]", parseInt(riskType)));
+            if (status) {
+                apiURL.searchParams.append("stateId", status);
+            }
+            apiURL.searchParams.append("startDate", startDate);
+            apiURL.searchParams.append("endDate", endDate);
+
+            const { numberOfPages, reports } = await reportsList.getReports(apiURL.toString());
+
+            reportsList.updateReports(reports);
+            reportsFooter.updatePagination(parseInt(numberOfPages));
+        } finally {
+            ActionListReports.isFetching = false;
         }
-        apiURL.searchParams.append("startDate", startDate);
-        apiURL.searchParams.append("endDate", endDate);
-
-        const { numberOfPages, reports } = await reportsList.getReports(apiURL.toString());
-
-        reportsList.updateReports(reports);
-        reportsFooter.updatePagination(numberOfPages);
     }
 
-    static async viewReport(reportId, apiUrlReportGet, reportModal) {
+    static async filterReportsByPage(reportsList, reportsFilter, event) {
 
-        const apiURL = new URL(`${window.location.origin}${apiUrlReportGet}`);
-        apiURL.searchParams.append("reportId", reportId);
+        const reportsFooter = this;
+        let newPage = null;
 
-        reportModal.show(apiURL.toString());
+        //Identificar el elemento de la paginación al que se le dió clic
+        const clickedElement = event.target.closest("li.page-item");
+        
+        //Si no se hizo clic sobre un elemento válido ó
+        //Si el elemento está deshabilitado (el botón anterior o siguiente pueden ser)
+        //Si el elemento está activo (el botón de la página actual)
+        //Si el elemento es un separador (...)
+        if (!clickedElement || 
+            clickedElement.classList.contains("disabled") || 
+            clickedElement.classList.contains("active") || 
+            clickedElement.textContent.trim() === "...") {
+            return;
+        }
+
+        const currentPage = reportsFooter.getCurrentPage();
+
+        //Determinar si fue "Anterior", "Siguiente" o un número de página específico
+        if (clickedElement.id === reportsFooter.prevAnchorId) {
+            newPage = currentPage - 1;
+        } else if (clickedElement.id === reportsFooter.nextAnchorId) {
+            newPage = currentPage + 1;
+        } else {
+            newPage = parseInt(clickedElement.textContent.trim());
+            if (isNaN(newPage)) return;
+        }
+
+        //Establecer la nueva página
+        reportsFooter.setCurrentPage(newPage);
+
+        //Filtrar de nuevo con la página nueva
+        await ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, event);
     }
 }
 

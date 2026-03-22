@@ -30,9 +30,11 @@ class ReportsList extends HTMLElement {
         this.reportRowsContainerId = this.getAttribute("data-report-rows-container-id");
         this.apiUrlReportsGet = this.getAttribute("data-api-url-reports-get");
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
+
         const { numberOfPages, reports } = await this.getReports(this.apiUrlReportsGet);
         this.numberOfPages = numberOfPages;
         this.reports = reports;
+        
         this.paginationUlId = this.getAttribute("data-pagination-ul-id");
         this.prevAnchorId = this.getAttribute("data-prev-anchor-id");
         this.nextAnchorId = this.getAttribute("data-next-anchor-id");

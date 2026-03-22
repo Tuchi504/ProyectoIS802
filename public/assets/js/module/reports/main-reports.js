@@ -46,7 +46,7 @@ const reportsList = document.querySelector("reports-list");
 const reportsFooter = document.querySelector("reports-footer");
 
 reportsFilter.addEventListener("change", ActionListReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
-reportsFooter.addEventListener("click", ActionListReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
+reportsFooter.addEventListener("click", ActionListReports.filterReportsByPage.bind(reportsFooter, reportsList, reportsFilter));
 // reportsList.addEventListener("change", ActionRiskCases.updateActionsButtons.bind(null, createCaseButton, attachToCaseButton));
 // createCaseButton.addEventListener("click", ActionRiskCases.createCase.bind(null, reportsList));
 // attachToCaseButton.addEventListener("click", ActionRiskCases.attachToCase.bind(null, reportsList));

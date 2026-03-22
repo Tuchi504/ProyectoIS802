@@ -30,13 +30,25 @@ class ReportsFooter extends HTMLElement {
 <div class="reports-footer">
     <nav aria-label="Paginación de reportes">
         <ul id="${this.paginationUlId}" class="pagination pagination-reports mb-0 justify-content-center">
-            ${this.renderPagination(this.numberOfPages)}
+            ${this.renderPagination(parseInt(this.numberOfPages))}
         </ul>
     </nav>
 </div>
         `;
 
         document.dispatchEvent(new CustomEvent("reports-footer-rendered", { bubbles: true, composed: true }));
+    }
+
+    /**
+     * Método que establece la página actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/22
+     * @date 2026/03/22
+     * @param {number} page Página a estestablecer en la paginación.
+     */
+    setCurrentPage(page) {
+        this.currentPage = page;
     }
 
     /**
@@ -48,6 +60,9 @@ class ReportsFooter extends HTMLElement {
      * @returns {number} Página actual de la paginación.
      */
     getCurrentPage() {
+        if (this.currentPage === null) {
+            this.currentPage = 1;
+        }
         return this.currentPage;
     }
 
@@ -62,43 +77,117 @@ class ReportsFooter extends HTMLElement {
      */
     renderPagination(numberOfPages) {
 
-        if (numberOfPages === 0) {
-            this.currentPage = 0;
-            return "";
+        if (this.currentPage === null) {
+            this.currentPage = 1;
         }
-        this.currentPage = 1;
 
         let pagination = "";
 
-        pagination = `
-<li id="${this.prevAnchorId}" class="page-item${numberOfPages === 1 ? " disabled" : ""}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-left"></i> Anterior</a></li>
-        `;
+        let prevDisabled = " disabled";
+        let nextDisabled = " disabled";
 
-        //Si las páginas son muchas, se muestra solo un rango de páginas
-        if (numberOfPages > 10) {
-            for (let i = 1; i <= 10; i++) {
+        if (numberOfPages <= 1) {
+
+            pagination += `
+<li id="${this.prevAnchorId}" class="page-item${prevDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-left"></i> Anterior</a></li>
+            `;
+            if (numberOfPages === 1) {
                 pagination += `
-<li class="page-item${i === 1 ? " active" : ""}"><a class="page-link" href="javascript:void(0);">${i}</a></li>
+<li class="page-item active"><a class="page-link" href="javascript:void(0);">1</a></li>
                 `;
             }
             pagination += `
-<li class="page-item"><a class="page-link" href="javascript:void(0);">...</a></li>
+<li id="${this.nextAnchorId}" class="page-item${nextDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-right"></i> Siguiente</a></li>
             `;
-            for (let i = numberOfPages - 9; i <= numberOfPages; i++) {
-                pagination += `
-<li class="page-item${i === numberOfPages ? " active" : ""}"><a class="page-link" href="javascript:void(0);">${i}</a></li>
-                `;
+        } else if (numberOfPages <= 10) {
+
+            if (this.currentPage === 1) {
+                prevDisabled = " disabled";
+                nextDisabled = "";
+            } else if (this.currentPage === numberOfPages) {
+                prevDisabled = "";
+                nextDisabled = " disabled";
+            } else {
+                prevDisabled = "";
+                nextDisabled = "";
             }
-        } else {
-            //Si las páginas son pocas, se muestra todas las páginas
+
+            pagination += `
+<li id="${this.prevAnchorId}" class="page-item${prevDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-left"></i> Anterior</a></li>
+            `;
+
             for (let i = 1; i <= numberOfPages; i++) {
+                
                 pagination += `
-<li class="page-item${i === 1 ? " active" : ""}"><a class="page-link" href="javascript:void(0);">${i}</a></li>
+<li class="page-item${i === this.currentPage ? " active" : ""}"><a class="page-link" href="javascript:void(0)">${i}</a></li>
                 `;
             }
+
+            pagination += `
+<li id="${this.nextAnchorId}" class="page-item${nextDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-right"></i> Siguiente</a></li>
+            `;
+
+        } else if (numberOfPages > 10) {
+            
+            if (this.currentPage === 1) {
+                prevDisabled = " disabled";
+                nextDisabled = "";
+            } else if (this.currentPage === numberOfPages) {
+                prevDisabled = "";
+                nextDisabled = " disabled";
+            } else {
+                prevDisabled = "";
+                nextDisabled = "";
+            }
+
+            pagination += `
+<li id="${this.prevAnchorId}" class="page-item${prevDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-left"></i> Anterior</a></li>
+            `;
+
+            //Mostrar la primera
+            pagination += `
+<li class="page-item${this.currentPage === 1 ? " active" : ""}"><a class="page-link" href="javascript:void(0)">1</a></li>
+            `;
+
+            let start = Math.max(2, this.currentPage - 2);
+            let end = Math.min(numberOfPages - 1, this.currentPage + 2);
+
+            if (this.currentPage <= 4) {
+                end = 6;
+            }
+
+            if (this.currentPage >= numberOfPages - 3) {
+                start = numberOfPages - 5;
+            }
+
+            if (start > 2) {
+                pagination += `
+<li class="page-item disabled"><a class="page-link" href="javascript:void(0)">...</a></li>
+                `;
+            }
+
+            for (let i = start; i <= end; i++) {
+                pagination += `
+<li class="page-item${i === this.currentPage ? " active" : ""}"><a class="page-link" href="javascript:void(0)">${i}</a></li>
+                `;
+            }
+
+            if (end < numberOfPages - 1) {
+                pagination += `
+<li class="page-item disabled"><a class="page-link" href="javascript:void(0)">...</a></li>
+                `;
+            }
+
+            //Mostrar la última
+            pagination += `
+<li class="page-item${this.currentPage === numberOfPages ? " active" : ""}"><a class="page-link" href="javascript:void(0)">${numberOfPages}</a></li>
+            `;
+
+            pagination += `
+<li id="${this.nextAnchorId}" class="page-item${nextDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-right"></i> Siguiente</a></li>
+            `;
         }
 
-        pagination += `<li id="${this.nextAnchorId}" class="page-item${numberOfPages === 1 ? " disabled" : ""}"><a class="page-link" href="javascript:void(0);">Siguiente <i class="bi bi-chevron-right"></i></a></li>`;
         return pagination;
     }
 
