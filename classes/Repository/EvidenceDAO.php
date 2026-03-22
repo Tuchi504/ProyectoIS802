@@ -66,22 +66,19 @@ class EvidenceDAO {
      * @param int $id Identificador único de la evidencia.
      * @return array Arreglo con el estado y la ruta del archivo para su gestión externa.
      */
-    public function delete(int $id) : array {
+    public function discardEvidence(int $id) : array {
         $connection = null;
-        $sp = "CALL db_reporting.SP_DELETE_EVIDENCE_BEFORE_SEND_REPORT(?)";
+        $sp = "CALL db_reporting.SP_DISCARD_EVIDENCE(?)";
 
         try {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$id]);
             
-            if ($result && $row = $result->fetch_assoc()) {
-                return [
-                    "status" => true,
-                    "ids3" => $row["deleted_evidence_file_path"] 
-                ];
+            if ($result->num_rows == 0) {
+                return Response::errorMessage(true,"Evidencia descartada");
             }
 
-            return Response::errorMessage(false, "No se encontró la evidencia con ID: " . $id);
+            return Response::errorMessage(false, "No se encontró la evidencia con ID: ".$id);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error en BD: " . $e->getMessage());

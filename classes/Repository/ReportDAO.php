@@ -75,17 +75,22 @@ class ReportDAO {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$limit, $offset, $riskType,$stateId, $start, $end]);
             
+            $data = [];
+            $totalRecords = 0;
+
             foreach ($result as $row) {
+                $totalRecords = (int)$row["TOTAL_RECORDS"];
+                
                 $data[] = [
-                    "ID_REPORT"   => $row["ID_REPORT"],
-                    "CREATED_AT"  => $row["CREATED_AT"],
-                    "STATE_NAME"  => $row["STATE_NAME"],
-                    "TOTAL_EVIDENCES"  => $row["TOTAL_EVIDENCES"],
-                    "RISK_TYPES_NAMES" => explode(",",$row["RISK_TYPE_NAMES"])
+                    "ID_REPORT"        => $row["ID_REPORT"],
+                    "CREATED_AT"       => $row["CREATED_AT"],
+                    "STATE_NAME"       => $row["STATE_NAME"],
+                    "TOTAL_EVIDENCES"  => (int)$row["TOTAL_EVIDENCES"],
+                    "RISK_TYPES_NAMES" => explode(",", $row["RISK_TYPE_NAMES"])
                 ];
-                }
-            
-            return array_values($data);
+            }
+
+            return ["status" => true,"total"  => $totalRecords,"data"   => array_values($data)];
 
         } catch (Throwable $e) {
             throw new Exception("Error en DAO: ".$e->getMessage());

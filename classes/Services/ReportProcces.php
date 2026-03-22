@@ -104,11 +104,11 @@ class ReportProcces{
         $offset = ($Page - 1) * $limitReports;
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
-
-        $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
+        $totalResults = $reports["total"];
         $numPages = ceil($totalResults/$limitReports);
+        unset($reports["TOTAL"]);
         
-        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
+        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports["data"]];
     }
     
     /**

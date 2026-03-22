@@ -58,7 +58,7 @@ class EvidenceController {
      * @version 1.0
      * @since 2026/03/06
      */
-    public function deleteEvidence() {
+    public function discardEvidence() {
         header("Content-Type: application/json");
 
         try{
@@ -68,12 +68,12 @@ class EvidenceController {
                 $parts = explode('/', trim($uri, '/'));
                 
                 $idEvidencia = end($parts);
-                $result = $this->evidenceService->deletEvidencia($idEvidencia);
+                $result = $this->evidenceService->deletEvidencia((string)$idEvidencia);
                 echo json_encode($result);
             }
     
         }catch(Throwable $e){
-            echo json_encode(Response::errorMessage(false,"Error"));
+            echo json_encode(Response::errorMessage(false,"Error".$e->getMessage()));
         }
     }
 }

@@ -1,11 +1,14 @@
 <?php
 
+use LDAP\Result;
+
 include_once __DIR__."/../Utils/S3Connection.php";
 include_once __DIR__."/../Utils/GenerateNameFile.php";
 include_once __DIR__."/../Repository/EvidenceDAO.php";
 include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
+include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Config/Configurations.php";
 
 /**
@@ -100,17 +103,13 @@ class EvidenceProcces {
      */
     public function deletEvidencia(string $id) : array {
 
-        if(!is_numeric($id)){
+        if(!Validator::isNumber($id)){
             return Response::errorMessage(false,"Debe eviar un número como parametro");
         }
-          $idInt = (int)$id;
-        $result = $this->evidenceDAO->delete($idInt);
+        $idInt = (int)$id;
+        $result = $this->evidenceDAO->discardEvidence($idInt);
 
-        if ($result["status"] === true) {
-            return $this->s3->deleteEvidence($result["ids3"]);
-        }
-
-        return Response::errorMessage(false, $result["message"] ?? "Id inválido o no encontrado");
+        return $result;
     }
     
 }
