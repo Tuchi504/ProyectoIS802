@@ -14,6 +14,8 @@ class ReportRow extends HTMLElement {
         this.riskTypes = [];
         this.evidenceCount = null;
         this.reportState = null;
+        this.viewReportButton = null;
+        this.apiUrlReportEvidencesGet = null;
     }
 
     /**
@@ -26,6 +28,7 @@ class ReportRow extends HTMLElement {
         this.riskTypes = this.getAttribute("data-report-risk-types").split(",");
         this.evidenceCount = this.getAttribute("data-report-evidence-count");
         this.reportState = this.getAttribute("data-report-state");
+        this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
 
         this.innerHTML = `
 <div id="report-row-${this.reportId}" class="report-row">
@@ -55,6 +58,42 @@ class ReportRow extends HTMLElement {
     </div>
 </div>
         `;
+        this.viewReportButton = this.querySelector(`.report-actions button`);
+
+        this.viewReportButton.addEventListener("click", async () => {
+
+            const viewReportModal = document.querySelector("view-report-modal");
+            await viewReportModal.setModalInformation(this);
+
+            const viewReportModalElement = viewReportModal.querySelector(`#${viewReportModal.modalId}`);
+
+            const modal = new bootstrap.Modal(
+                viewReportModalElement,
+                {
+                    backdrop: "static",
+                    keyboard: false
+                }
+            );
+
+            modal.show();
+
+            viewReportModal.addEventListener("hidden.bs.modal", () => {
+                viewReportModal.clearAllProperties();
+            });
+        });
+    }
+
+    /**
+     * Método que obtiene el ID del reporte.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/22
+     * @date 2026/03/22
+     * @returns {string} ID del reporte de la fila.
+     */
+    getReportId() {
+
+        return this.reportId;
     }
 
     /**
@@ -107,6 +146,18 @@ class ReportRow extends HTMLElement {
             case "Descartado":
                 return "badge-discarded";
         }
+    }
+
+    /**
+     * Método que obtiene el botón de ver reporte.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/22
+     * @date 2026/03/22
+     * @returns {HTMLButtonElement} Botón de ver reporte.
+     */
+    getViewReportButton() {
+        return this.viewReportButton;
     }
 }
 

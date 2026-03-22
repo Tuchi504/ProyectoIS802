@@ -3,6 +3,7 @@ import { registerReportsViewHeader } from "./ReportsViewHeader.js";
 import { registerReportRow } from "./ReportRow.js";
 import { registerReportsList } from "./ReportsList.js";
 import { registerReportsFooter } from "./ReportsFooter.js";
+import { registerViewReportModal } from "./ViewReportModal.js";
 import ActionListReports from "./ActionListReports.js";
 
 const waitReportsViewHeader = new Promise((resolve) => {
@@ -34,6 +35,7 @@ registerReportsFilter();
 registerReportsList();
 registerReportRow();
 registerReportsFooter();
+registerViewReportModal();
 
 await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter]);
 

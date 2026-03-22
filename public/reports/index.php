@@ -51,10 +51,20 @@
         <reports-list
             data-report-rows-container-id = "report-rows-container"
             data-api-url-reports-get = "/api/reports/get/"
+            data-api-url-report-evidences-get = "/api/report-evidences/get/"
             data-pagination-ul-id="pagination-ul"
             data-prev-anchor-id="prev-anchor"
             data-next-anchor-id="next-anchor"
         ></reports-list>
+        <view-report-modal
+            data-modal-id="view-report-modal"
+            data-modal-title-id="view-report-modal-title"
+            data-report-description-textarea-id="report-description-textarea"
+            data-report-risk-types-container-id="report-risk-types-container"
+            data-user-location-paragraph-id="user-location-paragraph"
+            data-reportant-user-agent-paragraph-id="reportant-user-agent-paragraph"
+            data-api-url-report-evidences-get="/api/report-evidences/get/"
+        ></view-report-modal>
     </main>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../assets/js/module/reports/main-reports.js"></script>

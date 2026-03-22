@@ -49,7 +49,7 @@ class Report {
     }
 
     getReportId() {
-        return this.reportId;
+        return this.id;
     }
 
     getCreatedDate() {
@@ -84,3 +84,5 @@ class Report {
         return this.evidences;
     }
 }
+
+export default Report;

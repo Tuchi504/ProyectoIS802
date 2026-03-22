@@ -14,6 +14,7 @@ class ReportsList extends HTMLElement {
         super();
         this.reportRowsContainerId = null;
         this.apiUrlReportsGet = null;
+        this.apiUrlReportEvidencesGet = null;
         this.numberOfPages = 0;
         this.reports = [];
         this.paginationUlId = null;
@@ -28,6 +29,7 @@ class ReportsList extends HTMLElement {
 
         this.reportRowsContainerId = this.getAttribute("data-report-rows-container-id");
         this.apiUrlReportsGet = this.getAttribute("data-api-url-reports-get");
+        this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
         const { numberOfPages, reports } = await this.getReports(this.apiUrlReportsGet);
         this.numberOfPages = numberOfPages;
         this.reports = reports;
@@ -140,6 +142,7 @@ class ReportsList extends HTMLElement {
 
         return `
 <report-row
+    data-api-url-report-evidences-get="${this.apiUrlReportEvidencesGet}"
     data-report-id="${reportId}"
     data-report-date="${reportDateUTCminus6}"
     data-report-risk-types="${riskTypes.join(",")}"
