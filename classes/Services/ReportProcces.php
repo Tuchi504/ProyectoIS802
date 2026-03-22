@@ -100,6 +100,9 @@ class ReportProcces{
         if(!Validator::isNumber($page)){
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
+        if($page < 1){
+            $page = 1;
+        }
         $Page = (int)$page;
         $offset = ($Page - 1) * $limitReports;
 
