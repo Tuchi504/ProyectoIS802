@@ -1,9 +1,9 @@
 /**
  * Clase que representa a la lista de reportes anónimos.
  * @author jesus.zepeda@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/16
- * @date 2026/03/17
+ * @date 2026/03/21
  */
 class ReportsList extends HTMLElement {
 
@@ -12,37 +12,42 @@ class ReportsList extends HTMLElement {
      */
     constructor() {
         super();
+        this.reportRowsContainerId = null;
         this.apiUrlReportsGet = null;
         this.numberOfPages = 0;
         this.reports = [];
+        this.paginationUlId = null;
+        this.prevAnchorId = null;
+        this.nextAnchorId = null;
     }
 
     /**
      * Método que se ejecuta cuando el componente se conecta al DOM.
-     
      */
     async connectedCallback() {
 
-        const reportRowsContainerId = this.getAttribute("data-report-rows-container-id");
+        this.reportRowsContainerId = this.getAttribute("data-report-rows-container-id");
         this.apiUrlReportsGet = this.getAttribute("data-api-url-reports-get");
         const { numberOfPages, reports } = await this.getReports(this.apiUrlReportsGet);
         this.numberOfPages = numberOfPages;
         this.reports = reports;
-        const prevAnchorId = this.getAttribute("data-prev-anchor-id");
-        const nextAnchorId = this.getAttribute("data-next-anchor-id");
+        this.paginationUlId = this.getAttribute("data-pagination-ul-id");
+        this.prevAnchorId = this.getAttribute("data-prev-anchor-id");
+        this.nextAnchorId = this.getAttribute("data-next-anchor-id");
 
-        this.outerHTML = `
-<div class="reports-list" id="${reportRowsContainerId}">
-    ${this.reports.map(
-        report => this.renderReportRow(report)
-    ).join("")}
+        this.innerHTML = `
+<div data-api-url-reports-get="${this.apiUrlReportsGet}" class="reports-list" id="${this.reportRowsContainerId}">
+    ${this.renderReports(this.reports)}
 </div>
 <reports-footer
-    data-prev-anchor-id="${prevAnchorId}"
-    data-next-anchor-id="${nextAnchorId}"
+    data-pagination-ul-id="${this.paginationUlId}"
+    data-prev-anchor-id="${this.prevAnchorId}"
+    data-next-anchor-id="${this.nextAnchorId}"
     data-number-of-pages="${this.numberOfPages}"
 ></reports-footer>
         `;
+
+        document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
     }
 
     /**
@@ -73,6 +78,7 @@ class ReportsList extends HTMLElement {
             const reports = dataResponse.data;
 
             return { numberOfPages, reports };
+
         } catch (error) {
 
             console.error(error);
@@ -81,19 +87,52 @@ class ReportsList extends HTMLElement {
     }
 
     /**
+     * Método que renderiza los reportes anónimos.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/21
+     * @date 2026/03/21
+     * @param {Array<Object>} reports Reportes anónimos.
+     * @returns {string} HTML en string con los reportes anónimos.
+     */
+    renderReports(reports) {
+
+        let reportsHTML = "";
+
+        reports.forEach(report => {
+            reportsHTML += this.renderReportRow(report);
+        });
+
+        return reportsHTML;
+    }
+
+    /**
+     * Método que actualiza los reportes anónimos.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/21
+     * @date 2026/03/21
+     */
+    updateReports(reports) {
+        this.reports = reports;
+        const reportsContainer = this.querySelector(`#${this.reportRowsContainerId}`);
+        reportsContainer.innerHTML = this.renderReports(this.reports);
+    }
+
+    /**
      * Método que renderiza una fila de reporte anónimo.
      * @author jesus.zepeda@unah.hn
-     * @version 2.0
+     * @version 3.0
      * @since 2026/03/16
-     * @date 2026/03/17
+     * @date 2026/03/21
      * @param {Object} report Reporte anónimo.
      * @returns {string} Fila de reporte anónimo.
      */
     renderReportRow(report) {
         const reportId = report.ID_REPORT;
         const reportDate = report.CREATED_AT;
-        const riskType = report.RISK_TYPE_NAME;
-        const evidenceCount = report.EVIDENCES.length;
+        const riskTypes = report.RISK_TYPES_NAMES;
+        const evidenceCount = report.TOTAL_EVIDENCES;
         const reportState = report.STATE_NAME;
 
         const reportDateUTC = new Date(reportDate.replace(' ', 'T') + 'Z');
@@ -103,7 +142,7 @@ class ReportsList extends HTMLElement {
 <report-row
     data-report-id="${reportId}"
     data-report-date="${reportDateUTCminus6}"
-    data-report-risk-type="${riskType}"
+    data-report-risk-types="${riskTypes.join(",")}"
     data-report-evidence-count="${evidenceCount}"
     data-report-state="${reportState}"
 ></report-row>

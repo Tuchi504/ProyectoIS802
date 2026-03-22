@@ -10,7 +10,7 @@
     <link rel="shortcut icon" sizes="64x64" href="../assets/icon/siviso.ico" type="image/x-icon">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg bg-black fixed-top shadow-sm">
+    <nav class="navbar navbar-expand-xl bg-black fixed-top shadow-sm">
         <div class="container-fluid">
             <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/home">
                 <img src="/assets/img/siviso128-128.png" alt="SIVISO Logo" width="30" height="30" class="rounded">
@@ -43,7 +43,7 @@
             data-filter-collapse-id = "filters-collapse"
             data-start-date-filter-id = "start-date-filter"
             data-end-date-filter-id = "end-date-filter"
-            data-risk-type-filter-id = "risk-type-filter"
+            data-risk-types-filter-name = "risk-types-filter"
             data-report-status-filter-id = "report-status-filter"
             data-api-url-risk-types-get = "/api/risk-types/get/"
             data-api-url-report-states-get = "/api/report-states/get/"
@@ -51,6 +51,7 @@
         <reports-list
             data-report-rows-container-id = "report-rows-container"
             data-api-url-reports-get = "/api/reports/get/"
+            data-pagination-ul-id="pagination-ul"
             data-prev-anchor-id="prev-anchor"
             data-next-anchor-id="next-anchor"
         ></reports-list>

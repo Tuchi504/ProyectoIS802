@@ -105,16 +105,19 @@
 }
 
 .report-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 
+        "id status"
+        "date date"
+        "risk risk"
+        "evidence actions";
+    gap: 0.6rem;
     align-items: center;
-    justify-content: center;
-    gap: 0.35rem 0.6rem;
     background: rgba(255, 255, 255, 0.72);
     border: 1px solid rgba(0, 0, 0, 0.07);
     border-radius: 0.6rem;
-    padding: 0.6rem 0.75rem;
+    padding: 0.8rem 1rem;
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
     transition: box-shadow 0.2s ease, background 0.2s ease;
     flex-shrink: 0;
@@ -137,6 +140,7 @@
 .report-cell i {
     font-size: 0.85rem;
     flex-shrink: 0;
+    margin-top: 0.15em;
 }
 
 .report-cell span {
@@ -145,20 +149,37 @@
     text-overflow: ellipsis;
 }
 
+.report-risk-type span {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+}
+
 .report-id {
+    grid-area: id;
     font-weight: 600;
 }
 
-.report-evidence {
-    min-width: 2rem;
-    max-width: 3rem;
-}
-
-.report-actions {
+.report-status {
+    grid-area: status;
     justify-content: flex-end;
 }
 
-.report-status {
+.report-date {
+    grid-area: date;
+}
+
+.report-risk-type {
+    grid-area: risk;
+}
+
+.report-evidence {
+    grid-area: evidence;
+    min-width: 2rem;
+}
+
+.report-actions {
+    grid-area: actions;
     justify-content: flex-end;
 }
 
@@ -228,16 +249,21 @@
 
     .report-row {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: 0.5fr 1.5fr 2.5fr 0.5fr 1fr 1fr;
+        grid-template-areas: none;
         align-items: center;
         gap: 1rem;
+        padding: 0.6rem 0.75rem;
     }
-    /* .report-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    } */
+
+    .report-id,
+    .report-date,
+    .report-risk-type,
+    .report-evidence,
+    .report-status,
+    .report-actions {
+        grid-area: auto;
+    }
 
     .report-id {
         justify-content: flex-start;

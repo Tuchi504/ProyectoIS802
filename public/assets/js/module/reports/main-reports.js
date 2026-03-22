@@ -3,19 +3,51 @@ import { registerReportsViewHeader } from "./ReportsViewHeader.js";
 import { registerReportRow } from "./ReportRow.js";
 import { registerReportsList } from "./ReportsList.js";
 import { registerReportsFooter } from "./ReportsFooter.js";
+import ActionFilterReports from "./ActionFilterReports.js";
 
+const waitReportsViewHeader = new Promise((resolve) => {
+    document.addEventListener("reports-header-rendered", () => {
+        resolve();
+    });
+});
+
+const waitReportsFilter = new Promise((resolve) => {
+    document.addEventListener("reports-filter-rendered", () => {
+        resolve();
+    });
+});
+
+const waitReportsList = new Promise((resolve) => {
+    document.addEventListener("reports-list-rendered", () => {
+        resolve();
+    });
+});
+
+const waitReportsFooter = new Promise((resolve) => {
+    document.addEventListener("reports-footer-rendered", () => {
+        resolve();
+    });
+});
+
+registerReportsViewHeader();
 registerReportsFilter();
-const [
-    createCaseButton,
-    attachToCaseButton,
-    startDateFilter,
-    endDateFilter,
-    riskTypeFilter,
-    statusFilter
-] = await registerReportsViewHeader();
-registerReportRow();
 registerReportsList();
+registerReportRow();
 registerReportsFooter();
+
+await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter]);
+
+const createCaseButton = document.querySelector("#create-case-button");
+const attachToCaseButton = document.querySelector("#attach-to-case-button");
+const reportsFilter = document.querySelector("reports-filter");
+const reportsList = document.querySelector("reports-list");
+const reportsFooter = document.querySelector("reports-footer");
+
+reportsFilter.addEventListener("change", ActionFilterReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
+reportsFooter.addEventListener("click", ActionFilterReports.filterReports.bind(reportsFilter, reportsList, reportsFooter));
+// reportsList.addEventListener("change", ActionRiskCases.updateActionsButtons.bind(null, createCaseButton, attachToCaseButton));
+// createCaseButton.addEventListener("click", ActionRiskCases.createCase.bind(null, reportsList));
+// attachToCaseButton.addEventListener("click", ActionRiskCases.attachToCase.bind(null, reportsList));
 
 //TODO: Implementar la funcionalidad de los botones y filtros.
 //TODO: Implementar la funcionalidad de paginación.

@@ -1,14 +1,19 @@
 /**
  * Clase que representa al conjunto de filtros para los reportes anónimos.
  * @author jesus.zepeda@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/17
- * @date 2026/03/17
+ * @date 2026/03/21
  */
 class ReportsFilter extends HTMLElement {
     
     constructor() {
         super();
+        this.filterCollapseId = null;
+        this.startDateFilterId = null;
+        this.endDateFilterId = null;
+        this.riskTypesFilterName = null;
+        this.reportStatusFilterId = null;
         this.apiUrlRiskTypesGet = null;
         this.apiUrlReportStatesGet = null;
     }
@@ -18,49 +23,55 @@ class ReportsFilter extends HTMLElement {
      */
     async connectedCallback() {
 
-        const filterCollapseId = this.getAttribute("data-filter-collapse-id");
-        const startDateFilterId = this.getAttribute("data-start-date-filter-id");
-        const endDateFilterId = this.getAttribute("data-end-date-filter-id");
-        const riskTypeFilterId = this.getAttribute("data-risk-type-filter-id");
-        const statusFilterId = this.getAttribute("data-status-filter-id");
+        this.filterCollapseId = this.getAttribute("data-filter-collapse-id");
+        this.startDateFilterId = this.getAttribute("data-start-date-filter-id");
+        this.endDateFilterId = this.getAttribute("data-end-date-filter-id");
+        this.riskTypesFilterName = this.getAttribute("data-risk-types-filter-name");
+        this.reportStatusFilterId = this.getAttribute("data-report-status-filter-id");
         this.apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
         this.apiUrlReportStatesGet = this.getAttribute("data-api-url-report-states-get");
         const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
         const reportStates = await this.getReportStates(this.apiUrlReportStatesGet);
 
-        this.outerHTML = `
-<div class="collapse d-md-block" id="${filterCollapseId}">
+        this.innerHTML = `
+<div class="collapse d-md-block" id="${this.filterCollapseId}">
     <div class="filters-card p-2 p-md-3 mb-2">
         <div class="row g-2">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6">
                 <div class="input-group input-group-sm">
-                    <span class="input-group-text">Fecha</span>
-                    <input class="form-control" type="date" name="${startDateFilterId}" id="${startDateFilterId}">
-                    <input class="form-control" type="date" name="${endDateFilterId}" id="${endDateFilterId}" value="${new Date().toISOString().split("T")[0]}">
+                    <label class="input-group-text" for="${this.startDateFilterId}">Inicio</label>
+                    <input class="form-control" type="date" name="${this.startDateFilterId}" id="${this.startDateFilterId}">
+                    <label class="input-group-text" for="${this.endDateFilterId}">Fin</label>
+                    <input class="form-control" type="date" name="${this.endDateFilterId}" id="${this.endDateFilterId}" value="${new Date().toISOString().split("T")[0]}">
                 </div>
             </div>
-            <div class="col-12 col-md-4">
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text">Riesgo</span>
-                    <select class="form-select" name="${riskTypeFilterId}" id="${riskTypeFilterId}">
-                        <option value="">Todos</option>
-                        ${riskTypes.map(riskType => `<option value="${riskType.id}">${riskType.name}</option>`)}
-                    </select>
-                </div>
-            </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Estado</span>
-                    <select class="form-select" name="${statusFilterId}" id="${statusFilterId}">
+                    <select class="form-select" name="${this.reportStatusFilterId}" id="${this.reportStatusFilterId}">
                         <option value="">Todos</option>
                         ${reportStates.map(reportState => `<option value="${reportState.id}">${reportState.name}</option>`)}
                     </select>
+                </div>
+            </div>
+            <div class="col-12 col-md-12">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text">Tipos de riesgo</span>
+                    <div class="form-control d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                        ${riskTypes.map(riskType => `
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="${this.riskTypesFilterName}" id="${this.riskTypesFilterName}-${riskType.id}" value="${riskType.id}">
+                                <label class="form-check-label" for="${this.riskTypesFilterName}-${riskType.id}">${riskType.name}</label>
+                            </div>
+                        `).join("")}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
         `;
+        document.dispatchEvent(new CustomEvent("reports-filter-rendered", { bubbles: true, composed: true }));
     }
 
     /**

@@ -19,8 +19,8 @@ class ReportsViewHeader extends HTMLElement {
         const filterCollapseId = this.getAttribute("data-filter-collapse-id");
         const startDateFilterId = this.getAttribute("data-start-date-filter-id");
         const endDateFilterId = this.getAttribute("data-end-date-filter-id");
-        const riskTypeFilterId = this.getAttribute("data-risk-type-filter-id");
-        const statusFilterId = this.getAttribute("data-status-filter-id");
+        const riskTypesFilterName = this.getAttribute("data-risk-types-filter-name");
+        const reportStatusFilterId = this.getAttribute("data-report-status-filter-id");
         const apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
         const apiUrlReportStatesGet = this.getAttribute("data-api-url-report-states-get");
 
@@ -51,37 +51,28 @@ class ReportsViewHeader extends HTMLElement {
         data-filter-collapse-id = "${filterCollapseId}"
         data-start-date-filter-id = "${startDateFilterId}"
         data-end-date-filter-id = "${endDateFilterId}"
-        data-risk-type-filter-id = "${riskTypeFilterId}"
-        data-status-filter-id = "${statusFilterId}"
+        data-risk-types-filter-name = "${riskTypesFilterName}"
+        data-report-status-filter-id = "${reportStatusFilterId}"
         data-api-url-risk-types-get = "${apiUrlRiskTypesGet}"
         data-api-url-report-states-get = "${apiUrlReportStatesGet}"
     ></reports-filter>
 </div>
         `;
+
+        document.dispatchEvent(new CustomEvent("reports-header-rendered", { bubbles: true, composed: true }));
     }
 }
 
 /**
  * Función que registra el componente ReportsViewHeader en el DOM.
  * @author jesus.zepeda@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/16
- * @date 2026/03/17
- * @returns {Promise<Array<HTMLElement>>} Array de elementos del header.
+ * @date 2026/03/21
  */
-const registerReportsViewHeader = async () => {
+const registerReportsViewHeader = () => {
 
     customElements.define("reports-header", ReportsViewHeader);
-    await customElements.whenDefined("reports-header");
-
-    const createCaseButton = document.querySelector("#create-case-button");
-    const attachToCaseButton = document.querySelector("#attach-to-case-button");
-    const startDateFilter = document.querySelector("#start-date-filter");
-    const endDateFilter = document.querySelector("#end-date-filter");
-    const riskTypeFilter = document.querySelector("#risk-type-filter");
-    const statusFilter = document.querySelector("#status-filter");
-
-    return [createCaseButton, attachToCaseButton, startDateFilter, endDateFilter, riskTypeFilter, statusFilter];
 }
 
 export { registerReportsViewHeader };

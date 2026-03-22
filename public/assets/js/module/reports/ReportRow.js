@@ -7,44 +7,55 @@
  */
 class ReportRow extends HTMLElement {
 
+    constructor() {
+        super();
+        this.reportId = null;
+        this.reportDate = null;
+        this.riskTypes = [];
+        this.evidenceCount = null;
+        this.reportState = null;
+    }
+
     /**
      * Método que se ejecuta cuando el componente se conecta al DOM.
      */
     connectedCallback() {
 
-        const reportId = this.getAttribute("data-report-id");
-        const reportDate = this.getAttribute("data-report-date");
-        const riskType = this.getAttribute("data-report-risk-type");
-        const evidenceCount = this.getAttribute("data-report-evidence-count");
-        const reportState = this.getAttribute("data-report-state");
+        this.reportId = this.getAttribute("data-report-id");
+        this.reportDate = this.getAttribute("data-report-date");
+        this.riskTypes = this.getAttribute("data-report-risk-types").split(",");
+        this.evidenceCount = this.getAttribute("data-report-evidence-count");
+        this.reportState = this.getAttribute("data-report-state");
 
-        this.outerHTML = `
-<div class="report-row">
+        this.innerHTML = `
+<div id="report-row-${this.reportId}" class="report-row">
     <div class="report-cell report-id">
+        <input type="checkbox" id="report-checkbox-${this.reportId}" class="report-checkbox">
         <i class="bi bi-hash text-primary"></i>
-        <span>${reportId}</span>
+        <span>${this.reportId}</span>
     </div>
     <div class="report-cell report-date">
         <i class="bi bi-calendar-event text-secondary"></i>
-        <span>${reportDate}</span>
+        <span>${this.reportDate}</span>
     </div>
-    <div class="report-cell report-risk-type">
-        <i class="bi bi-exclamation-triangle text-warning"></i>
-        <span>${riskType}</span>
+    <div class="report-cell report-risk-type d-flex gap-1 align-items-center">
+        ${this.riskTypes.map(riskType => {
+            return `<i class="bi bi-exclamation-triangle text-warning"></i>
+                    <span>${riskType}</span>`;
+        }).join("")}
     </div>
     <div class="report-cell report-evidence">
         <i class="bi bi-paperclip text-secondary"></i>
-        <span>${evidenceCount}</span>
+        <span>${this.evidenceCount}</span>
     </div>
     <div class="report-cell report-status">
-        <span class="badge badge-status ${this.getReportStateBadge(reportState)}"><i class="bi bi-circle-fill me-1"></i>${reportState}</span>
+        <span class="badge badge-status ${this.getReportStateBadge(this.reportState)}"><i class="bi bi-circle-fill me-1"></i>${this.reportState}</span>
     </div>
     <div class="report-cell report-actions">
         <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"><i class="bi bi-eye"></i> Ver</button>
     </div>
 </div>
         `;
-
     }
 
     /**
