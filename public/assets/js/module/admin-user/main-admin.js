@@ -13,7 +13,7 @@ const main = async () => {
                                 apiURL, emailField, passField, 
                                 fnameField, mnameField, 
                                 snameField, ssnameField, 
-                                sendButton, roles
+                                roles
                                 )
     );
 

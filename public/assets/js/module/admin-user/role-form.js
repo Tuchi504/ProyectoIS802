@@ -44,7 +44,7 @@ const roleCheckboxGeneration = async () => {
         let checkboxRole = 
         `<div class="form-check">
             <input class="form-check-input" type="checkbox" id="roleCheckbox-${roles[i].id}" value="isRole${roles[i].id}">
-            <label class="form-check-label" for="roleCheckbox-${i}"><i>${roles[i].name}</i></label>
+            <label class="form-check-label" for="roleCheckbox-${roles[i].id}"><i>${roles[i].name}</i></label>
         </div>`;
         result = result.concat(checkboxRole);
     }    

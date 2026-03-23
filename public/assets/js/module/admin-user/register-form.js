@@ -23,12 +23,13 @@ class RegisterForm extends HTMLElement {
         const emailInputID = this.getAttribute("data-email-input-id");
         const passwordInputID = this.getAttribute("data-password-input-id");
         const registerUserButtonID = this.getAttribute("data-register-button-id");
+        const apiURL = this.getAttribute("data-api-url");
         const roleCheckboxes = await roleCheckboxGeneration();
         this.dispatchEvent(new CustomEvent('ready'));
 
         this.outerHTML = `
             <div class="modal-body">
-            <form id="registration-form">
+            <form id="registration-form" data-api-url="${apiURL}">
                             <label for="new-user-data" class="form-label">Llene los siguientes datos del usuario:</label>
                             <div id="new-user-data">
                                 <div class="input-group" id="nameInput">
@@ -101,7 +102,7 @@ const getRegistrationFormData = () => {
     const surnameInput = registerForm.querySelector("#surnameInput").querySelectorAll("input")[0];
     const secondSurnameInput = registerForm.querySelector("#surnameInput").querySelectorAll("input")[1];
     const registerButton = document.querySelector("#register-footer").querySelector("button[type=submit]");
-    const roleBoxes = document.querySelector("#new-user-roles").querySelectorAll("#form-check-input");
+    const roleBoxes = document.querySelector("#new-user-roles").querySelectorAll("div > div.form-check > input");
 
     return [registerForm, emailInput, passwordInput, 
             firstNameInput, middleNameInput, 
@@ -156,7 +157,14 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         return;
     }
 
-    // Codigo para ver los roles y agregar sus IDs a una cadena separados por comas para añadir 
+    let chosenRoles = [];
+    for (let elem of roles) {
+        if (elem.checked === true) {
+            let myIdentifier = elem.id.split("-");
+            chosenRoles.push(myIdentifier[1]);
+        }
+    }
+    chosenRoles = chosenRoles.join(",");
 
     const data = {
         email: emailInput.value,
@@ -164,7 +172,8 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         first_name: fname.value,
         middle_name: mname.value,
         last_name: sname.value,
-        second_last_name: ssname.value
+        second_last_name: ssname.value,
+        roles: chosenRoles
     };
 
     try {
