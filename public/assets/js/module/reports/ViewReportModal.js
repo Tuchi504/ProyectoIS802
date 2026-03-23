@@ -1,4 +1,5 @@
 import Report from "./Report.js";
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 
 class ViewReportModal extends HTMLElement {
 
@@ -120,7 +121,7 @@ class ViewReportModal extends HTMLElement {
 
             this.report = new Report();
             this.report.setId(data.id);
-            this.report.setCreatedDate(data.createdDate);
+            this.report.setCreatedDate(convertUTCToHondurasTime(data.createdDate));
             this.report.setDescription(data.description);
             this.report.setReportantUserAgent(data.userAgent);
             this.report.setLatitude(data.latitude);

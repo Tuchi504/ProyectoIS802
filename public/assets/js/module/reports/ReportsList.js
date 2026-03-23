@@ -1,3 +1,5 @@
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+
 /**
  * Clase que representa a la lista de reportes anónimos.
  * @author jesus.zepeda@unah.hn
@@ -134,19 +136,16 @@ class ReportsList extends HTMLElement {
      */
     renderReportRow(report) {
         const reportId = report.ID_REPORT;
-        const reportDate = report.CREATED_AT;
+        const reportDate = convertUTCToHondurasTime(report.CREATED_AT);
         const riskTypes = report.RISK_TYPES_NAMES;
         const evidenceCount = report.TOTAL_EVIDENCES;
         const reportState = report.STATE_NAME;
-
-        const reportDateUTC = new Date(reportDate.replace(' ', 'T') + 'Z');
-        const reportDateUTCminus6 = new Date(reportDateUTC).toLocaleString('es-HN', { timeZone: 'America/Tegucigalpa' });
 
         return `
 <report-row
     data-api-url-report-evidences-get="${this.apiUrlReportEvidencesGet}"
     data-report-id="${reportId}"
-    data-report-date="${reportDateUTCminus6}"
+    data-report-date="${reportDate}"
     data-report-risk-types="${riskTypes.join(",")}"
     data-report-evidence-count="${evidenceCount}"
     data-report-state="${reportState}"

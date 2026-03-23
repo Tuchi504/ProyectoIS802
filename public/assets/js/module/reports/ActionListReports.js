@@ -2,7 +2,7 @@ class ActionListReports {
 
     static isFetching = false;
 
-    static async filterReports(reportsList, reportsFooter, event) {
+    static async filterReports(reportsList, reportsFooter, isFilterByPage, event) {
 
         if (ActionListReports.isFetching) return;
         ActionListReports.isFetching = true;
@@ -14,7 +14,14 @@ class ActionListReports {
             const endDateInput = reportsFilter.querySelector("#end-date-filter");
             const selectedRiskTypesFilter = reportsFilter.querySelectorAll("input[name='risk-types-filter']:checked");
             const statusFilter = reportsFilter.querySelector("#report-status-filter");
-            const currentPage = reportsFooter.getCurrentPage();
+            let currentPage = null;
+
+            if (isFilterByPage) {
+                currentPage = reportsFooter.getCurrentPage();
+            } else {
+                reportsFooter.setCurrentPage(1);
+                currentPage = reportsFooter.getCurrentPage();
+            }
 
             const startDate = startDateInput.value;
             const endDate = endDateInput.value;
@@ -75,7 +82,7 @@ class ActionListReports {
         reportsFooter.setCurrentPage(newPage);
 
         //Filtrar de nuevo con la página nueva
-        await ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, event);
+        await ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, true, event);
     }
 }
 
