@@ -1,10 +1,3 @@
-/**
- * Clase que representa al conjunto de filtros para los reportes anónimos.
- * @author jesus.zepeda@unah.hn
- * @version 2.0
- * @since 2026/03/17
- * @date 2026/03/17
- */
 class ReportsFilter extends HTMLElement {
     
     constructor() {
@@ -13,9 +6,6 @@ class ReportsFilter extends HTMLElement {
         this.apiUrlReportStatesGet = null;
     }
 
-    /**
-     * Método que se ejecuta cuando el componente se conecta al DOM.
-     */
     async connectedCallback() {
 
         const filterCollapseId = this.getAttribute("data-filter-collapse-id");
@@ -43,7 +33,6 @@ class ReportsFilter extends HTMLElement {
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Riesgo</span>
                     <select class="form-select" name="${riskTypeFilterId}" id="${riskTypeFilterId}">
-                        <option value="">Todos</option>
                         ${riskTypes.map(riskType => `<option value="${riskType.id}">${riskType.name}</option>`)}
                     </select>
                 </div>
@@ -52,7 +41,6 @@ class ReportsFilter extends HTMLElement {
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Estado</span>
                     <select class="form-select" name="${statusFilterId}" id="${statusFilterId}">
-                        <option value="">Todos</option>
                         ${reportStates.map(reportState => `<option value="${reportState.id}">${reportState.name}</option>`)}
                     </select>
                 </div>
@@ -63,15 +51,6 @@ class ReportsFilter extends HTMLElement {
         `;
     }
 
-    /**
-     * Método que obtiene los tipos de riesgo.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/03/17
-     * @date 2026/03/17
-     * @param {string} apiUrlRiskTypesGet URL de la API para obtener los tipos de riesgo.
-     * @returns {Promise<Array<Object>>} Array de objetos con los tipos de riesgo.
-     */
     async getRiskTypes(apiUrlRiskTypesGet) {
         try {
             const response = await fetch(apiUrlRiskTypesGet);
@@ -97,15 +76,6 @@ class ReportsFilter extends HTMLElement {
         }
     }
 
-    /**
-     * Método que obtiene el catálogo de estados de los reportes.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/03/17
-     * @date 2026/03/17
-     * @param {string} apiUrlReportStatesGet URL de la API para obtener los estados de los reportes.
-     * @returns {Promise<Array<Object>>} Array de objetos con los estados de los reportes.
-     */
     async getReportStates(apiUrlReportStatesGet) {
         try {
             const response = await fetch(apiUrlReportStatesGet);
@@ -133,13 +103,6 @@ class ReportsFilter extends HTMLElement {
     
 }
 
-/**
- * Función que registra el componente ReportsFilter en el DOM.
- * @author jesus.zepeda@unah.hn
- * @version 1.0
- * @since 2026/03/17
- * @date 2026/03/17
- */
 const registerReportsFilter = () => {
 
     customElements.define("reports-filter", ReportsFilter);

@@ -1,15 +1,5 @@
-/**
- * Clase que representa a la lista de reportes anónimos.
- * @author jesus.zepeda@unah.hn
- * @version 2.0
- * @since 2026/03/16
- * @date 2026/03/17
- */
 class ReportsList extends HTMLElement {
 
-    /**
-     * Constructor de la clase ReportsList.
-     */
     constructor() {
         super();
         this.apiUrlReportsGet = null;
@@ -17,10 +7,6 @@ class ReportsList extends HTMLElement {
         this.reports = [];
     }
 
-    /**
-     * Método que se ejecuta cuando el componente se conecta al DOM.
-     
-     */
     async connectedCallback() {
 
         const reportRowsContainerId = this.getAttribute("data-report-rows-container-id");
@@ -45,15 +31,6 @@ class ReportsList extends HTMLElement {
         `;
     }
 
-    /**
-     * Método que obtiene los reportes anónimos de la API.
-     * @author jesus.zepeda@unah.hn
-     * @version 2.0
-     * @since 2026/03/16
-     * @date 2026/03/17
-     * @param {string} apiUrlReportsGet URL de la API para obtener los reportes anónimos.
-     * @returns {Promise<{numberOfPages: number, reports: Array<Object>}>} Número de páginas y reportes anónimos.
-     */
     async getReports(apiUrlReportsGet) {
 
         try {
@@ -80,15 +57,6 @@ class ReportsList extends HTMLElement {
         }
     }
 
-    /**
-     * Método que renderiza una fila de reporte anónimo.
-     * @author jesus.zepeda@unah.hn
-     * @version 2.0
-     * @since 2026/03/16
-     * @date 2026/03/17
-     * @param {Object} report Reporte anónimo.
-     * @returns {string} Fila de reporte anónimo.
-     */
     renderReportRow(report) {
         const reportId = report.ID_REPORT;
         const reportDate = report.CREATED_AT;
@@ -111,13 +79,6 @@ class ReportsList extends HTMLElement {
     }
 }
 
-/**
- * Función que registra el componente ReportsList en el DOM.
- * @author jesus.zepeda@unah.hn
- * @version 1.0
- * @since 2026/03/16
- * @date 2026/03/16
- */
 const registerReportsList = () => {
 
     customElements.define("reports-list", ReportsList);

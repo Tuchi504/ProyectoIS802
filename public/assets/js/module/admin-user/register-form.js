@@ -1,5 +1,6 @@
 import { LoginValidator } from "../login/LoginValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
+import { roleCheckboxGeneration } from "./role-form.js";
 // import { handleLoginResponse } from "../login-response-handler.js";
 
 
@@ -13,7 +14,7 @@ import { renderErrorToast } from "../utils/ErrorToast.js";
 */
 class RegisterForm extends HTMLElement {
 
-    connectedCallback() {
+    async connectedCallback() {
 
         const firstNameInputID = this.getAttribute("data-firstname-input-id");
         const middleNameInputID = this.getAttribute("data-middlename-input-id");
@@ -22,6 +23,8 @@ class RegisterForm extends HTMLElement {
         const emailInputID = this.getAttribute("data-email-input-id");
         const passwordInputID = this.getAttribute("data-password-input-id");
         const registerUserButtonID = this.getAttribute("data-register-button-id");
+        const roleCheckboxes = await roleCheckboxGeneration();
+        this.dispatchEvent(new CustomEvent('ready'));
 
         this.outerHTML = `
             <div class="modal-body">
@@ -50,6 +53,11 @@ class RegisterForm extends HTMLElement {
                                     <input type="password" class="form-control" aria-label="Contraseña">
                                 </div>
                             </div>
+
+                            <label for="new-user-roles" class="form-label">Seleccione los roles que asignar al nuevo usuario.</label>
+                            <div id="new-user-roles">
+                                ${roleCheckboxes}
+                            </div>
                            
                         </form>
                         </div>
@@ -66,19 +74,25 @@ class RegisterForm extends HTMLElement {
  * Función que renderiza el formulario de registro en la página.
  * Define el elemento personalizado "register-form" y lo agrega al DOM.
  * @author ariel.teruel@unah.hn, jose.inestroza@unah.edu.hn
- * @version 1.1
+ * @version 2.0
  * @since 2026/03/17
  * @date 2026/03/18
  * @returns datos para identificar al formulario, los datos ingresados, y el botón de envío
  */
 
-const renderRegisterUserForm = () => {
+async function renderRegisterUserForm() {
     customElements.define("register-form", RegisterForm);
+    return customElements.whenDefined("register-form")
+            .then(() => {
+            const form = document.querySelector("register-form");
+            return new Promise(resolve => {
+                form.addEventListener('ready', resolve, {once:true});
+            });
+        });
+};
 
-    /*data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
-                     data-secondsurname-input-id="secondSurnameID" data-email-input-id="emailID" data-password-input-id="passID" 
-                     data-register-button-id="registerButtonID"*/
-    
+const getRegistrationFormData = () => {
+
     const registerForm = document.querySelector("#registration-form");
     const emailInput = registerForm.querySelector("input[type=email]");
     const passwordInput = registerForm.querySelector("input[type=password]");
@@ -87,10 +101,11 @@ const renderRegisterUserForm = () => {
     const surnameInput = registerForm.querySelector("#surnameInput").querySelectorAll("input")[0];
     const secondSurnameInput = registerForm.querySelector("#surnameInput").querySelectorAll("input")[1];
     const registerButton = document.querySelector("#register-footer").querySelector("button[type=submit]");
+    const roleBoxes = document.querySelector("#new-user-roles").querySelectorAll("#form-check-input");
 
     return [registerForm, emailInput, passwordInput, 
             firstNameInput, middleNameInput, 
-            surnameInput, secondSurnameInput, registerButton];
+            surnameInput, secondSurnameInput, registerButton, roleBoxes];
 };
 
 /**
@@ -102,7 +117,7 @@ const renderRegisterUserForm = () => {
  * @param {string} apiURL  
  * @returns {void}
  */
-const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname) => {
+const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname, roles) => {
     
     // Pendiente: validaciones de nombres y apellidos (recuerde que mname y ssname pueden ser nulos)
     // Considerar cambiar nombre de clase "LoginValidator"
@@ -141,6 +156,8 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         return;
     }
 
+    // Codigo para ver los roles y agregar sus IDs a una cadena separados por comas para añadir 
+
     const data = {
         email: emailInput.value,
         password: passwordInput.value,
@@ -173,4 +190,4 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
             
 };
 
-export {renderRegisterUserForm, pushRegisterUserButton};
+export {renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData};

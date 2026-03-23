@@ -6,7 +6,7 @@ let controller = null;
 /**
  * Función que monta la vista de la página de ayuda.
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 2.0
+ * @version 1.0
  * @since 2026/03/13
  * @date 2026/03/15
  * @param {HTMLElement} container Contenedor donde se montará la vista.
@@ -18,7 +18,9 @@ const mountView = async (container) => {
 
     container.innerHTML = `
         <help-page
+            data-modal-video="modalVideo"
             data-search-word="inputSearch"
+            data-button-modal="buttonModal"
             data-accordion-one="accordionOne"
             data-accordion-two="accordionTwo"
             data-accordion-three="accordionThree"
@@ -42,7 +44,9 @@ const mountView = async (container) => {
         }
         });
     }
-    
+
+    const buttonModal = document.getElementById('buttonModal');
+    const modalVid = document.getElementById('modalVideo');
     const inputT = document.getElementById('inputSearch');
 
     if(inputT){
@@ -53,6 +57,13 @@ const mountView = async (container) => {
         }
     }
     
+    if(buttonModal){
+        if(modalVid){
+           buttonModal.addEventListener("click",() => {
+            ActionHelpPage.showModal(modalVid);
+           }, { signal }); 
+        }
+    }
 }
 
 /**

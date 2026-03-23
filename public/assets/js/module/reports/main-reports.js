@@ -16,7 +16,3 @@ const [
 registerReportRow();
 registerReportsList();
 registerReportsFooter();
-
-//TODO: Implementar la funcionalidad de los botones y filtros.
-//TODO: Implementar la funcionalidad de paginación.
-//TODO: Implmentar la funcionalidad de vista de reporte individual y sus acciones relacionadas.

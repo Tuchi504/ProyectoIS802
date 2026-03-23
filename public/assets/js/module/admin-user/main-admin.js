@@ -1,28 +1,32 @@
-import { renderRegisterUserForm, pushRegisterUserButton} from './register-form.js';
+import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData} from './register-form.js';
 import { registerErrorToast } from "../utils/ErrorToast.js";
 
-const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton] = renderRegisterUserForm();
+const main = async () => {
+    await renderRegisterUserForm();
 
-const apiURL = form.getAttribute("data-api-url");
+    const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();
+    const apiURL = form.getAttribute("data-api-url");
 
-sendButton.addEventListener("click", 
-                            pushRegisterUserButton.bind(
-                            null, 
-                            apiURL, emailField, passField, 
-                            fnameField, mnameField, 
-                            snameField, ssnameField, 
-                            sendButton
-                            )
-);
+    sendButton.addEventListener("click", 
+                                pushRegisterUserButton.bind(
+                                null, 
+                                apiURL, emailField, passField, 
+                                fnameField, mnameField, 
+                                snameField, ssnameField, 
+                                sendButton, roles
+                                )
+    );
 
-const inputsToValidate = [emailField, passField, fnameField, snameField];
+    const inputsToValidate = [emailField, passField, fnameField, snameField];
 
-inputsToValidate.forEach(input => {
-    input.addEventListener("input", () => {
-        if (input.classList.contains("is-invalid")) {
-            input.classList.remove("is-invalid");
-        }
+    inputsToValidate.forEach(input => {
+        input.addEventListener("input", () => {
+            if (input.classList.contains("is-invalid")) {
+                input.classList.remove("is-invalid");
+            }
+        });
     });
-});
+};
 
+main();
 registerErrorToast();

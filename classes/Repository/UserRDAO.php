@@ -121,7 +121,8 @@ class UserRDAO {
             }
         }
 
-        return $result;
+       // La siguiente línea devuelve error y creo que no es necesaria  
+       // return $result;
     }
 
     /**

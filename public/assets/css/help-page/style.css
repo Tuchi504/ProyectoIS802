@@ -1,14 +1,12 @@
 @keyframes bgHelp{
-  0%   { background-color: #89bd9e; }
-  15%  { background-color: #a8c98a; }
-  30%  { background-color: #d4c87a; }
-  45%  { background-color: #f0c987; }
-  60%  { background-color: #e8a06a; } 
-  75%  { background-color: #db4c40; } 
-  85%  { background-color: #b47a6e; } 
-  95%  { background-color: #96b09a; } 
-  100% { background-color: #89bd9e; } 
-}
+            0%   { background-color: #a9d2d5; }
+            20%  { background-color: #9dc8cb; }
+            40%  { background-color: #8fb8bc; }
+            60%  { background-color: #80a8ab; }
+            80%  { background-color: #808d8e; }
+            90%  { background-color: #8fb8bc; }
+            100% { background-color: #a9d2d5; }
+        }
 
 body{
             animation: bgHelp 14s ease-in-out infinite;

@@ -1,15 +1,5 @@
-/**
- * Clase que representa al pie de página de la vista de lista de los reportes anónimos.
- * @author jesus.zepeda@unah.hn
- * @version 1.0
- * @since 2026/03/17
- * @date 2026/03/17
- */
 class ReportsFooter extends HTMLElement {
 
-    /**
-     * Método que se ejecuta cuando el componente se conecta al DOM.
-     */
     connectedCallback() {
 
         const prevAnchorId = this.getAttribute("data-prev-anchor-id");
@@ -29,15 +19,6 @@ class ReportsFooter extends HTMLElement {
         `;
     }
 
-    /**
-     * Método que renderiza la paginación.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/03/17
-     * @date 2026/03/17
-     * @param {number} numberOfPages Número de páginas.
-     * @returns {string} HTML en string con los elementos de cada página.
-     */
     renderPagination(numberOfPages) {
 
         let pagination = "";
@@ -56,13 +37,6 @@ class ReportsFooter extends HTMLElement {
     }
 }
 
-/**
- * Método que registra el componente ReportsFooter en el DOM.
- * @author jesus.zepeda@unah.hn
- * @version 1.0
- * @since 2026/03/17
- * @date 2026/03/17
- */
 const registerReportsFooter = () => {
 
     customElements.define("reports-footer", ReportsFooter);
