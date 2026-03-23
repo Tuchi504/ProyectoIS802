@@ -99,19 +99,25 @@ class S3ConnectionService {
         }
     }
 
-    public function getEvidence(string $path, string $expiration = '+15 minutes') : array {
+    public function getEvidence(string $path, string $expiration = "+15 minutes") : array {
     try {
-        $command = $this->s3Client->getCommand('GetObject', [
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        $params = [
             'Bucket' => $this->bucketName,
-            'Key'    => $path,
-            'ResponseContentType' => 'application/pdf',
-            'ResponseContentDisposition' => 'inline' 
-        ]);
-        
+            'Key'    => $path
+        ];
+
+        if ($extension === "pdf") {
+            $params["ResponseContentType"] = "application/pdf";
+            $params["ResponseContentType"] = "inline";
+        }
+
+        $command = $this->s3Client->getCommand("GetObject", $params);
         $request = $this->s3Client->createPresignedRequest($command, $expiration);
         $signedUrl = (string) $request->getUri();
 
-        return ["status" => true,"url"=>$signedUrl];
+        return ["status"=>true,"url"=>$signedUrl];
 
     } catch (S3Exception $e) {
         return Response::errorMessage(false, "Error de S3: ".$e->getAwsErrorMessage());
