@@ -1,4 +1,4 @@
-import FileSystemManager from "./assets/js/module/report-form/FileSystemManager.js";
+import FileSystemManager from "./assets/js/module/utils/FileSystemManager.js";
 //Service Worker ejemplo de MDN
 // The version of the cache.
 const VERSION = "v5";
