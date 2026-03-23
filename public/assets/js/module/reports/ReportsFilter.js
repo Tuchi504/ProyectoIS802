@@ -1,3 +1,5 @@
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+
 /**
  * Clase que representa al conjunto de filtros para los reportes anónimos.
  * @author jesus.zepeda@unah.hn
@@ -42,7 +44,7 @@ class ReportsFilter extends HTMLElement {
                     <label class="input-group-text" for="${this.startDateFilterId}">Inicio</label>
                     <input class="form-control" type="date" name="${this.startDateFilterId}" id="${this.startDateFilterId}">
                     <label class="input-group-text" for="${this.endDateFilterId}">Fin</label>
-                    <input class="form-control" type="date" name="${this.endDateFilterId}" id="${this.endDateFilterId}" value="${new Date().toISOString().split("T")[0]}">
+                    <input class="form-control" type="date" name="${this.endDateFilterId}" id="${this.endDateFilterId}" value="${new Date().toLocaleDateString("en-CA", {timeZone: "America/Tegucigalpa"})}">
                 </div>
             </div>
             <div class="col-12 col-md-6">

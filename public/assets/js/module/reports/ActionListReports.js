@@ -1,3 +1,5 @@
+import { convertHondurasTimetoUTC } from "../utils/time-helper.js";
+
 class ActionListReports {
 
     static isFetching = false;
@@ -26,17 +28,19 @@ class ActionListReports {
             const startDate = startDateInput.value;
             const endDate = endDateInput.value;
             const riskTypes = Array.from(selectedRiskTypesFilter).map(checkbox => checkbox.value);
-            const status = statusFilter.value === "" ? null : parseInt(statusFilter.value);
+            const status = statusFilter.value;
 
             const apiURL = new URL(`${window.location.origin}${reportsList.apiUrlReportsGet}`);
 
             apiURL.searchParams.append("page", parseInt(currentPage));
+
+            if (startDate && startDate !== "") apiURL.searchParams.append("startDate", convertHondurasTimetoUTC(startDate, false));
+            if (endDate && endDate !== "") apiURL.searchParams.append("endDate", convertHondurasTimetoUTC(endDate, true));
+
             riskTypes.forEach(riskType => apiURL.searchParams.append("riskTypes[]", parseInt(riskType)));
-            if (status) {
+            if (status && status !== "") {
                 apiURL.searchParams.append("stateId", status);
             }
-            apiURL.searchParams.append("startDate", startDate);
-            apiURL.searchParams.append("endDate", endDate);
 
             const { numberOfPages, reports } = await reportsList.getReports(apiURL.toString());
 
