@@ -103,19 +103,14 @@ class EvidenceProcces {
      * @since 2026/03/01
      * @return array Confirmación de eliminación o mensaje de error.
      */
-    public function deletEvidencia(string $id) : array {
-
-        if(!is_numeric($id)){
-            return Response::errorMessage(false,"Debe eviar un número como parametro");
-        }
-          $idInt = (int)$id;
-        $result = $this->evidenceDAO->delete($idInt);
+    public function deletEvidences() : array {
+        $result = $this->evidenceDAO->delete();
 
         if ($result["status"] === true) {
-            return $this->s3->deleteEvidence($result["ids3"]);
+            return $this->s3->deleteEvidence($result["paths"]);
         }
 
-        return Response::errorMessage(false, $result["message"] ?? "Id inválido o no encontrado");
+        return Response::errorMessage(false, "Id inválido o no encontrado");
     }
     
 }

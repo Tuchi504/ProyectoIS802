@@ -61,12 +61,7 @@ class EvidenceController {
 
         try{
             if ($_SERVER["REQUEST_METHOD"] == "DELETE") {
-                $uri = $_SERVER['REQUEST_URI']; 
-                
-                $parts = explode('/', trim($uri, '/'));
-                
-                $idEvidencia = end($parts);
-                $result = $this->evidenceService->deletEvidencia($idEvidencia);
+                $result = $this->evidenceService->deletEvidences();
                 echo json_encode($result);
             }
     
