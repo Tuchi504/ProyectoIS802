@@ -100,24 +100,23 @@ class S3ConnectionService {
     }
 
     public function getEvidence(string $path, string $expiration = '+15 minutes') : array {
-        try {
-            $command = $this->s3Client->getCommand('GetObject', [
-                'Bucket' => $this->bucketName,
-                'Key'    => $path
-            ]);
-            
-            $request = $this->s3Client->createPresignedRequest($command, $expiration);
-            $signedUrl = (string) $request->getUri();
+    try {
+        $command = $this->s3Client->getCommand('GetObject', [
+            'Bucket' => $this->bucketName,
+            'Key'    => $path,
+            'ResponseContentType' => 'application/pdf',
+            'ResponseContentDisposition' => 'inline' 
+        ]);
+        
+        $request = $this->s3Client->createPresignedRequest($command, $expiration);
+        $signedUrl = (string) $request->getUri();
 
-            return [
-                "status" => true,
-                "url"    => $signedUrl
-            ];
+        return ["status" => true,"url"=>$signedUrl];
 
-        } catch (S3Exception $e) {
-            return Response::errorMessage(false, "Error de S3: " . $e->getAwsErrorMessage());
-        } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error al generar acceso: " . $e->getMessage());
-        }
+    } catch (S3Exception $e) {
+        return Response::errorMessage(false, "Error de S3: ".$e->getAwsErrorMessage());
+    } catch (Throwable $e) {
+        return Response::errorMessage(false, "Error al generar acceso: ".$e->getMessage());
     }
+}
 }
