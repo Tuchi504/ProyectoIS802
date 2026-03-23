@@ -68,7 +68,7 @@ class EvidenceController {
                 $parts = explode('/', trim($uri, '/'));
                 
                 $idEvidencia = end($parts);
-                $result = $this->evidenceService->deletEvidencia((string)$idEvidencia);
+                $result = $this->evidenceService->discardEvidence((string)$idEvidencia);
                 echo json_encode($result);
             }
     

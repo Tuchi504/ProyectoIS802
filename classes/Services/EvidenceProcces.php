@@ -101,7 +101,7 @@ class EvidenceProcces {
      * @since 2026/03/01
      * @return array Confirmación de eliminación o mensaje de error.
      */
-    public function deletEvidencia(string $id) : array {
+    public function discardEvidence(string $id) : array {
 
         if(!Validator::isNumber($id)){
             return Response::errorMessage(false,"Debe eviar un número como parametro");
