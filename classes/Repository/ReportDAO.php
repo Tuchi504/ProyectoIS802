@@ -77,7 +77,6 @@ class ReportDAO {
             
             $data = [];
             $totalRecords = 0;
-
             foreach ($result as $row) {
                 $totalRecords = (int)$row["TOTAL_RECORDS"];
                 
@@ -89,6 +88,7 @@ class ReportDAO {
                     "RISK_TYPES_NAMES" => explode(",", $row["RISK_TYPE_NAMES"])
                 ];
             }
+           
 
             return ["status" => true,"total"  => $totalRecords,"data"   => array_values($data)];
 
