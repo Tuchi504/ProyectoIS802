@@ -4,6 +4,7 @@ import { registerReportRow } from "./ReportRow.js";
 import { registerReportsList } from "./ReportsList.js";
 import { registerReportsFooter } from "./ReportsFooter.js";
 import { registerViewReportModal } from "./ViewReportModal.js";
+import { registerEvidenceReport } from "./EvidenceReport.js";
 import ActionListReports from "./ActionListReports.js";
 
 const waitReportsViewHeader = new Promise((resolve) => {
@@ -36,6 +37,7 @@ registerReportsList();
 registerReportRow();
 registerReportsFooter();
 registerViewReportModal();
+registerEvidenceReport();
 
 await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter]);
 

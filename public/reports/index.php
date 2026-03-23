@@ -60,9 +60,15 @@
             data-modal-id="view-report-modal"
             data-modal-title-id="view-report-modal-title"
             data-report-description-textarea-id="report-description-textarea"
+            data-report-evidences-container-id="report-evidences-container"
+            data-report-advanced-info-accordion-id="report-advanced-info-accordion"
+            data-report-advanced-info-collapse-id="report-advanced-info-collapse"
             data-report-risk-types-container-id="report-risk-types-container"
             data-user-location-paragraph-id="user-location-paragraph"
             data-reportant-user-agent-paragraph-id="reportant-user-agent-paragraph"
+            data-discard-report-button-id="discard-report-button-modal"
+            data-append-case-button-id="append-case-button-modal"
+            data-create-case-button-id="create-case-button-modal"
             data-api-url-report-evidences-get="/api/report-evidences/get/"
         ></view-report-modal>
     </main>

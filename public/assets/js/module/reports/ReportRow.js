@@ -63,19 +63,16 @@ class ReportRow extends HTMLElement {
         this.viewReportButton.addEventListener("click", async () => {
 
             const viewReportModal = document.querySelector("view-report-modal");
-            await viewReportModal.setModalInformation(this);
-
+            
             const viewReportModalElement = viewReportModal.querySelector(`#${viewReportModal.modalId}`);
-
+            
             const modal = new bootstrap.Modal(
-                viewReportModalElement,
-                {
-                    backdrop: "static",
-                    keyboard: false
-                }
+                viewReportModalElement
             );
-
+            
             modal.show();
+            
+            await viewReportModal.setModalInformation(this);
 
             viewReportModal.addEventListener("hidden.bs.modal", () => {
                 viewReportModal.clearAllProperties();
