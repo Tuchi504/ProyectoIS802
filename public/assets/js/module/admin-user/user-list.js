@@ -32,21 +32,11 @@ async function getUsers(url) {
 
 const userListGeneration = async (url) => {
 
-    //const users = await getUsers(url);
+    const users = await getUsers(url);
     let result = ``;
 
-    let users = [
-        {first_name:"Jesús", middle_name:"Alberto", last_name:"Zepeda", second_last:"Zelaya",
-        email:"jesus.zepeda@unah.hn",id:2, state:"Activo", roles:"1, 2, 4"}, 
-        {first_name:"César", middle_name:"Daniel", last_name:"Hernández", second_last:"Márquez", 
-        email:"cesar.marquez@unah.hn",id:3, state:"Inactivo", roles:"1, 3"},
-        {first_name:"Ariel", middle_name:"Fernando", last_name:"Martínez", second_last:"Teruel", 
-        email:"ariel.teruel@unah.hn",id:1, state:"Activo", roles: "2, 3"},
-        {first_name:"Angel", middle_name:"Gabriel", last_name:"Blandín", second_last:"Mendoza", 
-        email:"angel.blandin@unah.hn",id:4, state:"Activo", roles:"3,4"}];
-
-    console.log(users);
-    for(let Elem of users) {
+    console.log(users.data);
+    for(let Elem of users.data) {
         let state = Elem.state.toLowerCase(Elem.state);
         let userBox = 
         `

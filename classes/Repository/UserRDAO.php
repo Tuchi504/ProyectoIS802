@@ -170,14 +170,14 @@ class UserRDAO {
 
             foreach ($result as $row) {
                 $users[] = [
-                    "id"          => $row["ID_USER"],
-                    "first_name"  => $row["FIRST_NAME"],
-                    "middle_name" => $row["MIDDLE_NAME"] ?? "",
-                    "last_name"   => $row["LAST_NAME"],
-                    "second_last" => $row["SECOND_LAST_NAME"] ?? "",
-                    "email"       => $row["EMAIL"],
-                    "state"       => $row["STATE_NAME"],
-                    "roles"       => $row["ROLES"]
+                    "id"          => $row["id"],
+                    "first_name"  => $row["first_name"],
+                    "middle_name" => $row["middle_name"] ?? "",
+                    "last_name"   => $row["last_name"],
+                    "second_last" => $row["second_last"] ?? "",
+                    "email"       => $row["email"],
+                    "state"       => $row["state"],
+                    "roles"       => $row["roles"]
                 ];
             }
             return ["status"=>true,"data"=>$users];
