@@ -33,7 +33,7 @@
                 <h4>Bienvenido, [USER].</h4>
                 <p>Actualmente hay <b>[N]</b> usuarios activos y <b>[M]</b> usuarios inactivos.</p>
 
-                <user-container data-api-url=""></user-container>
+                <user-container id="user-container" data-api-url="../api/users/get/users"></user-container>
                 <button type="button" data-bs-toggle="modal" data-bs-target="#register-modal" class="btn btn-dark my-2">Registrar un nuevo usuario</button>
             </div>
         
@@ -47,9 +47,9 @@
                         <button type="button" class="btn-close" data-bs-dismiss="register-modal" aria-label="Close"></button>
                     </div>
 
-                    <register-form data-api-url="/api/users/post" data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
+                    <register-form data-api-url="../api/users/post" data-firstname-input-id="firstNameID" data-middlename-input-id="middleNameID" data-surname-input-id="surnameID" 
                      data-secondsurname-input-id="secondSurnameID" data-email-input-id="emailID" data-password-input-id="passID" 
-                     data-register-button-id="registerButtonID"></register-form>
+                     data-register-button-id="registerButtonID" role-data-url="../api/roles/get/index.php"></register-form>
                     
                 </div>
             </div>
@@ -62,12 +62,10 @@
     <!--
         TAREAS:
             -Poblar el HTML dinámicamente con información de la base de datos
-                -(HECHO)       Recoger IDs y nombres de roles de la base
                 -Recoger información de usuarios existentes de la base
                 -Mostrar el nombre del módulo actual dinámicamente en el Navbar
             -Otras funcionalidades generales (menú, cerrar sesión)
             -Agregar modal que despliega información al seleccionarse un usuario ya existente y permite modificar sus roles / desactivar su cuenta
-            -En general: las peticiones HTML 
     -->
 
 </html>

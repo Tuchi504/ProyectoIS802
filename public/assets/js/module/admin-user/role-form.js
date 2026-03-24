@@ -2,14 +2,12 @@
  * Petición asíncrona GET que recoge los roles existentes.
  * Basado en ejemplo de Fetch API de MDN.
  * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/03/17
+ * @version 2.0
+ * @date 2026/03/23
  * @since 2026/03/17
  */
 
-async function getRoles() {
-
-    const url = "../../../../api/roles/get/index.php";
+async function getRoles(url) {
 
     try {
         const response = await fetch(url);
@@ -33,9 +31,9 @@ async function getRoles() {
  * @return Código HTML para mostrar la selección múltiple 
  */
 
-const roleCheckboxGeneration = async () => {
+const roleCheckboxGeneration = async (url) => {
 
-    const roles = await getRoles();
+    const roles = await getRoles(url);
     const n = roles.length;
     let result = ``;
 

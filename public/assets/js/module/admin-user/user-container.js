@@ -15,7 +15,8 @@ class UserContainer extends HTMLElement {
     async connectedCallback() {
 
         const apiURL = this.getAttribute('data-api-url');
-        const users = `<p>¡Aquí irá la lista de usuarios!</p>`;
+        const users = await userListGeneration(apiURL);
+        this.dispatchEvent(new CustomEvent('ready'));
 
         this.outerHTML = `
         <div id="user-container" class="container container-fluid bg-light rounded border border-2 py-2">
@@ -26,10 +27,27 @@ class UserContainer extends HTMLElement {
         </div>                        
         `
     }
-}
+};
+
+/** 
+ * Define el elemento personalizado HTML. 
+ * 
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @since 2026/03/23
+ * @date 2026/03/23
+*/
 
 async function renderUserContainer() {
+
     customElements.define("user-container", UserContainer);
-}
+    return customElements.whenDefined("user-container");/*
+            .then(() => {
+            const usrcontnr = document.querySelector("user-container");
+            return new Promise(resolve => {
+                usrcontnr.addEventListener('ready', resolve, {once:true});
+            });
+        });*/
+};
 
 export {renderUserContainer};

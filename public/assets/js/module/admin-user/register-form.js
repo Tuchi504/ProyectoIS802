@@ -24,7 +24,8 @@ class RegisterForm extends HTMLElement {
         const passwordInputID = this.getAttribute("data-password-input-id");
         const registerUserButtonID = this.getAttribute("data-register-button-id");
         const apiURL = this.getAttribute("data-api-url");
-        const roleCheckboxes = await roleCheckboxGeneration();
+        const rolesAPI = this.getAttribute("role-data-url");
+        const roleCheckboxes = await roleCheckboxGeneration(rolesAPI);
         this.dispatchEvent(new CustomEvent('ready'));
 
         this.outerHTML = `
@@ -91,6 +92,16 @@ async function renderRegisterUserForm() {
             });
         });
 };
+
+/**
+ * Esta función retorna los datos necesarios para activar un EventListener
+ * en el formulario, para que este envíe los datos de registro.
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @since 2026/03/22
+ * @date 2026/03/22
+ * @returns datos para identificar al formulario, los datos ingresados, y el botón de envío
+ */
 
 const getRegistrationFormData = () => {
 
