@@ -162,24 +162,14 @@ class LandingPage extends HTMLElement{
 </div>
 
 
-<div class="container-fluid bg-dark"> 
-    <footer class="container d-flex flex-wrap justify-content-between align-items-center py-4"> 
-        <div class="col-md-4 d-flex align-items-center"> 
-            <a href="/" class="mb-3 me-2 mb-md-0 text-white text-decoration-none lh-1"> 
-                <i class="bi bi-bootstrap-fill fs-4"></i>
-            </a> 
-            <span class="mb-3 mb-md-0 text-white-50">© 2026 Reporte de Riesgos Ocupacionales</span> 
-        </div> 
+<div class="container-fluid bg-dark">
 
-        <ul class="nav col-md-4 justify-content-end list-unstyled d-flex"> 
-            <li class="ms-3">
-                <a class="text-white-50 fs-4" href="#"><i class="bi bi-instagram"></i></a>
-            </li> 
-            <li class="ms-3">
-                <a class="text-white-50 fs-4" href="#"><i class="bi bi-facebook"></i></a>
-            </li> 
-        </ul> 
-    </footer> 
+    <footer id="idFooter" class="py-4">
+            <h2 class="text-white text-center text-md-start">Nuestros miembros de la comisión mixta <span style="color: #008000"><u>activos</u></span>:</h2>
+            <div class="row g-4" id="containerMembers">
+            </div>
+    </footer>
+
 </div>
         `;
     }

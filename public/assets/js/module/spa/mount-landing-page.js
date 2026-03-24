@@ -1,4 +1,5 @@
 import ActionLandingPage from "../landing-page/ActionLandingPage.js";
+import FileSystemManager from "../utils/FileSystemManager.js";
 
 //Controlador para abortar eventos al cambiar de vista y así evitar eventos duplicados
 let controller = null;
@@ -43,7 +44,7 @@ const mountView = async (container) => {
     const buttonNxt = document.getElementById("buttonNext");
     const buttonPrev = document.getElementById("buttonPrev");
 
-    const imgHig1 = document.getElementById("imgHig1");
+    const containerMembers= document.getElementById("containerMembers");
 
     const buttonMedical = document.getElementById("buttonMedical");
     const buttonPsych = document.getElementById("buttonPsych");
@@ -94,6 +95,14 @@ const mountView = async (container) => {
         ActionLandingPage.updateTech(2,imgTech,titleTech,descriptionTech,listButtons,event);
     });
     }
+
+    /* window.addEventListener("DOMContentLoaded", () => {
+        if (containerMembers) {
+            ActionLandingPage.start(containerMembers);
+        }
+    });*/
+
+    ActionLandingPage.start(containerMembers);
 }
 
 /**

@@ -1,60 +1,10 @@
-//Arreglo de datos que contiene la informacion de los tipos de medidas preventivas
-const techs = [
- {
-    title: "Medidas preventivas medicas",
-    description: "Uso de equipo de protección personal(EPP), la capacitación continua, el orden o limpieza de las areas y los protocolos de bioseguridad como el lavado de manos y manejo de residuos.",
-    image: "assets/img/landing-page/medida-medica.webp"
-},
- {
-    title: "Medidas preventivas psicológicas",
-    description: "Evaluación de riesgos psicosociales(estrés,carga mental) fomento de una cultura de seguridad, comunicación clara, capacitación en manejo de emociones y pausas activas para evitar fatiga cognitiva.",
-    image: "assets/img/landing-page/medida-psicologica.webp"
-},
- {
-    title: "Medidas preventivas tecnicas",
-    description: "Enfocadas en eliminar o controlar peligros en la fuente mediante ingeniería, mantenimiento y diseño seguro. Incluye también la instalacion de protecciones en maquinaria, sistemas de ventilación, señalización, ergonomía del puesto y el uso de equipos de protección individual.",
-    image: "assets/img/landing-page/medida-tecnica.webp"
-}, 
-];
+import FileSystemManager from "../utils/FileSystemManager.js";
+import risks from "./data/RisksData.js"
+import techs from "./data/TechsData.js"
 
-//Arreglo de datos donde se aloja la información de los tipos de riesgos ocupacionales.
-const risks = [
-{
-    title: "Riesgo locativo",
-    description: "Riesgos inherentes a las instalaciones físicas del sitio de trabajo, pudiendo ser pisos,techos,ventanas,puertas, ventilacion,etc.",
-    image: "assets/img/landing-page/risk_local.webp"
-},
-{
-    title: "Riesgo mecánico",
-    description: "Variedad de elementos que pueden convertirse en factores de riesgo cuyos elementos son todos aquellos instrumentos que permiten realizar el trabajo de forma eficiente como herramientas o maquinas",
-    image: "assets/img/landing-page/risk_mecanical.webp"
-},
-{
-    title: "Riesgo por incendio",
-    description: "Los incendios pueden provocar graves consecuencias, incluyendo destrucción de infraestructura, perdida de equipos, vidas humanas y daños económicos",
-    image: "assets/img/landing-page/risk_fire.webp"
-},
-{
-    title: "Riesgos químicos",
-    description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
-    image: "assets/img/landing-page/risk_quimical.webp"
-},
-{
-    title: "Riesgos por ruido",
-    description: "Exposición a niveles excesivos y prolongados de ruido que pueden perjudicar la salud humana",
-    image: "assets/img/landing-page/risk_sound.webp"
-},
-{
-    title: "Riesgos por iluminación",
-    description: "Toda eventualidad que surge en el ambito laboral por la cantidad de luminosidad(carencia, exceso) o por sus defectos(centelleo,deslumbramiento,contrastes inadecuados).",
-    image: "assets/img/landing-page/risk_light.webp"
-},
-{
-    title: "Riesgos ergonómico",
-    description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
-    image: "assets/img/landing-page/risk_ergonomic.webp"
-}
-];
+const directory = "members";
+const fileName = "commisionMembers.json"
+
 /**
  * Clase que se encarga de todas las animaciones, interacciones del usuario que se llevan a cabo en la landing page.
  * @author cesarmarquez@unah.hn
@@ -248,6 +198,102 @@ class ActionLandingPage {
             }
         }
     }
+
+    static processData(containerMembers,data){
+        containerMembers.innerHTML="";
+
+        data.forEach(item => {
+
+            const div1 = document.createElement("div");
+            div1.classList.add("col-12", "col-md-6", "mb-3");
+
+            const div2 = document.createElement("div");
+            div2.classList.add("border", "border-2", "border-secondary", "rounded-3", "p-3", "text-white", "d-flex", "align-items-center");
+
+            const i = document.createElement("i")
+            i.classList.add("bi", "bi-person-badge-fill", "me-3");
+
+            const div3 = document.createElement("div");
+
+            const div4 = document.createElement("div");
+            div4.classList.add("fw-bold");
+            div4.innerHTML=`${item.name} ${item.name} ${item.name} ${item.name}`;
+
+            const div5 = document.createElement("div");
+            div5.classList.add("text-secondary", "small");
+            div5.innerHTML = `Rol: ${item.id}`;
+
+            div3.appendChild(div4);
+            div3.appendChild(div5);
+
+            div2.appendChild(i);
+            div2.appendChild(div3);
+
+            div1.appendChild(div2);
+
+            containerMembers.appendChild(div1);
+        });
+    }
+
+
+    /**
+     * Método encargado de inicializar las acciones para que el navegador pueda acceder a la información de los usuarios  cuando este tiene conexión o carece de esta.
+     * @author cesarmarquez@unah.hn
+     * @since 23/03/2026
+     * @date    23/03/2026
+     * @version 1.0
+     * 
+     * @param {HTMLElement} containerMembers
+     * @returns {void} 
+     */
+    static async start(containerMembers) {
+        // 1. Intentar cargar desde OPFS inmediatamente
+        await ActionLandingPage.loadLocal(containerMembers);
+
+        // 2. Si hay internet, buscar actualizaciones en el servidor
+        if (navigator.onLine) {
+            await ActionLandingPage.syncWithServer(containerMembers);
+        }
+    }
+
+    static async loadLocal(containerMembers) {
+        try {
+            const file = await FileSystemManager.readFile(directory,fileName);
+            const content = await file.text();
+            const data = JSON.parse(content);
+            console.log(data);
+
+            if (data && data.length > 0) {
+                console.log(data);
+                ActionLandingPage.processData(containerMembers, data);
+            }
+        } catch (error) {
+            console.warn("No hay datos locales de la comisión aún.");
+        }
+    }
+
+    static async syncWithServer(containerMembers){
+
+        try {
+            const response = await fetch('api/user-states/get/index.php',{
+                method: 'GET'
+            });
+
+            if(response.ok){
+                const result = await response.json();
+
+                await FileSystemManager.saveFile(directory,fileName, JSON.stringify(result));
+                
+                ActionLandingPage.processData(containerMembers, result);
+
+            }
+
+        } catch (error) {
+            console.error("Error en el backend", error);
+        }
+    }
+
+
 }
 
 
