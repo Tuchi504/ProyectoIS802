@@ -1,7 +1,9 @@
 import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData} from './register-form.js';
 import { registerErrorToast } from "../utils/ErrorToast.js";
+import { renderUserContainer } from './user-view.js';
 
 const main = async () => {
+    await renderUserContainer();
     await renderRegisterUserForm();
 
     const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();

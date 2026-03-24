@@ -9,7 +9,7 @@
 
 async function getRoles() {
 
-    const url = "../../../../api/users/get/roles/index.php";
+    const url = "../../../../api/roles/get/index.php";
 
     try {
         const response = await fetch(url);

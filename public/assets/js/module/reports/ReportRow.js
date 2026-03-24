@@ -1,5 +1,15 @@
+/**
+ * Clase que representa a un componente de fila de reporte anónimo.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/03/16
+ * @date 2026/03/17
+ */
 class ReportRow extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el componente se conecta al DOM.
+     */
     connectedCallback() {
 
         const reportId = this.getAttribute("data-report-id");
@@ -37,6 +47,15 @@ class ReportRow extends HTMLElement {
 
     }
 
+    /**
+     * Método que obtiene la clase del badge según el estado del reporte.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/17
+     * @date 2026/03/17
+     * @param {string} reportState Estado del reporte.
+     * @returns {string} Clase del badge que estiliza según el estado del reporte.
+     */
     getReportStateBadge(reportState) {
 
         switch (reportState) {
@@ -52,6 +71,13 @@ class ReportRow extends HTMLElement {
     }
 }
 
+/**
+ * Función  que registra el componente ReportRow en el DOM.
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/16
+ * @date 2026/03/16
+ */
 const registerReportRow = () => {
 
     customElements.define("report-row", ReportRow);
