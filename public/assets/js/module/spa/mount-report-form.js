@@ -106,7 +106,7 @@ const mountView = async (container) => {
             } else {
                 
                 selectedCheckbox.checked = false;
-                nextStepButton.disabled = true;
+                if (selectedCheckboxesCount==0) nextStepButton.disabled = true;
                 renderErrorToast("Debes selecionar mínimo de 1 y un máximo de 3 tipos de riesgo.");
             }
             ActionReport.updateSendReportButton(riskTypesContainer, sendReportButton);
