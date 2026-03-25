@@ -127,12 +127,24 @@ class CaseDAO {
 
     public function getCases(string $title,string $idCase) : array{
       $connection = null;
-      $sp = "CALL db_case_tracking.SP_GET_CASES(?,?)";
+      $data = [];
+      $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?,?)";
 
       try{
         $connection = $this->con->getConnection();
         $result = $connection->execute_query($sp,[$title,$idCase]);
-
+            foreach ($result as $row) {
+            $data[] = [
+            "id"           => $row["ID_CASE"],
+            "title"        => $row["TITLE"],
+            "date"         => $row["CREATED_AT"],
+            "urgency"      => $row["URGENCY_NAME"],
+            "risk"         => $row["RISK_NAME"],
+            "state"        => $row["STATE_NAME"],
+            "totalReports" => (int)$row["TOTAL_REPORTS"] 
+            ];
+        }
+        return ["Status" => true, "data" => $data];
 
       }catch(Throwable $e){
         return Response::errorMessage(false,"Error : ".$e->getMessage());

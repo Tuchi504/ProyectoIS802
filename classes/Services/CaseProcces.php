@@ -62,7 +62,8 @@ class CaseProcces{
         return $this->caseDAO->saveCase($caseData);
     }
 
+
     public function getCases(string $title,string $idCase) : array {
-        return $this->caseDAO->getCases($title,$idCase);
+        return $this->caseDAO->getCases($title,(int)$idCase);
     }
 }
