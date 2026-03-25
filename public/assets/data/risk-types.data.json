@@ -2,38 +2,38 @@
     "riskTypes": [
         {
             "id": 1,
-            "name": "Riesgo mecánico",
-            "image": "/assets/img/risk-types/mechanical-risk.jpeg"
+            "name": "Mecánico",
+            "image": "/assets/img/risk-types/mechanical-risk.webp"
         },
         {
             "id": 2,
-            "name": "Riesgo por incendio",
-            "image": "/assets/img/risk-types/fire-risk.jpeg"
+            "name": "Por incendio",
+            "image": "/assets/img/risk-types/fire-risk.webp"
         },
         {
             "id": 3,
-            "name": "Riesgo químico",
-            "image": "/assets/img/risk-types/chemical-risk.jpeg"
+            "name": "Químico",
+            "image": "/assets/img/risk-types/chemical-risk.webp"
         },
         {
             "id": 4,
-            "name": "Riesgo locativo",
-            "image": "/assets/img/risk-types/local-risk.jpeg"
+            "name": "Locativo",
+            "image": "/assets/img/risk-types/locative-risk.webp"
         },
         {
             "id": 5,
-            "name": "Riesgo por ruido",
-            "image": "/assets/img/risk-types/noise-risk.jpeg"
+            "name": "Por ruido",
+            "image": "/assets/img/risk-types/noise-risk.webp"
         },
         {
             "id": 6,
-            "name": "Riesgo por iluminación",
-            "image": "/assets/img/risk-types/light-risk.jpeg"
+            "name": "Por iluminación",
+            "image": "/assets/img/risk-types/light-risk.webp"
         },
         {
             "id": 7,
-            "name": "Riesgo ergonómico",
-            "image": "/assets/img/risk-types/ergonomic-risk.jpeg"
+            "name": "Ergonómico",
+            "image": "/assets/img/risk-types/ergonomic-risk.webp"
         }
     ]
 }

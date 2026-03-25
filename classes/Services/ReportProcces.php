@@ -26,7 +26,7 @@ class ReportProcces{
 
     /**
      * Valida y procesa los datos de un nuevo reporte para su almacenamiento persistente.
-     * @version 1.3
+     * @version 1.4
      * @param array $data Conjunto de datos del reporte (UUID, descripción, ubicación, riesgo).
      * @param string $userAgent Información del navegador o dispositivo del informante.
      * @since 2026/03/02
@@ -38,23 +38,68 @@ class ReportProcces{
         return Response::errorMessage(false, "El ID único es obligatorio");
     }
     
-    if (empty($data["riskType"])) {
+    if (empty($data["riskTypes"])) {
         return Response::errorMessage(false, "Debes seleccionar un tipo de riesgo");
     }
 
         $description = $data["riskDescription"] ;
         $description = Validator::clearHTML($description);
-        $risk = (int)$data["riskType"];
+        $risks = $data["riskTypes"];
         $location = $data["userLocation"];
         $longuitude = (float)$location["longitude"];
         $latitude = (float)$location["latitude"];
         $uuid = $data["uuid"];
         $date = date("Y-m-d H:i:s");
+        $discardedEvidences = $data["discardedEvidencesIds"] ?? [];
 
-        return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risk,$longuitude,$latitude);
+        foreach($risks as $risk){
+           
+            if (!Validator::isNumber((string)$risk)) {
+                return Response::errorMessage(false,"Id de riesgo incorrecto");
+            }
+        }
+
+        foreach($discardedEvidences as $id){
+           
+            if (!Validator::isNumber((string)$id)) {
+                return Response::errorMessage(false,"Id de evidencia descartada incorrecta ");
+            }
+        }
+        $risks = implode(",",$risks);
+        $discardedEvidences = implode(",",$discardedEvidences);
+        return $this->reporteDAO->saveReport($uuid,$description,$userAgent,$risks,$discardedEvidences,$longuitude,$latitude);
     }
 
     /**
+     * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
+     * @version 1.0
+     * @param int $page Número de la página a consultar.ueda.
+     * @since 2026/03/21
+     * @return array Datos de los reportes y  evidencias con URLs firmadas
+     */
+     public function getReportEvidence(string $id) : array {
+
+        $page = Validator::clearHTML($id);
+        if(!Validator::isNumber($id)){
+            return Response::errorMessage(false,"Número de pagina incorrecto");
+        }
+        $id = (int)$id;
+        $report= $this->reporteDAO->getReportEvidence($id);
+        foreach ($report['evidences'] as &$evidencia) {
+            
+            if (!empty($evidencia["urlS3"])) {
+                $result = $this->s3->getEvidence($evidencia["urlS3"], '1 hour');
+                
+                if($result["status"]){
+                    $evidencia["url"] = $result["url"];
+                }
+            }
+            
+            unset($evidencia["urlS3"]);
+        }
+        return ["status"=>true,"data"=>$report];
+    }
+    /*
      * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
      * @version 1.0
      * @param int $page Número de la página a consultar.
@@ -65,31 +110,24 @@ class ReportProcces{
      * @since 2026/03/02
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
-     public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
+     public function getReports(int $page,?string $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
+        if($page < 1){
+            $page = 1;
+        }
         $Page = (int)$page;
         $offset = ($Page - 1) * $limitReports;
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
-
-        foreach ($reports as &$reporte) {
-
-            foreach ($reporte['EVIDENCES'] as &$evidencia) {
-                
-                $result = $this->s3->getEvidence($evidencia['FILE_PATH'], '1 hour');
-                if($result["status"]){
-                    $evidencia['URL_S3'] = $result["url"];
-                }
-                unset($evidencia['FILE_PATH']);
-            }
-        }
-        $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
+        $totalResults = $reports["total"];
         $numPages = ceil($totalResults/$limitReports);
-        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
+        unset($reports["TOTAL"]);
+        
+        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports["data"]];
     }
     
     /**

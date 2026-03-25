@@ -24,7 +24,7 @@ class EvidenceDAO {
 
     /**
      * Registra una nueva evidencia asociada a un reporte en la base de datos.
-     * @version 1.1
+     * @version 1.2
      * @since 2026/02/25
      * @param string $id Identificador del reporte relacionado.
      * @param string $s3Key Ruta o llave del archivo almacenado en S3.
@@ -32,13 +32,13 @@ class EvidenceDAO {
      * @param string $name Nombre original del archivo.
      * @return array Arreglo con el estado de la operación e ID de la evidencia generada.
      */
-    public function saveEvidence(string $id, string $s3Key, string $mimeType, string $name) : array {
+    public function saveEvidence(string $id, string $s3Key, string $mimeType, string $name,float $latitude,float $longuitude) : array {
         $connection = null;
-        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?,?,?)"; 
+        $sp = "CALL SP_ADD_EVIDENCE_REPORT(?,?,?,?,?,?)"; 
         
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$s3Key, $name, $mimeType, $id]);
+            $result = $connection->execute_query($sp, [$s3Key, $name, $mimeType, $id,$latitude,$longuitude]);
             
             if ($result && $row = $result->fetch_assoc()) {
                 return [
@@ -57,6 +57,38 @@ class EvidenceDAO {
             }
         }
     }
+    
+    /**
+     * Elimina el registro de una evidencia y retorna la ruta para su eliminación en S3.
+     * @author agblandin@unah.hn
+     * @version 1.1
+     * @since 2026/03/02
+     * @param int $id Identificador único de la evidencia.
+     * @return array Arreglo con el estado y la ruta del archivo para su gestión externa.
+     */
+    public function delete() : array {
+        $connection = null;
+        $sp = "CALL db_reporting.SP_GET_AND_DELETE_DISCARDED_EVIDENCES()";
+        $data = [];
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+            
+            if ($result) {
+                foreach ($result as $row) {
+                    $data[] = $row["FILE_PATH"]; 
+                }
+            }
+                
+            return ["status" => true,"paths" => $data];
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 
     /**
      * Elimina el registro de una evidencia y retorna la ruta para su eliminación en S3.
@@ -66,22 +98,19 @@ class EvidenceDAO {
      * @param int $id Identificador único de la evidencia.
      * @return array Arreglo con el estado y la ruta del archivo para su gestión externa.
      */
-    public function delete(int $id) : array {
+    public function discardEvidence(int $id) : array {
         $connection = null;
-        $sp = "CALL db_reporting.SP_DELETE_EVIDENCE_BEFORE_SEND_REPORT(?)";
+        $sp = "CALL db_reporting.SP_DISCARD_EVIDENCE(?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$id]);
+            $result = $connection->execute_query($sp);
             
-            if ($result && $row = $result->fetch_assoc()) {
-                return [
-                    "status" => true,
-                    "ids3" => $row["deleted_evidence_file_path"] 
-                ];
+            if ($result->num_rows == 0) {
+                return Response::errorMessage(true,"Evidencia descartada");
             }
 
-            return Response::errorMessage(false, "No se encontró la evidencia con ID: " . $id);
+            return Response::errorMessage(false, "No se encontró la evidencia con ID: ".$id);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error en BD: " . $e->getMessage());

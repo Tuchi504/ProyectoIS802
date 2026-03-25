@@ -1,3 +1,8 @@
+<?php 
+include_once __DIR__."/../../classes/Utils/AcccesControl.php";
+AcccesControl::checkAuth();
+AcccesControl::checkPermission("Revisor de reportes anónimos");
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,29 +15,11 @@
     <link rel="shortcut icon" sizes="64x64" href="../assets/icon/siviso.ico" type="image/x-icon">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg bg-black fixed-top shadow-sm">
-        <div class="container-fluid">
-            <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/home">
-                <img src="/assets/img/siviso128-128.png" alt="SIVISO Logo" width="30" height="30" class="rounded">
-                SIVISO
-            </a>
-            <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav me-auto">
-                    <a class="nav-link text-white" href="../dashboard">Dashboard</a>
-                    <a class="nav-link text-white" href="../reports">Reportes anónimos</a>
-                    <a class="nav-link text-white" href="../risk-cases">Casos de riesgos ocupacionales</a>
-                    <a class="nav-link text-white" href="../users">Administrar usuarios</a>
-                </div>
-                <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
-                    <a class="btn btn-primary btn-sm px-4" href="#" data-external="true">Ver perfil</a>
-                    <a class="btn btn-primary btn-sm px-4" href="#" data-external="true">Cerrar sesión</a>
-                </div>
-            </div>
-        </div>
-    </nav>
+    <custom-navbar
+        data-navbar-mode="private"
+        data-logout-button-id="logout-button"
+        data-api-url-logout="/api/login/delete/"
+    ></custom-navbar>
     <main class="reports-layout pt-5 mt-3 px-3 px-md-4">
         <reports-header
             data-revisor-name-span-id = "revisor-name-span"
@@ -43,7 +30,7 @@
             data-filter-collapse-id = "filters-collapse"
             data-start-date-filter-id = "start-date-filter"
             data-end-date-filter-id = "end-date-filter"
-            data-risk-type-filter-id = "risk-type-filter"
+            data-risk-types-filter-name = "risk-types-filter"
             data-report-status-filter-id = "report-status-filter"
             data-api-url-risk-types-get = "/api/risk-types/get/"
             data-api-url-report-states-get = "/api/report-states/get/"
@@ -51,6 +38,8 @@
         <reports-list
             data-report-rows-container-id = "report-rows-container"
             data-api-url-reports-get = "/api/reports/get/"
+            data-api-url-report-evidences-get = "/api/report-evidences/get/"
+            data-pagination-ul-id="pagination-ul"
             data-prev-anchor-id="prev-anchor"
             data-next-anchor-id="next-anchor"
         ></reports-list>

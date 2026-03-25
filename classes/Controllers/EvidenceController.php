@@ -34,11 +34,9 @@ class EvidenceController {
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             try {
                 if(isset($_FILES['evidenceArchive'])) {
-                    $id = $_POST['reportUUID'];
-                   
+                    
                     $fileData = $_FILES['evidenceArchive'];
-
-                    $result = $this->evidenceService->processEvidence($fileData,$id);
+                    $result = $this->evidenceService->processEvidence($fileData);
                     echo json_encode($result);
 
                 } else {
@@ -63,17 +61,36 @@ class EvidenceController {
 
         try{
             if ($_SERVER["REQUEST_METHOD"] == "DELETE") {
-                $uri = $_SERVER['REQUEST_URI']; 
-                
-                $parts = explode('/', trim($uri, '/'));
-                
-                $idEvidencia = end($parts);
-                $result = $this->evidenceService->deletEvidencia($idEvidencia);
+                $result = $this->evidenceService->deletEvidences();
                 echo json_encode($result);
             }
     
         }catch(Throwable $e){
             echo json_encode(Response::errorMessage(false,"Error"));
+        }
+    }
+    
+    /**
+     * Elimina una evidencia específica extrayendo su identificador de la URI.
+     * @version 1.0
+     * @since 2026/03/06
+     */
+    public function discardEvidence() {
+        header("Content-Type: application/json");
+
+        try{
+            if ($_SERVER["REQUEST_METHOD"] == "DELETE") {
+                $uri = $_SERVER['REQUEST_URI']; 
+                
+                $parts = explode('/', trim($uri, '/'));
+                
+                $idEvidencia = end($parts);
+                $result = $this->evidenceService->discardEvidence((string)$idEvidencia);
+                echo json_encode($result);
+            }
+    
+        }catch(Throwable $e){
+            echo json_encode(Response::errorMessage(false,"Error".$e->getMessage()));
         }
     }
 }

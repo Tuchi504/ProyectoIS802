@@ -1,11 +1,10 @@
+@keyframes apparition {
+    0% {height: 0}
+}
+
 #menu-button {
     width: 45px;
     height: 45px;
-}
-
-#logout-button {
-    width: 30px;
-    height: 30px;
 }
 
 main {
@@ -18,8 +17,11 @@ main {
     width: 90vw;
 }
 
-#users-container {
+#user-container {
     width: 100%; 
     height: 70%; 
     overflow-y: scroll;
+    animation-name: apparition;
+    animation-duration: 1200ms;
+    animation-timing-function: ease-in-out;
 }

@@ -86,21 +86,58 @@ class Auth {
         }
         $_SESSION['AUTH'] = true;
         $_SESSION['USER_NAME'] = $data['name_user'];
-        $_SESSION['ROLE'] = $data['role'];
+        $_SESSION['ROLES'] = $data['roles'];
         $_SESSION['PERMISSIONS'] = $data['permissions'];
     }
     
     /**
      * Finaliza la sesión actual elimina las variables de sesión y destruye los datos en el servidor.
      * @author agblandin@unah.hn
-     * @version 1.0
+     * @version 1.2
      * @since 2026/03/14
      */
-    public function deleteSession() : void {
+    public function deleteSession() : array {
         if (session_status() === PHP_SESSION_NONE) { 
             session_start(); 
         }
-        session_unset();
+
+        $_SESSION = array();
+
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(), 
+                '', 
+                time() - 42000,
+                $params["path"], 
+                $params["domain"],
+                $params["secure"], 
+                $params["httponly"]
+            );
+        }
+
         session_destroy();
+        return ["status" => true];
+    }
+
+    /**
+     * Recupera el nombre del usuario almacenada en la sesión activa.
+     * @return array Datos del usuario o estado de la sesión.
+     */
+    public function getUserSessionData() : array {
+        try {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+
+            if (isset($_SESSION["user_name"])) {
+                return ["status" => true,"name"   => $_SESSION["user_name"]];
+            }
+
+            return Response::errorMessage(false,"No hay una sesión activa");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error de sesión: ".$e->getMessage());
+        }
     }
 }

@@ -31,8 +31,8 @@ class SPARouter {
             //Si es un enlace de la aplicación
             if (link && link.href.startsWith(window.location.origin)) {
                 
-                //Si es un enlace no de la SPA sino de otras partes que son MPA
-                if (link.dataset.external === "true" || link.target === "_blank") {
+                //Si no es un enlace de la SPA sino del componente privado
+                if (link.dataset.spaLink !== "true") {
                     return;
                 }
                 //Prevenir el comportamiento por defecto del enlace
@@ -80,7 +80,7 @@ class SPARouter {
             navbarCollapse.classList.remove('show');
         }
 
-        const appContainer = document.querySelector("#app-container");
+        const appContainer = document.querySelector("main#app-container");
 
         //Ajustar el contenedor según la ruta (si es landing page o formulario de reporte)
         if (path === "/" || path === "/report-form") {

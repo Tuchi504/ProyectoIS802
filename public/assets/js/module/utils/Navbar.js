@@ -1,0 +1,152 @@
+/**
+ * Clase Navbar que representa la barra de navegación de la SPA.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 3.0
+ * @since 2026/03/13
+ * @date 2026/03/23
+ */
+class Navbar extends HTMLElement {
+
+    /**
+     * Método que se ejecuta cuando el web component se monta en el DOM.
+     */
+    connectedCallback() {
+
+        const navBarMode = this.getAttribute("data-navbar-mode");
+        this.logoutButtonId = this.getAttribute("data-logout-button-id");
+        this.apiLogout = this.getAttribute("data-api-url-logout");
+
+        if (navBarMode && navBarMode === "public") {
+
+            this.innerHTML = `
+<nav class="navbar navbar-expand-lg bg-black fixed-top shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/home">
+            <img src="/assets/img/siviso128-128.png" alt="SIVISO Logo" width="30" height="30" class="rounded">
+            SIVISO
+        </a>
+        <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <div class="navbar-nav me-auto">
+                <a class="nav-link text-white" href="/home" data-spa-link="true">Inicio</a>
+                <a class="nav-link text-white" href="/report-form" data-spa-link="true">Reportar Riesgo</a>
+                <a class="nav-link text-white" href="/help" data-spa-link="true">Ayuda</a>
+            </div>
+            ${window.location.pathname === ("/login" || "/login/" || "/login/index.php") ? "" : "<div class='navbar-nav ms-auto mt-2 mt-lg-0'><a class='btn btn-primary btn-sm px-4' href='/login'>Iniciar sesión</a></div>"}
+        </div>
+    </div>
+</nav>
+            `;
+            
+            this.routeListener = (event) => this.updateActiveState(event.detail.path);
+            document.addEventListener("spa-route-changed", this.routeListener);
+            
+            this.updateActiveState(window.location.pathname);
+        
+        } else if (navBarMode && navBarMode === "private") {
+
+            //TODO: Implementar lógica de renderizado condicional de los enlaces del navbar
+            this.innerHTML = `
+<nav class="navbar navbar-expand-xl bg-black fixed-top shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/">
+            <img src="/assets/img/siviso128-128.png" alt="SIVISO Logo" width="30" height="30" class="rounded">
+            SIVISO
+        </a>
+        <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <div class="navbar-nav me-auto">
+                <a class="nav-link text-white" href="#">Dashboard</a>
+                <a class="nav-link text-white" href="/reports">Reportes anónimos</a>
+                <a class="nav-link text-white" href="#">Casos de riesgos ocupacionales</a>
+                <a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>
+            </div>
+            <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
+                <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
+                <button id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+</nav>
+            `;
+
+            if (this.logoutButtonId !== null && this.apiLogout !== null) {
+                const logoutButton = this.querySelector(`#${this.logoutButtonId}`);
+
+                if (logoutButton) {
+
+                    logoutButton.addEventListener("click", this.logout.bind(null, this.apiLogout));
+                }
+            }
+        }
+    }
+    
+    /**
+     * Método que se ejecuta cuando el web component se desmonta del DOM.
+     * Remueve el escuchador de eventos del cambio de ruta.
+     */
+    disconnectedCallback() {
+        document.removeEventListener("spa-route-changed", this.routeListener);
+    }
+    
+    /**
+     * Actualiza el estado activo de los enlaces de la barra de navegación.
+     * @param {string} currentPath Ruta actual.
+     */
+    updateActiveState(currentPath) {
+        this.querySelectorAll(".nav-link").forEach(link => {
+            const href = link.getAttribute("href");
+            //Si la ruta actual es igual al href del enlace o si la ruta actual es la raíz y el href es el formulario de reporte, se marca como activo
+            if (href === currentPath || (currentPath === "/" && href === "/report-form")) {
+                link.classList.add("active");
+                link.style.textDecoration = "underline";
+            } else {
+                link.classList.remove("active");
+                link.style.textDecoration = "none";
+            }
+        });
+    }
+
+    async logout(apiLogout) {
+
+        try {
+            const response = await fetch(
+                apiLogout,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error al cerrar sesión: ${response.status} ${response.statusText}`);
+            }
+
+            const responseData = await response.json();
+
+            if (responseData.status) {
+
+                window.location.href = "/login/index.php"
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+}
+
+/**
+ * Registra el web component Navbar en el DOM.
+ * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
+ * @version 2.0
+ * @since 2026/03/13
+ * @date 2026/03/23
+ */
+const registerNavbar = () => {
+    
+    customElements.define('custom-navbar', Navbar);
+}
+
+export { registerNavbar };

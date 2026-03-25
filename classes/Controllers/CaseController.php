@@ -1,0 +1,84 @@
+<?php 
+
+include_once __DIR__."/../Services/CaseProcces.php";
+
+/**
+ * Controlador encargado de gestionar los casos
+ * @author agblandin@unah.hn
+ * @version 1.0
+ * @since 2026/03/23
+ */
+class CaseController{
+
+    private $case;
+    /**
+     * Constructor que inicializa el servicio de procesamiento de evidencias.
+     * @version 1.0
+     * @since 2026/03/06
+     */
+    public function __construct() {
+        $this->case = new CaseProcces();
+    }
+    
+    /**
+     * Obtiene los estados de los casos guardados
+     * @version 1.0
+     * @since 2026/03/23
+     */
+    public function getStatesCase(){
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->case->getStatesCase();
+            echo json_encode($result);
+        }else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+
+    /**
+     * Obtiene los tipos de relación de los casos
+     * @version 1.0
+     * @since 2026/03/23
+     */
+    public function getTypesRelation(){
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->case->getTypesRelation();
+            echo json_encode($result);
+        }else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+    
+    /**
+     * Guarda un nuevo caso 
+     * @version 1.0
+     * @since 2026/03/23
+     */
+    public function saveCase(){
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $data = json_decode(file_get_contents("php://input"),true);
+            $result = $this->case->saveCase($data);
+            echo json_encode($result);
+        }else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+    
+    public function getCases(){
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            
+            $title = $_GET["title"] ?? "";
+            $idCase = $_GET["idCase"] ?? "";
+
+            $result = $this->case->getCases($title,$idCase);
+            echo json_encode($result);
+        }else{
+            echo json_encode(Response::errorMethod());
+        }      
+    }
+}

@@ -93,8 +93,7 @@ class UserRDAO {
      * @param int $idState Identificador del estado inicial.
      * @return array Resultado de la operación e ID generado.
      */
-    public function insertUser(string $firstName, string $middleName, string $lastName, string $secondLast, string $email, string $pass, int $idState) : array {
-        $result = []; 
+    public function insertUser(string $firstName, string $middleName, string $lastName, string $secondLast, string $email, string $pass, string $roles) : array {
         $connection = null;
         $sp = "CALL db_auth.SP_INSERT_USER(?,?,?,?,?,?,?,?,?)";
 
@@ -104,14 +103,15 @@ class UserRDAO {
             $seedPass = trim($data['SEED_PASS']);
 
             $connection = $this->con->getConnection();
-            $resultdb = $connection->execute_query($sp, [$firstName, $middleName, $lastName, $secondLast, $email, $pass, $idState, $seedEmail, $seedPass]);
+            $resultdb = $connection->execute_query($sp, [$firstName, $middleName, $lastName, $secondLast, $email, $pass, $roles, $seedEmail, $seedPass]);
 
-            foreach ($resultdb as $row) {
-                $result[] = [
-                    "status"   => true,
-                    "ID_USER"   => $row['ID_USER'],
+            if ($row = $resultdb->fetch_assoc()) {
+                return [
+                    "status"  => true,
+                    "ID_USER" => $row['ID_USER']
                 ];
-            }
+            }   
+            return Response::errorMessage(false, "No se pudo obtener el ID del usuario");
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
@@ -121,7 +121,8 @@ class UserRDAO {
             }
         }
 
-        return $result;
+       // La siguiente línea devuelve error y creo que no es necesaria  
+       // return $result;
     }
 
     /**
@@ -151,4 +152,67 @@ class UserRDAO {
             }
         }
     }
+    /**
+     * Obtiene todos los usuarios activos con su información y roles.
+     * @version 1.0
+     * @return array Listado de usuarios o mensaje de error.
+     */
+    public function getActiveUsers() : array {
+        $users = [];
+        $connection = null;
+        $data = EnviromentReader::read();
+        $seedEmail = trim($data['SEED_EMAIL']);
+        $sp = "CALL db_auth.SP_GET_ACTIVE_USERS(?)";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp,[$seedEmail])->getIterator();
+
+            foreach ($result as $row) {
+                $users[] = [
+                    "id"          => $row["id"],
+                    "first_name"  => $row["first_name"],
+                    "middle_name" => $row["middle_name"] ?? "",
+                    "last_name"   => $row["last_name"],
+                    "second_last" => $row["second_last"] ?? "",
+                    "email"       => $row["email"],
+                    "state"       => $row["state"],
+                    "roles"       => $row["roles"]
+                ];
+            }
+            return ["status"=>true,"data"=>$users];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error al obtener usuarios: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+    /**
+     * Obtiene de la BD la cantidad de usuarios registrados.
+     * @version 1.0
+     * @return array cantidad total de usuarios activos y desactivados
+     */
+    public function getUsersStats() : array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_USER_STATS()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->fetch_assoc();
+            
+            return ["status"=>true,"active_users"=>$result["active_count"],"inactive_users"=>$result["inactive_count"]];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error al obtener usuarios: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+
+
 }

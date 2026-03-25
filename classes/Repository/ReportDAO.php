@@ -29,13 +29,13 @@ class ReportDAO {
      * @since 2026/02/25
      * @return array Arreglo con el estado de la operación e ID del reporte generado.
      */
-    public function saveReport(string $uuid, string $description, string $userAgent, int $risk, float $longitude, float $latitude) : array {
+    public function saveReport(string $uuid, string $description, string $userAgent, string $risks,string $discarEvidnece, float $longitude, float $latitude) : array {
         $connection = null;
-        $sp = "CALL SP_ADD_REPORT(?,?,?,?,?,?)";
+        $sp = "CALL SP_ADD_REPORT(?,?,?,?,?,?,?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$uuid, $description, $userAgent, $longitude, $latitude, $risk]);
+            $result = $connection->execute_query($sp, [$uuid, $description, $userAgent, $latitude,$longitude, $risks,$discarEvidnece]);
             
             if ($result && $row = $result->fetch_assoc()) {
                 return [
@@ -57,7 +57,7 @@ class ReportDAO {
     
     /**
      * Recupera reportes filtrados con soporte para paginación y carga de evidencias asociadas.
-     * @version 1.0
+     * @version 1.2
      * @param int $limit Cantidad de registros a recuperar.
      * @param int $offset Punto de inicio para la paginación.
      * @param int $riskType Identificador del tipo de riesgo.
@@ -65,41 +65,33 @@ class ReportDAO {
      * @param string $start Fecha inicial de búsqueda.
      * @param string $end Fecha final de búsqueda.
      * @since 2026/03/14
-     * @return array Listado estructurado de reportes y sus evidencias.
+     * @return array Listado estructurado de reportes,
      */
-    public function getReports(int $limit, int $offset, ?int $riskType,?int $stateId, ?string $start, ?string $end) : array {
+    public function getReports(int $limit, int $offset, ?string $riskType,?int $stateId, ?string $start, ?string $end) : array {
         $connection = null;
         $sp = "CALL SP_GET_REPORTS_FILTERED(?,?,?,?,?,?)";
         $data = []; 
-
         try {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$limit, $offset, $riskType,$stateId, $start, $end]);
             
+            $data = [];
+            $totalRecords = 0;
             foreach ($result as $row) {
-                $id = $row["ID_REPORT"];
-                if (!isset($data[$id])) {
-                    $data[$id] = [
-                        "ID_REPORT"   => $row["ID_REPORT"],
-                        "DESCRIPTION" => $row["DESCRIPTION"],
-                        "CREATED_AT"  => $row["CREATED_AT"],
-                        "STATE_NAME"  => $row["STATE_NAME"],
-                        "LATITUDE"  => $row["LATITUDE"],
-                        "LONGITUDE"  => $row["LONGITUDE"],   
-                        "USER_AGENT"  => $row["REPORTANT_USER_AGENT"],      
-                        "RISK_TYPE_NAME"  => $row["RISK_TYPE_NAME"],   
-                        "EVIDENCES"   => [] 
+                $totalRecords = (int)$row["TOTAL_RECORDS"];
+                
+                $data[] = [
+                    "ID_REPORT"        => $row["ID_REPORT"],
+                    "CREATED_AT"       => $row["CREATED_AT"],
+                    "STATE_NAME"       => $row["STATE_NAME"],
+                    "TOTAL_EVIDENCES"  => (int)$row["TOTAL_EVIDENCES"],
+                    "RISK_TYPES_NAMES" => explode(",", $row["RISK_TYPE_NAMES"])
                 ];
-                }
-                if ($row["ID_REPORT_EVIDENCE"] !== null) {
-                    $data[$id]["EVIDENCES"][] = [
-                        "ID_EVIDENCE" => $row["ID_REPORT_EVIDENCE"],
-                        "FILE_PATH"   => $row["FILE_PATH"],
-                        "MIME_TYPE"   => $row["MIME_TYPE"]
-                    ];
-                }
             }
-            return array_values($data);
+           
+
+            return ["status" => true,"total"  => $totalRecords,"data"   => array_values($data)];
+
         } catch (Throwable $e) {
             throw new Exception("Error en DAO: ".$e->getMessage());
         } finally {
@@ -108,7 +100,61 @@ class ReportDAO {
             }
         }
     }
+    /**
+     * Recupera la información de un reporte y sus evdencias 
+     * @version 1.1
+     * @param int $id id del reporte 
+     * @since 2026/03/14
+     * @return array Listado estructurado de reportes y sus evidencias.
+     */
+    public function getReportEvidence(int $id) : array {
+        $connection = null;
+        $sp = "CALL SP_GET_REPORT_DETAILS(?)";
+        $report = []; 
 
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$id]);
+
+            foreach ($result as $row) {
+                
+                if (empty($report)) {
+                    $report = [
+                        "id"          => $row["ID_REPORT"],
+                        "uuid"        => $row["UUID"],
+                        "createdDate" => $row["CREATED_AT"],
+                        "description" => $row["DESCRIPTION"],
+                        "userAgent"   => $row["REPORTANT_USER_AGENT"],
+                        "latitude"    => $row["REPORT_LAT"],
+                        "longitude"   => $row["REPORT_LON"],
+                        "reportState" => $row["STATE_NAME"],
+                        "riskTypes"   => $row["RISK_TYPES"],
+                        "evidences"   => [] 
+                    ];
+                }
+
+                if ($row["ID_REPORT_EVIDENCE"] !== null) {
+                    $report["evidences"][] = [
+                        "id"        => $row["ID_REPORT_EVIDENCE"],
+                        "urlS3"     => $row["FILE_PATH"],
+                        "mimeType"  => $row["MIME_TYPE"],
+                        "state"     => $row["EVIDENCE_STATE"],
+                        "latitude"  => $row["EVID_LAT"],
+                        "longitude" => $row["EVID_LON"]
+                    ];
+                }
+            }
+
+            return $report;
+
+        } catch (Throwable $e) {
+            throw new Exception("Error al obtener reporte: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
     /**
      * Obtiene el catálogo completo de tipos de riesgo desde la base de datos.
      * @version 1.0
@@ -174,7 +220,7 @@ class ReportDAO {
 
     /**
      * Cuenta el total de reportes que coinciden con los filtros para el cálculo de paginación.
-     * @version 1.1
+     * @version 1.2
      * @param int $riskType Identificador del tipo de riesgo.
      * @param int $stateId Identificador del estado del reporte.
      * @param string $start Fecha inicial de búsqueda.
@@ -182,21 +228,21 @@ class ReportDAO {
      * @since 2026/03/14
      * @return int Cantidad total de registros encontrados.
      */
-    public function getNUmberPage(?int $riskType,?int $stateId, ?string $start, ?string $end) : int {
-        $sp = "CALL db_reporting.SP_COUNT_REPORTS_FILTERED(?, ?, ?, ?)";
+    public function getNUmberPage(?string $riskType, ?int $stateId, ?string $start, ?string $end) : int {
         $connection = null;
+        $sp = "CALL SP_COUNT_REPORTS_FILTERED(?,?,?,?)"; 
+        
         try {
-
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$riskType, $stateId, $start, $end]);
             $row = $result->fetch_assoc();
-            return (int)$row['TOTAL'];
+            return  ($row["TOTAL"]>0) ? $row["TOTAL"] : 0;
 
-        }catch(Throwable $e) {
-            return 0; 
+        } catch (Throwable $e) {
+            throw new Exception("Error en conteo DAO: ".$e->getMessage());
         } finally {
-            if ($connection instanceof mysqli) {
-                $connection->close();
+            if ($connection instanceof mysqli){ 
+                $connection->close(); 
             }
         }
     }

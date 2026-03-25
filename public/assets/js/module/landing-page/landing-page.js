@@ -58,10 +58,10 @@ class LandingPage extends HTMLElement{
         <div class="col-12 col-md-6 px-3 px-md-5 mb-5 mb-md-0 text-center text-md-start">
             <h1 class="display-3 text-white mb-3">Tipos de riesgos ocupacionales</h1>
         
-            <div class="mb-2">
+            <div class="mb-2" style="min-height: 50px">
                 <h1 id="${titleRisk}" class="text-black text m-0">Riesgo Locativo</h1>
             </div>
-            <div class="pb-2 w-100 w-md-75 mx-auto mx-md-0">
+            <div class="pb-2 w-100 w-md-75 mx-auto mx-md-0" style="min-height: 150px">
                 <p id="${descriptionRisk}" class="lead text-white m-0">Riesgos inherentes a las instalaciones físicas del sitio de trabajo, pudiendo ser pisos,techos,ventanas,puertas, ventilacion,etc.</p>
             </div>
         </div>
@@ -97,14 +97,10 @@ class LandingPage extends HTMLElement{
     <div class="row pt-4 gap-4 justify-content-center">
 
         <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
+
             <div class="position-relative w-100" style="height: 250px;"> 
-                <img src="assets/img/landing-page/higiene.webp" 
-                class="position-absolute card-img-top rounded-3 w-100 h-100 object-fit-cover" 
-                style="z-index: 1;" alt="Higiene Base">
-        
-                <img src="assets/img/landing-page/hygiene-industrial.webp" 
-                class="position-absolute w-100 h-100 rounded-3 object-fit-cover" 
-                style="top: 0; left: 0; z-index: 0;" alt="Higiene Industrial">
+                <img id="imgHig1" src="assets/img/landing-page/higiene.webp" class="position-absolute card-img-top rounded-3 w-100 h-100 object-fit-cover" alt="Higiene Base">
+                <img id="imgHig2" src="assets/img/landing-page/hygiene-industrial.webp" class="position-absolute w-100 h-100 rounded-3 object-fit-cover" alt="Higiene Industrial">
             </div>
 
             <div class="card-body p-0">
@@ -116,7 +112,9 @@ class LandingPage extends HTMLElement{
         <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
             
             <div class="position-relative w-100" style="height: 250px;">
-                <img src="assets/img/landing-page/seguridad.webp" class="card-img-top rounded-3">
+                <img id="imgSec1" src="assets/img/landing-page/seguridad.webp" class="position-absolute card-img-top rounded-3 w-100 h-100 object-fit-cover" alt="Security-stock">
+
+                <img id="imgSec2" src="assets/img/landing-page/security-industry.webp" class="position-absolute w-100 h-100 rounded-3 object-fit-cover" alt="security2-stock">
             </div>
 
             <div class="card-body p-0">
@@ -125,9 +123,11 @@ class LandingPage extends HTMLElement{
             </div>
         </div>
         <div class="card col-md-3 p-0 bg-dark border-0" style="width: 350px;">
-            <img src="assets/img/landing-page/importancy.webp" 
-                 class="card-img-top rounded-3">
-            
+            <div class="position-relative w-100" style="height: 250px;">
+                <img id="imgImp1" src="assets/img/landing-page/importancy.webp" class="position-absolute card-img-top rounded-3 w-100 h-100 object-fit-cover" alt="Importancy-stock">
+                <img id="imgImp2" src="assets/img/landing-page/importancy2.webp" class="position-absolute w-100 h-100 rounded-3 object-fit-cover" alt="Importancy2-stock">>
+            </div>
+
             <div class="card-body p-0">
                 <h4 class="card-title text-white pt-1 pb-1">¿Por qué son importantes?</h4>
                 <p class="card-text text-start pt-1 text-white-50">Son pilares fundamentales para proteger la vida, salud y bienestar de compañeros, preveniendo así accidentes o enfermedades profesionales.</p>
@@ -136,7 +136,6 @@ class LandingPage extends HTMLElement{
     </div>
 </div>
 <div class="container-fluid position-relative bg-dark w-100" style="height: 25vh"></div>
-
 
 <div id="preventiveManners" class="container-fluid position-relative rounded-5 bg-black w-100 p-2">
      <h1 class="text-white text-center display-3">Medidas preventivas <br>de accidentes</h1>
@@ -163,24 +162,14 @@ class LandingPage extends HTMLElement{
 </div>
 
 
-<div class="container-fluid bg-dark"> 
-    <footer class="container d-flex flex-wrap justify-content-between align-items-center py-4"> 
-        <div class="col-md-4 d-flex align-items-center"> 
-            <a href="/" class="mb-3 me-2 mb-md-0 text-white text-decoration-none lh-1"> 
-                <i class="bi bi-bootstrap-fill fs-4"></i>
-            </a> 
-            <span class="mb-3 mb-md-0 text-white-50">© 2026 Reporte de Riesgos Ocupacionales</span> 
-        </div> 
+<div class="container-fluid bg-dark">
 
-        <ul class="nav col-md-4 justify-content-end list-unstyled d-flex"> 
-            <li class="ms-3">
-                <a class="text-white-50 fs-4" href="#"><i class="bi bi-instagram"></i></a>
-            </li> 
-            <li class="ms-3">
-                <a class="text-white-50 fs-4" href="#"><i class="bi bi-facebook"></i></a>
-            </li> 
-        </ul> 
-    </footer> 
+    <footer id="idFooter" class="py-4">
+            <h2 class="text-white text-center text-md-start">Nuestros miembros de la comisión mixta <span style="color: #008000"><u>activos</u></span>:</h2>
+            <div class="row g-4" id="containerMembers">
+            </div>
+    </footer>
+
 </div>
         `;
     }
