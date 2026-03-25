@@ -71,7 +71,7 @@ class CaseDAO {
                     "name" => $row["NAME"] 
                 ];
             }
-            return $data;
+            return ["status" => true, "data" => $data];
 
         }catch(Throwable $e){
             return Response::errorMessage(false ,"Error ".$e->getMessage());
@@ -133,7 +133,6 @@ class CaseDAO {
         $connection = $this->con->getConnection();
         $result = $connection->execute_query($sp,[$title,$idCase]);
 
-        
 
       }catch(Throwable $e){
         return Response::errorMessage(false,"Error : ".$e->getMessage());
