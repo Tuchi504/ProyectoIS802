@@ -55,11 +55,35 @@ class ReportController {
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             try {
                 $page = $_GET["page"] ?? 1;
-                $riskType = $_GET["riskType"] ?? null;
+                $riskType = $_GET["riskTypes"] ?? null;
                 $stateId = $_GET["stateId"] ?? null;
                 $startDate = $_GET["startDate"] ?? null;
                 $endDate = $_GET["endDate"] ?? null;
+                if($riskType){
+                    $riskType = implode(",",$riskType);
+                }
                 $result = $this->reportService->getReports($page, $riskType,$stateId, $startDate, $endDate);
+
+                echo json_encode($result, JSON_UNESCAPED_SLASHES);
+
+            } catch(Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Erro ".$e->getMessage()));
+            }
+        }
+    }
+
+    /**
+     * Obtiene la información de un reporte y sus evidencias asociadas.
+     * @version 1.0
+     * @since 2026/03/15
+     */
+    public function getReportEvidence() {
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            try {
+                $idReport = $_GET["idReport"];
+                $result = $this->reportService->getReportEvidence($idReport);
 
                 echo json_encode($result, JSON_UNESCAPED_SLASHES);
 

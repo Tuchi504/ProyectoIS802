@@ -7,5 +7,5 @@ require_once __DIR__."../../../../../classes/Controllers/EvidenceController.php"
 header("Content-Type:application/json");
 if($_SERVER['REQUEST_METHOD'] == 'DELETE'){
     $evidence = new EvidenceController();
-    $evidence->deleteEvidence();
+    $evidence->discardEvidence();
 }

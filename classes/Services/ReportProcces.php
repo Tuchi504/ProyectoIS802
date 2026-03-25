@@ -73,6 +73,35 @@ class ReportProcces{
     /**
      * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
      * @version 1.0
+     * @param int $page Número de la página a consultar.ueda.
+     * @since 2026/03/21
+     * @return array Datos de los reportes y  evidencias con URLs firmadas
+     */
+     public function getReportEvidence(string $id) : array {
+
+        $page = Validator::clearHTML($id);
+        if(!Validator::isNumber($id)){
+            return Response::errorMessage(false,"Número de pagina incorrecto");
+        }
+        $id = (int)$id;
+        $report= $this->reporteDAO->getReportEvidence($id);
+        foreach ($report['evidences'] as &$evidencia) {
+            
+            if (!empty($evidencia["urlS3"])) {
+                $result = $this->s3->getEvidence($evidencia["urlS3"], '1 hour');
+                
+                if($result["status"]){
+                    $evidencia["url"] = $result["url"];
+                }
+            }
+            
+            unset($evidencia["urlS3"]);
+        }
+        return ["status"=>true,"data"=>$report];
+    }
+    /*
+     * Recupera un listado de reportes paginado y filtrado, integrando URLs temporales de S3 para las evidencias.
+     * @version 1.0
      * @param int $page Número de la página a consultar.
      * @param int $riskType Filtro por tipo de riesgo.
      * @param int $stateId Filtro por estado del reporte.
@@ -81,31 +110,24 @@ class ReportProcces{
      * @since 2026/03/02
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
-     public function getReports(int $page,?int $riskType,?int $stateId, ?string $start , ?string $end) : array {
+     public function getReports(int $page,?string $riskType,?int $stateId, ?string $start , ?string $end) : array {
         $limitReports = 10;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
+        if($page < 1){
+            $page = 1;
+        }
         $Page = (int)$page;
         $offset = ($Page - 1) * $limitReports;
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
-
-        foreach ($reports as &$reporte) {
-
-            foreach ($reporte['EVIDENCES'] as &$evidencia) {
-                
-                $result = $this->s3->getEvidence($evidencia['FILE_PATH'], '1 hour');
-                if($result["status"]){
-                    $evidencia['URL_S3'] = $result["url"];
-                }
-                unset($evidencia['FILE_PATH']);
-            }
-        }
-        $totalResults = $this->reporteDAO->getNUmberPage($riskType,$stateId,$start,$end);
+        $totalResults = $reports["total"];
         $numPages = ceil($totalResults/$limitReports);
-        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports];
+        unset($reports["TOTAL"]);
+        
+        return ["status"=>true,"numPages"=>$numPages,"data"=>$reports["data"]];
     }
     
     /**

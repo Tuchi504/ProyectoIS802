@@ -1,11 +1,14 @@
 <?php
 
+use LDAP\Result;
+
 include_once __DIR__."/../Utils/S3Connection.php";
 include_once __DIR__."/../Utils/GenerateNameFile.php";
 include_once __DIR__."/../Repository/EvidenceDAO.php";
 include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
+include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Config/Configurations.php";
 
 /**
@@ -111,6 +114,24 @@ class EvidenceProcces {
         }
 
         return Response::errorMessage(false, "Id inválido o no encontrado");
+    }
+    
+    /**
+     * Gestiona la eliminación de una evidencia tanto en el registro de base de datos como en el almacenamiento de S3.
+     * @version 1.0
+     * @param string $id Identificador único de la evidencia.
+     * @since 2026/03/01
+     * @return array Confirmación de eliminación o mensaje de error.
+     */
+    public function discardEvidence(string $id) : array {
+
+        if(!Validator::isNumber($id)){
+            return Response::errorMessage(false,"Debe eviar un número como parametro");
+        }
+        $idInt = (int)$id;
+        $result = $this->evidenceDAO->discardEvidence($idInt);
+
+        return $result;
     }
     
 }
