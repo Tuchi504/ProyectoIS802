@@ -96,7 +96,7 @@ class Auth {
      * @version 1.2
      * @since 2026/03/14
      */
-    public function deleteSession() : void {
+    public function deleteSession() : array {
         if (session_status() === PHP_SESSION_NONE) { 
             session_start(); 
         }
@@ -117,6 +117,7 @@ class Auth {
         }
 
         session_destroy();
+        return ["status" => true];
     }
 
     /**
