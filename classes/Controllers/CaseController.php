@@ -49,16 +49,29 @@ class CaseController{
             echo json_encode(Response::errorMethod());
         }
     }
-
+    
+    /**
+     * Guarda un nuevo caso 
+     * @version 1.0
+     * @since 2026/03/23
+     */
     public function saveCase(){
         header("Content-Type: application/json");
-
+        
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $data = json_decode(file_get_contents("php://input"),true);
             $result = $this->case->saveCase($data);
             echo json_encode($result);
-        }else {
-            echo json_encode(Response::errorMethod());
-        }
+            }else {
+                echo json_encode(Response::errorMethod());
+                }
+    }
+    
+    public function getCases(){
+        header("Content-Type: application/json");
+
+        $result = $this->case->getCases();
+        $risks = $_GET["idRisks"] ?? null;
+        json_encode($result);        
     }
 }

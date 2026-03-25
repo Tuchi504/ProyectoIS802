@@ -36,9 +36,33 @@ class CaseProcces{
      * Guarda un nuevo caso 
      * @version 1.0
      * @since 2026/03/23
-     * @return array contiene un status y un mensaje
      */
     public function saveCase(array $data) : array {
-        return $this->caseDAO->getStatesCase();
+
+        if (empty($data['title']) || empty($data['description']) || empty($data['id_risk_type'])) {
+            return Response::errorMessage(false,"Faltan campos obligatorios (título, descripción o riesgo)");
+        }
+        /*session_start();
+        $userId = $_SESSION["userId"] ?? null; 
+
+        if (!$userId) {
+            return Response::errorMessage(false, "NO hay una sesion iniciada");
+        }
+        */
+        $caseData = [
+            "title"           => trim($data["title"]),
+            "description"     => trim($data["description"]),
+            "idUrgencyLevel"=> $data["idUrgencyLevel"] ?? 1,
+            "idRiskType"    => (int)$data["idRiskType"],
+            "idUser"         => 1, 
+            "idsReports" => $data["idsReports"]
+        ];
+
+        return $this->caseDAO->saveCase($caseData);
+    }
+
+    public function getCases() : array {
+        
+        return $this->caseDAO->getCases();
     }
 }
