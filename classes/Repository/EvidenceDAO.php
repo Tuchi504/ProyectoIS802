@@ -57,6 +57,38 @@ class EvidenceDAO {
             }
         }
     }
+    
+    /**
+     * Elimina el registro de una evidencia y retorna la ruta para su eliminación en S3.
+     * @author agblandin@unah.hn
+     * @version 1.1
+     * @since 2026/03/02
+     * @param int $id Identificador único de la evidencia.
+     * @return array Arreglo con el estado y la ruta del archivo para su gestión externa.
+     */
+    public function delete() : array {
+        $connection = null;
+        $sp = "CALL db_reporting.SP_GET_AND_DELETE_DISCARDED_EVIDENCES()";
+        $data = [];
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+            
+            if ($result) {
+                foreach ($result as $row) {
+                    $data[] = $row["FILE_PATH"]; 
+                }
+            }
+                
+            return ["status" => true,"paths" => $data];
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 
     /**
      * Elimina el registro de una evidencia y retorna la ruta para su eliminación en S3.

@@ -101,6 +101,23 @@ class EvidenceProcces {
      * @since 2026/03/01
      * @return array Confirmación de eliminación o mensaje de error.
      */
+    public function deletEvidences() : array {
+        $result = $this->evidenceDAO->delete();
+
+        if ($result["status"] === true) {
+            return $this->s3->deleteEvidence($result["paths"]);
+        }
+
+        return Response::errorMessage(false, "Id inválido o no encontrado");
+    }
+    
+    /**
+     * Gestiona la eliminación de una evidencia tanto en el registro de base de datos como en el almacenamiento de S3.
+     * @version 1.0
+     * @param string $id Identificador único de la evidencia.
+     * @since 2026/03/01
+     * @return array Confirmación de eliminación o mensaje de error.
+     */
     public function discardEvidence(string $id) : array {
 
         if(!Validator::isNumber($id)){
