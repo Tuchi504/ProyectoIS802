@@ -86,21 +86,36 @@ class Auth {
         }
         $_SESSION['AUTH'] = true;
         $_SESSION['USER_NAME'] = $data['name_user'];
-        $_SESSION['ROLE'] = $data['role'];
+        $_SESSION['ROLES'] = $data['roles'];
         $_SESSION['PERMISSIONS'] = $data['permissions'];
     }
     
     /**
      * Finaliza la sesión actual elimina las variables de sesión y destruye los datos en el servidor.
      * @author agblandin@unah.hn
-     * @version 1.0
+     * @version 1.2
      * @since 2026/03/14
      */
     public function deleteSession() : void {
         if (session_status() === PHP_SESSION_NONE) { 
             session_start(); 
         }
-        session_unset();
+
+        $_SESSION = array();
+
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(), 
+                '', 
+                time() - 42000,
+                $params["path"], 
+                $params["domain"],
+                $params["secure"], 
+                $params["httponly"]
+            );
+        }
+
         session_destroy();
     }
 }
