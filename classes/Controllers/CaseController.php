@@ -62,16 +62,23 @@ class CaseController{
             $data = json_decode(file_get_contents("php://input"),true);
             $result = $this->case->saveCase($data);
             echo json_encode($result);
-            }else {
-                echo json_encode(Response::errorMethod());
-                }
+        }else {
+            echo json_encode(Response::errorMethod());
+        }
     }
     
     public function getCases(){
         header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            
+            $title = $_GET["title"] ?? "";
+            $idCase = $_GET["idCase"] ?? "";
 
-        $result = $this->case->getCases();
-        $risks = $_GET["idRisks"] ?? null;
-        json_encode($result);        
+            $result = $this->case->getCases($title,$idCase);
+            echo json_encode($result);
+        }else{
+            echo json_encode(Response::errorMethod());
+        }      
     }
 }

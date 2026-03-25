@@ -93,28 +93,31 @@ class CaseDAO {
         $connection = null;
         try {
             $connection = $this->con->getConnection();
-            $sp = "CALL db_case_tracking.INSERT_CASE(?,?,?,?,?,?,?)";
+            $sp = "CALL db_case_tracking.SP_INSERT_CASE(?,?,?,?,?,?)";
 
             $params = [
                 $data["title"],
                 $data["description"],
-                $data["idUrgencylevel"],
-                $data["idrisktype"],
+                $data["idUrgencyLevel"],
+                $data["idRiskType"],
                 $data["idUser"],
-                $data["idCaseState"],
                 $data["idsReports"]
             ];
 
             $result = $connection->execute_query($sp, $params);
 
             if ($result) {
-                return Response::errorMessage(true, "Caso creado exitosamente.");
+                $row = $result->fetch_assoc();
+                return  [
+                    "status" => "Caso creado exitosamente.",
+                    "caseId" => $row["id_case"]
+                ];
             }
 
             return Response::errorMessage(false, "No se pudo ejecutar el procedimiento de inserción.");
 
         } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error " . $e->getMessage());
+            return Response::errorMessage(false, "Error ".$e->getCode());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close();
@@ -122,8 +125,23 @@ class CaseDAO {
         }
     }
 
-    public function getCases() : array{
+    public function getCases(string $title,string $idCase) : array{
+      $connection = null;
+      $sp = "CALL db_case_tracking.SP_GET_CASES(?,?)";
 
+      try{
+        $connection = $this->con->getConnection();
+        $result = $connection->execute_query($sp,[$title,$idCase]);
+
+        
+
+      }catch(Throwable $e){
+        return Response::errorMessage(false,"Error : ".$e->getMessage());
+      }finally{
+        if($connection instanceof mysqli){
+            $connection->close();
+        }
+      }
       return [];
     }
 

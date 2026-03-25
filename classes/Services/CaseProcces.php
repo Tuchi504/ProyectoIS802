@@ -1,5 +1,6 @@
 <?php 
 include_once __DIR__."/../Repository/CaseDAO.php";
+include_once __DIR__."/../Utils/Validator.php";
 class CaseProcces{
 
     private $caseDAO;
@@ -50,19 +51,18 @@ class CaseProcces{
         }
         */
         $caseData = [
-            "title"           => trim($data["title"]),
-            "description"     => trim($data["description"]),
+            "title" => trim($data["title"]),
+            "description" => trim($data["description"]),
             "idUrgencyLevel"=> $data["idUrgencyLevel"] ?? 1,
-            "idRiskType"    => (int)$data["idRiskType"],
-            "idUser"         => 1, 
+            "idRiskType" => (int)$data["idRiskType"],
+            "idUser"  => 1, 
             "idsReports" => $data["idsReports"]
         ];
 
         return $this->caseDAO->saveCase($caseData);
     }
 
-    public function getCases() : array {
-        
-        return $this->caseDAO->getCases();
+    public function getCases(string $title,string $idCase) : array {
+        return $this->caseDAO->getCases($title,$idCase);
     }
 }
