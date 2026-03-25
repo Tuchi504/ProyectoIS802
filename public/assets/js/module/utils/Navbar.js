@@ -14,7 +14,7 @@ class Navbar extends HTMLElement {
 
         const navBarMode = this.getAttribute("data-navbar-mode");
         this.logoutButtonId = this.getAttribute("data-logout-button-id");
-        this.apiLougout = this.getAttribute("data-api-url-logout");
+        this.apiLogout = this.getAttribute("data-api-url-logout");
 
         if (navBarMode && navBarMode === "public") {
 
@@ -67,16 +67,20 @@ class Navbar extends HTMLElement {
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
                 <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
-                <button id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4">Cerrar sesión</button>
+                <a id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4" href="#">Cerrar sesión</a>
             </div>
         </div>
     </div>
 </nav>
             `;
 
-            if (this.logoutButtonId && this.apiLougout) {
+            if (this.logoutButtonId !== null && this.apiLogout !== null) {
                 const logoutButton = this.querySelector(`#${this.logoutButtonId}`);
-                logoutButton.addEventListener("click", this.logout.bind(null, this.apiLougout));
+
+                if (logoutButton) {
+
+                    logoutButton.addEventListener("click", this.logout.bind(null, this.apiLogout));
+                }
             }
         }
     }
