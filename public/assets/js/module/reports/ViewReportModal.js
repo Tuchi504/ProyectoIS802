@@ -1,5 +1,5 @@
-import Report from "./Report.js";
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+import Report from "./Report.js";
 
 class ViewReportModal extends HTMLElement {
 
@@ -8,16 +8,17 @@ class ViewReportModal extends HTMLElement {
         super();
         this.modalId = null;
         this.modalTitleId = null;
-        this.reportDescriptionTextareaId = null;
-        this.reportEvidencesContainerId = null;
-        this.reportAdvancedInfoAccordionId = null;
-        this.reportAdvancedInfoCollapseId = null;
-        this.reportRiskTypesContainerId  = null;
+        this.descriptionTextareaId = null;
+        this.evidencesContainerId = null;
+        this.advancedInfoAccordionId = null;
+        this.advancedInfoCollapseId = null;
+        this.riskTypesContainerId  = null;
         this.userLocationParagraphId = null;
         this.reportantUserAgentParagraphId = null;
         this.discardReportButtonId = null;
-        this.appendCaseButtonId = null;
+        this.attachCaseButtonId = null;
         this.createCaseButtonId = null;
+        this.createCaseModalId = null;
 
         this.report = null;
         this.reportRow = null;
@@ -27,82 +28,85 @@ class ViewReportModal extends HTMLElement {
     async connectedCallback() {
 
         this.modalId = this.getAttribute("data-modal-id");
+
         this.modalTitleId = this.getAttribute("data-modal-title-id");
-        this.reportDescriptionTextareaId = this.getAttribute("data-report-description-textarea-id");
-        this.reportEvidencesContainerId = this.getAttribute("data-report-evidences-container-id");
-        this.reportAdvancedInfoAccordionId = this.getAttribute("data-report-advanced-info-accordion-id");
-        this.reportAdvancedInfoCollapseId = this.getAttribute("data-report-advanced-info-collapse-id");
-        this.reportRiskTypesContainerId = this.getAttribute("data-report-risk-types-container-id");
+        this.descriptionTextareaId = this.getAttribute("data-description-textarea-id");
+        this.evidencesContainerId = this.getAttribute("data-evidences-container-id");
+        this.advancedInfoAccordionId = this.getAttribute("data-advanced-info-accordion-id");
+        this.advancedInfoCollapseId = this.getAttribute("data-advanced-info-collapse-id");
+        this.riskTypesContainerId = this.getAttribute("data-risk-types-container-id");
         this.userLocationParagraphId = this.getAttribute("data-user-location-paragraph-id");
         this.reportantUserAgentParagraphId = this.getAttribute("data-reportant-user-agent-paragraph-id");
         this.discardReportButtonId = this.getAttribute("data-discard-report-button-id");
-        this.appendCaseButtonId = this.getAttribute("data-append-case-button-id");
+        this.attachCaseButtonId = this.getAttribute("data-attach-case-button-id");
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
+        this.createCaseModalId = this.getAttribute("data-create-case-modal-id");
 
+        this.reportRow = null;
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
 
         this.innerHTML = `
 <div class="modal fade" id="${this.modalId}" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 id="${this.modalTitleId}" class="modal-title d-flex align-items-center flex-wrap gap-2 text-dark"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-12 mb-3">
-                        <label class="form-label fw-bold">Tipos de riesgo reportados:</label>
-                        <div id="${this.reportRiskTypesContainerId}" class="d-flex flex-wrap gap-2"></div>
-                    </div>
-                    <div class="col-12 mb-3">
-                        <label class="form-label fw-bold">Descripción:</label>
-                        <p id="${this.reportDescriptionTextareaId}" class="mb-0 report-description-text text-dark"></p>
-                    </div>
-                    <div class="col-12 mb-3">
-                        <label class="form-label fw-bold">Evidencias adjuntas:</label>
-                        <div id="${this.reportEvidencesContainerId}" class="row g-3"></div>
-                    </div>
+        <div class="modal-header">
+            <h5 id="${this.modalTitleId}" class="modal-title d-flex align-items-center flex-wrap gap-2 text-dark"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-bold">Tipos de riesgo reportados:</label>
+                    <div id="${this.riskTypesContainerId}" class="d-flex flex-wrap gap-2"></div>
                 </div>
-                <div class="accordion accordion-flush border rounded overflow-hidden mt-3" id="${this.reportAdvancedInfoAccordionId}">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed bg-white text-dark py-3" type="button" data-bs-toggle="collapse" data-bs-target="#${this.reportAdvancedInfoCollapseId}" aria-expanded="false">
-                                Detalles adicionales del reporte
-                            </button>
-                        </h2>
-                        <div id="${this.reportAdvancedInfoCollapseId}" class="accordion-collapse collapse" data-bs-parent="#${this.reportAdvancedInfoAccordionId}">
-                            <div class="accordion-body bg-light border-top">
-                                <div class="mb-3">
-                                    <strong class="d-block mb-1 text-dark">Ubicación del reportante (Latitud, Longitud):</strong>
-                                    <p id="${this.userLocationParagraphId}" class="mb-0 text-break text-dark"></p>
-                                </div>
-                                <div>
-                                    <strong class="d-block mb-1 text-dark">Información del dispositivo:</strong>
-                                    <p id="${this.reportantUserAgentParagraphId}" class="mb-0 text-break text-dark"></p>
-                                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-bold">Descripción:</label>
+                    <p id="${this.descriptionTextareaId}" class="mb-0 report-description-text text-dark"></p>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-bold">Evidencias adjuntas:</label>
+                    <div id="${this.evidencesContainerId}" class="row g-3 justify-content-center"></div>
+                </div>
+            </div>
+            <div class="accordion accordion-flush border rounded overflow-hidden mt-3" id="${this.advancedInfoAccordionId}">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-white text-dark py-3" type="button" data-bs-toggle="collapse" data-bs-target="#${this.advancedInfoCollapseId}" aria-expanded="false">
+                            Detalles adicionales del reporte
+                        </button>
+                    </h2>
+                    <div id="${this.advancedInfoCollapseId}" class="accordion-collapse collapse" data-bs-parent="#${this.advancedInfoAccordionId}">
+                        <div class="accordion-body bg-light border-top">
+                            <div class="mb-3">
+                                <strong class="d-block mb-1 text-dark">Ubicación del reportante (Latitud, Longitud):</strong>
+                                <p id="${this.userLocationParagraphId}" class="mb-0 text-break text-dark"></p>
+                            </div>
+                            <div>
+                                <strong class="d-block mb-1 text-dark">Información del dispositivo:</strong>
+                                <p id="${this.reportantUserAgentParagraphId}" class="mb-0 text-break text-dark"></p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer d-flex justify-content-between flex-wrap gap-2">
-                <div>
-                    <button type="button" class="btn btn-outline-danger" id="${this.discardReportButtonId}">Descartar reporte</button>
-                </div>
-                <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-outline-primary" id="${this.appendCaseButtonId}">Anexar a caso</button>
-                    <button type="button" class="btn btn-primary" id="${this.createCaseButtonId}">Crear caso</button>
-                </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between flex-wrap gap-2">
+            <div>
+                <button type="button" class="btn btn-outline-danger" id="${this.discardReportButtonId}">Descartar reporte</button>
             </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-outline-primary" id="${this.attachCaseButtonId}">Anexar a caso</button>
+                <button type="button" class="btn btn-primary" id="${this.createCaseButtonId}">Crear caso</button>
+            </div>
+        </div>
         </div>
     </div>
 </div>
         `;
     }
 
-    async getReportInformation(apiUrlReportGet) {
+    async setReportInformation(apiUrlReportGet) {
         
         try {
             const response = await fetch(apiUrlReportGet);
@@ -130,12 +134,9 @@ class ViewReportModal extends HTMLElement {
             this.report.setReportState(data.reportState);
             this.report.setEvidences(data.evidences);
 
-            return this.report;
-
         } catch (error) {
             
             console.error(error);
-            return null;
         }
     }
 
@@ -144,21 +145,23 @@ class ViewReportModal extends HTMLElement {
         this.reportRow = reportRow;
     }
 
-    async setModalInformation(reportRow) {
+    async setModalInformation(reportRow = null) {
 
-        this.setReportRow(reportRow);
+        if (reportRow) {
+            this.setReportRow(reportRow);
+        }
 
         const apiURL = new URL(`${window.location.origin}${this.apiUrlReportEvidencesGet}`);
         apiURL.searchParams.append("idReport", this.reportRow.getReportId());
-        this.report = await this.getReportInformation(apiURL);
+        await this.setReportInformation(apiURL);
 
         const titleElement = this.querySelector(`#${this.modalTitleId}`);
         titleElement.innerHTML = `<span>Reporte #${this.report.getReportId()}</span> <span class="text-muted fs-6 fw-normal ms-sm-2 border-sm-start ps-sm-2 d-block d-sm-inline">${this.report.getCreatedDate()}</span> <span class="badge ${this.reportRow.getReportStateBadge(this.report.getReportState())} align-middle ms-sm-2">${this.report.getReportState()}</span>`;
 
-        const descriptionTextareaElement = this.querySelector(`#${this.reportDescriptionTextareaId}`);
+        const descriptionTextareaElement = this.querySelector(`#${this.descriptionTextareaId}`);
         descriptionTextareaElement.textContent = this.report.getDescription() || "Sin descripción proporcionada...";
 
-        const reportRiskTypesContainer = this.querySelector(`#${this.reportRiskTypesContainerId}`);
+        const reportRiskTypesContainer = this.querySelector(`#${this.riskTypesContainerId}`);
         reportRiskTypesContainer.innerHTML = "";
         this.report.getRiskTypes().forEach(riskType => {
             const riskTypeBadge = document.createElement("span");
@@ -168,12 +171,34 @@ class ViewReportModal extends HTMLElement {
         });
 
         const userLocationParagraphElement = this.querySelector(`#${this.userLocationParagraphId}`);
-        userLocationParagraphElement.textContent = `${this.report.getLatitude()}, ${this.report.getLongitude()}`;
+        const latitude = this.report.getLatitude();
+        const longitude = this.report.getLongitude();
+        if (latitude && longitude) {
+            userLocationParagraphElement.innerHTML = `
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="text-secondary">${latitude}, ${longitude}</span>
+                    <a href="https://maps.google.com/?q=${latitude},${longitude}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-geo-alt"></i> Ver en mapa
+                    </a>
+                </div>
+            `;
+        } else {
+            userLocationParagraphElement.textContent = "Ubicación no disponible";
+        }
 
         const reportantUserAgentParagraphElement = this.querySelector(`#${this.reportantUserAgentParagraphId}`);
         reportantUserAgentParagraphElement.textContent = this.report.getReportantUserAgent() || "Desconocido";
 
-        const evidencesContainer = this.querySelector(`#${this.reportEvidencesContainerId}`);
+        const reportState = this.report.getReportState();
+
+        const discardReportButton = this.querySelector(`#${this.discardReportButtonId}`);
+
+        if (reportState === "Anexado a caso" || reportState === "Descartado") {
+            
+            discardReportButton.style.display = "none";
+        }
+
+        const evidencesContainer = this.querySelector(`#${this.evidencesContainerId}`);
         evidencesContainer.innerHTML = "";
         const evidences = this.report.getEvidences();
 
@@ -188,6 +213,9 @@ class ViewReportModal extends HTMLElement {
             evidenceReport.setAttribute("data-evidence-longitude", evidence.longitude);
             evidenceReport.setAttribute("data-discard-evidence-button-id", `discard-evidence-button-${evidence.id}`);
 
+            const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado");
+            evidenceReport.setAttribute("data-discard-evidence-is-locked", discardEvidenceIsLocked);
+
             evidencesContainer.appendChild(evidenceReport);
         });
     }
@@ -197,10 +225,10 @@ class ViewReportModal extends HTMLElement {
         const titleElement = this.querySelector(`#${this.modalTitleId}`);
         if (titleElement) titleElement.innerHTML = "";
 
-        const descriptionTextareaElement = this.querySelector(`#${this.reportDescriptionTextareaId}`);
+        const descriptionTextareaElement = this.querySelector(`#${this.descriptionTextareaId}`);
         if (descriptionTextareaElement) descriptionTextareaElement.textContent = "";
 
-        const reportRiskTypesContainer = this.querySelector(`#${this.reportRiskTypesContainerId}`);
+        const reportRiskTypesContainer = this.querySelector(`#${this.riskTypesContainerId}`);
         if (reportRiskTypesContainer) reportRiskTypesContainer.innerHTML = "";
 
         const userLocationParagraphElement = this.querySelector(`#${this.userLocationParagraphId}`);
@@ -209,7 +237,7 @@ class ViewReportModal extends HTMLElement {
         const reportantUserAgentParagraphElement = this.querySelector(`#${this.reportantUserAgentParagraphId}`);
         if (reportantUserAgentParagraphElement) reportantUserAgentParagraphElement.textContent = "";
 
-        const evidencesContainer = this.querySelector(`#${this.reportEvidencesContainerId}`);
+        const evidencesContainer = this.querySelector(`#${this.evidencesContainerId}`);
         if (evidencesContainer) evidencesContainer.innerHTML = "";
 
         this.report = null;

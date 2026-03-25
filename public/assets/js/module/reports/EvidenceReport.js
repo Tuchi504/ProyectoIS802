@@ -8,9 +8,15 @@ class EvidenceReport extends HTMLElement {
         this.latitude = this.getAttribute("data-evidence-latitude");
         this.longitude = this.getAttribute("data-evidence-longitude");
         this.discardEvidenceButtonId = this.getAttribute("data-discard-evidence-button-id");
+        this.discardEvidenceIsLocked = this.getAttribute("data-discard-evidence-is-locked");
 
         this.setMediaElement();
         this.setStateBadge();
+
+        let locationButtonHTML = "";
+        if (this.latitude && this.latitude !== "null" && this.longitude && this.longitude !== "null") {
+            locationButtonHTML = `<a href="https://maps.google.com/?q=${this.latitude},${this.longitude}" target="_blank" class="btn btn-sm btn-outline-primary" title="Ver ubicación en mapa"><i class="bi bi-geo-alt"></i> Mapa</a>`;
+        }
 
         this.outerHTML = `
 <div class="col-12 col-sm-6 col-md-4">
@@ -20,7 +26,10 @@ class EvidenceReport extends HTMLElement {
         </div>
         <div class="card-footer bg-white border-top p-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
             <div>${this.stateBadge.outerHTML}</div>
-            <button id="${this.discardEvidenceButtonId}" type="button" class="btn btn-sm btn-outline-danger evidence-discard-btn">Descartar</button>
+            <div class="d-flex gap-1">
+                ${locationButtonHTML}
+                ${this.discardEvidenceIsLocked === "true" ? "" : `<button id="${this.discardEvidenceButtonId}" type="button" class="btn btn-sm btn-outline-danger evidence-discard-btn">Descartar</button>`}
+            </div>
         </div>
     </div>
 </div>

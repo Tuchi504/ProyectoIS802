@@ -16,6 +16,7 @@ class ReportRow extends HTMLElement {
         this.reportState = null;
         this.viewReportButton = null;
         this.apiUrlReportEvidencesGet = null;
+        this.caseCreatedHandler = null;
     }
 
     /**
@@ -58,26 +59,129 @@ class ReportRow extends HTMLElement {
     </div>
 </div>
         `;
+
+        this.caseCreatedHandler = (event) => {
+
+            if (event.detail.reportsIds.includes(this.reportId)) {
+
+                this.reportState = "Anexado a caso";
+                const statusBadge = this.querySelector(`.badge-status`);
+                if (statusBadge) {
+                    statusBadge.className = `badge badge-status ${this.getReportStateBadge(this.reportState)}`;
+                    statusBadge.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${this.reportState}`;
+                }
+            }
+        }
+
+        document.addEventListener("case-created-successfully", this.caseCreatedHandler);
+
         this.viewReportButton = this.querySelector(`.report-actions button`);
 
         this.viewReportButton.addEventListener("click", async () => {
 
-            const viewReportModal = document.querySelector("view-report-modal");
-            
-            const viewReportModalElement = viewReportModal.querySelector(`#${viewReportModal.modalId}`);
-            
-            const modal = new bootstrap.Modal(
-                viewReportModalElement
-            );
-            
-            modal.show();
-            
+            const viewReportModal = document.createElement("view-report-modal");
+
+            viewReportModal.setAttribute("data-modal-id", "view-report-modal");
+            viewReportModal.setAttribute("data-modal-title-id", "view-report-modal-title");
+            viewReportModal.setAttribute("data-description-textarea-id", "report-description-textarea");
+            viewReportModal.setAttribute("data-evidences-container-id", "report-evidences-container");
+            viewReportModal.setAttribute("data-advanced-info-accordion-id", "report-advanced-info-accordion");
+            viewReportModal.setAttribute("data-advanced-info-collapse-id", "report-advanced-info-collapse");
+            viewReportModal.setAttribute("data-risk-types-container-id", "report-risk-types-container");
+            viewReportModal.setAttribute("data-user-location-paragraph-id", "user-location-paragraph");
+            viewReportModal.setAttribute("data-reportant-user-agent-paragraph-id", "reportant-user-agent-paragraph");
+            viewReportModal.setAttribute("data-discard-report-button-id", "discard-report-button-modal");
+            viewReportModal.setAttribute("data-attach-case-button-id", "attach-case-button-modal");
+            viewReportModal.setAttribute("data-create-case-button-id", "create-case-button-modal");
+            viewReportModal.setAttribute("data-create-case-modal-id", "create-case-modal");
+            viewReportModal.setAttribute("data-api-url-report-evidences-get", "/api/report-evidences/get/");
+
+            document.body.appendChild(viewReportModal);
+
+            const viewModalReportElement = viewReportModal.querySelector(`#${viewReportModal.modalId}`);
+            const viewModalReportInstance = new bootstrap.Modal(viewModalReportElement);
+
+            viewModalReportInstance.show();
             await viewReportModal.setModalInformation(this);
 
+            //Banderas para saber si se está yendo a otro modal mientra se cierra la modal de ver reporte
+            let isTransitioning = false;
+
             viewReportModal.addEventListener("hidden.bs.modal", () => {
-                viewReportModal.clearAllProperties();
+                //Si no se está yendo a otra modal, se elimina la modal de ver reporte
+                if (!isTransitioning) {
+                    viewReportModal.remove();
+                }
+            });
+
+            const createCaseButton = viewReportModal.querySelector(`#${viewReportModal.createCaseButtonId}`);
+
+            createCaseButton.addEventListener("click", async () => {
+
+                isTransitioning = true;
+
+                viewModalReportInstance.hide();
+
+                const createCaseModal = document.createElement("create-case-modal");
+
+                createCaseModal.setAttribute("data-modal-id", "create-case-modal");
+                createCaseModal.setAttribute("data-view-report-modal-id", "view-report-modal");
+                createCaseModal.setAttribute("data-modal-title-id", "create-case-modal-title");
+                createCaseModal.setAttribute("data-number-of-reports-span-id", "number-of-reports-span");
+                createCaseModal.setAttribute("data-case-reports-ids-container-id", "case-reports-ids-container");
+                createCaseModal.setAttribute("data-case-title-input-id", "case-title-input");
+                createCaseModal.setAttribute("data-case-description-textarea-id", "case-description-textarea");
+                createCaseModal.setAttribute("data-case-risk-types-select-id", "case-risk-types-select");
+                createCaseModal.setAttribute("data-register-case-relation-button-id", "register-case-relation-button");
+                createCaseModal.setAttribute("data-relation-types-select-id", "relation-types-select");
+                createCaseModal.setAttribute("data-search-case-input-id", "search-case-input");
+                createCaseModal.setAttribute("data-search-case-results-container-id", "search-case-results-container");
+                createCaseModal.setAttribute("data-create-case-button-id", "create-case-button-form");
+                createCaseModal.setAttribute("data-api-url-cases-get", "/api/case/get/");
+                createCaseModal.setAttribute("data-api-url-risk-types-get", "/api/risk-types/get/");
+                createCaseModal.setAttribute("data-api-url-case-types-relation-get", "/api/case-types-relation/get/");
+                createCaseModal.setAttribute("data-api-url-cases-post", "/api/case/post/");
+
+                document.body.appendChild(createCaseModal);
+
+                const createCaseModalElement = createCaseModal.querySelector(`#${createCaseModal.modalId}`);
+                const createCaseModalInstance = new bootstrap.Modal(createCaseModalElement);
+
+                createCaseModalInstance.show();
+                await createCaseModal.setModalInformation([this.getReportId()]);
+
+                let isCaseCreated = false;
+
+                const caseCreatedSuccessfullyListener = (event) => {
+
+                    if (event.detail.reportsIds.includes(this.getReportId())) {
+
+                        isCaseCreated = true;
+                    }
+                };
+
+                document.addEventListener("case-created-successfully", caseCreatedSuccessfullyListener, { once: true });
+
+                createCaseModal.addEventListener("hidden.bs.modal", async () => {
+                    createCaseModal.remove();
+
+                    document.removeEventListener("case-created-successfully", caseCreatedSuccessfullyListener);
+
+                    isTransitioning = false;
+
+                    viewModalReportInstance.show();
+
+                    if (isCaseCreated) {
+                        await viewReportModal.setModalInformation(this);
+                    }
+                });
             });
         });
+    }
+
+    disconnectedCallback() {
+
+        document.removeEventListener("case-created-successfully", this.caseCreatedHandler);
     }
 
     /**

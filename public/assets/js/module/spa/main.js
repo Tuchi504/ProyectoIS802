@@ -1,10 +1,10 @@
 import SPARouter from "./SPARouter.js";
-import { registerNavbar } from "./Navbar.js";
+import { registerNavbar } from "../utils/Navbar.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessModal } from "../utils/SuccessModal.js";
 import { registerRiskTypeItem } from "../report-form/risk-type-item.js";
 import { registerArchiveItem } from "../report-form/archive-item.js";
-import { registerRiskDescriptionModal } from "../report-form/riskDescriptionModal.js";
+import { registerRiskDescriptionModal } from "../report-form/RiskDescriptionModal.js";
 import { registerReportForm } from "../report-form/report-form.js";
 import { registerLandingPage } from "../landing-page/landing-page.js";
 import { registerHelpPage } from "../help-page/help-page.js";

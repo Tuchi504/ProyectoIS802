@@ -28,7 +28,7 @@ class ReportsViewHeader extends HTMLElement {
 <div class="reports-header">
     <div class="d-flex align-items-center justify-content-between mb-2">
         <div>
-            <h1 class="fw-bold mb-0 page-title">Bienvenido <span id="${revisorNameSpanId}"></span></h1>
+            <h1 class="fw-bold mb-0 page-title">Bienvenido <span icreate-case-buttond="${revisorNameSpanId}"></span></h1>
             <span class="badge bg-primary bg-opacity-75">Revisor de reportes anónimos</span>
         </div>
     </div>

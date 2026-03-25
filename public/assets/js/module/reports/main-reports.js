@@ -1,3 +1,4 @@
+import { registerNavbar } from "../utils/Navbar.js";
 import { registerReportsFilter } from "./ReportsFilter.js";
 import { registerReportsViewHeader } from "./ReportsViewHeader.js";
 import { registerReportRow } from "./ReportRow.js";
@@ -5,6 +6,9 @@ import { registerReportsList } from "./ReportsList.js";
 import { registerReportsFooter } from "./ReportsFooter.js";
 import { registerViewReportModal } from "./ViewReportModal.js";
 import { registerEvidenceReport } from "./EvidenceReport.js";
+import { registerCreateCaseModal } from "./CreateCaseModal.js";
+import { registerErrorToast } from "../utils/ErrorToast.js";
+import { registerSuccessModal } from "../utils/SuccessModal.js";
 import ActionListReports from "./ActionListReports.js";
 
 const waitReportsViewHeader = new Promise((resolve) => {
@@ -31,6 +35,7 @@ const waitReportsFooter = new Promise((resolve) => {
     });
 });
 
+registerNavbar();
 registerReportsViewHeader();
 registerReportsFilter();
 registerReportsList();
@@ -38,6 +43,9 @@ registerReportRow();
 registerReportsFooter();
 registerViewReportModal();
 registerEvidenceReport();
+registerCreateCaseModal();
+registerErrorToast();
+registerSuccessModal();
 
 await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter]);
 
