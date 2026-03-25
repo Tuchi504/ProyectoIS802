@@ -74,6 +74,7 @@ class ActionReport {
             navigator.geolocation.getCurrentPosition(
                 //Callback de éxito (el empleado aceptó el permiso)
                 (position) => {
+
                     resolve({
                         latitude: position.coords.latitude,
                         longitude: position.coords.longitude
@@ -91,13 +92,16 @@ class ActionReport {
                         case error.POSITION_UNAVAILABLE:
                             reject("Ubicación no disponible, posiblemente tu GPS esté apagado!");
                             break;
+                        default:
+                            reject("Ocurrió un error desconocido al obtener la ubicación.");
+                            break;
                     }
                 },
                 //Opciones de solicitud de ubicación
                 {
                     enableHighAccuracy: true,
                     maximumAge: 0,
-                    timeout: 20000
+                    timeout: 40000
                 }
             );
         });
@@ -545,6 +549,9 @@ class ActionReport {
             userLocation = await ActionReport.getUserLocation();
         } catch (error) {
             renderErrorToast(`${error}`);
+            archiveItemElement.remove();
+            ActionReport.removeUploadedArchive(archive);
+            ActionReport.updateSendReportButton(riskTypesContainer, sendReportButton);
             return;
         }
 
@@ -735,7 +742,8 @@ class ActionReport {
         try {
             userLocation = await ActionReport.getUserLocation();
         } catch (error) {
-            renderErrorToast(`${error}`);
+            renderErrorToast(`${error}. Intente de nuevo.`);
+            sendReportButton.disabled = false;
             return;
         }
 

@@ -1,7 +1,7 @@
 import FileSystemManager from "./assets/js/module/utils/FileSystemManager.js";
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v6";
+const VERSION = "v7";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
@@ -210,13 +210,13 @@ const processFiles = async () => {
           const formData = new FormData();
           formData.append("reportUUID", metadata.reportUUID);
           formData.append("evidenceArchive", evidenceArchive);
-          formData.append("userLocation", pendingEvidenceSubmission.userLocation);
+          formData.append("userLocation", JSON.stringify(pendingEvidenceSubmission.userLocation));
 
           const response = await fetch(
             metadata.postEvidenceApiURL,
             {
-                method: "POST",
-                body: formData
+              method: "POST",
+              body: formData
             }
           );
 
@@ -262,6 +262,7 @@ const processFiles = async () => {
         
       } catch (error) {
         console.error(`El archivo report.json del reporte ${directoryName} no existe.`);
+        await FileSystemManager.deleteDirectory(directoryName);
         continue;
       }
 
