@@ -1,6 +1,7 @@
 <?php
 include_once __DIR__."/../Repository/UserRDAO.php";
 include_once __DIR__."/../Utils/Response.php";
+include_once __DIR__."/../Utils/Validator.php";
 
 /**
  * Clase encargada de la lógica de negocio y procesamiento de datos de usuarios.
@@ -39,7 +40,7 @@ class UserProcess {
 
     /**
      * Valida y procesa la información para el registro de un nuevo usuario.
-     * @version 1.2
+     * @version 1.3
      * @date 2026/03/14
      * @param array $data Conjunto de datos provenientes de la petición.
      * @return array Respuesta con el resultado del registro o mensaje de validación.
@@ -52,13 +53,23 @@ class UserProcess {
             $secondLast = $data['second_last_name'] ?? '';
             $email      = $data['email'] ?? null;
             $password   = $data['password'] ?? null;
-            $idState    = $data['id_user_state'] ?? 1;
-
-            if (!$firstName || !$lastName || !$email || !$password) {
-                return Response::errorMessage(false, "Los campos obligatorios (First Name, Last Name, Email, Password) son requeridos.");
+            $roles    = $data['roles'] ;
+          
+            if (!$firstName || !$lastName || !$email || !$password || !$roles) {
+                return Response::errorMessage(false, "Los campos obligatorios (First Name, Last Name, Email,Roles, Password) son requeridos.");
             }
 
-            return $this->userDao->insertUser($firstName, $middleName, $lastName, $secondLast, $email, $password, $idState);
+            $roles = explode(",",$roles);
+             
+            foreach ($roles as $roleId) {
+                if (!Validator::isNumber((string)$roleId)) {
+                    return Response::errorMessage(false, "El ID de rol  no es un número válido.");
+                }
+            }
+
+            $roles = implode(",", $roles);
+
+            return $this->userDao->insertUser($firstName, $middleName, $lastName, $secondLast, $email, $password,$roles);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
@@ -84,6 +95,54 @@ class UserProcess {
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+    /**
+     * Obtiene los usuarios activos 
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array conjinto de usuarios activos
+     */
+    public function getUsers() : array {
+       return $this->userDao->getActiveUsers();
+    }
+    /**
+     * Obtiene la cantidad de usuarios activos  y usuarios inactivos
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array cantidad total de usuarios activos y desactivados
+     */
+    public function getUsersStats() : array {
+       return $this->userDao->getUsersStats();
+    }
+
+    /**
+     * Recupera el nombre del usuario almacenada en la sesión activa.
+     * @return array Datos del usuario o estado de la sesión.
+     */
+    public function getUserSessionData() : array {
+        try {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+
+            if (isset($_SESSION["user_name"])) {
+                return [
+                    "status" => true,
+                    "name"   => $_SESSION["user_name"]
+                ];
+            }
+
+            return [
+                "status"  => false, 
+                "message" => "No hay una sesión activa."
+            ];
+
+        } catch (Throwable $e) {
+            return [
+                "status"  => false, 
+                "message" => "Error de sesión: " . $e->getMessage()
+            ];
         }
     }
 }

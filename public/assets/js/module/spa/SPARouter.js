@@ -80,7 +80,7 @@ class SPARouter {
             navbarCollapse.classList.remove('show');
         }
 
-        const appContainer = document.querySelector("#app-container");
+        const appContainer = document.querySelector("main#app-container");
 
         //Ajustar el contenedor según la ruta (si es landing page o formulario de reporte)
         if (path === "/" || path === "/report-form") {

@@ -1,4 +1,4 @@
-import FileSystemManager from "./assets/js/module/report-form/FileSystemManager.js";
+import FileSystemManager from "./assets/js/module/utils/FileSystemManager.js";
 //Service Worker ejemplo de MDN
 // The version of the cache.
 const VERSION = "v5";
@@ -21,7 +21,14 @@ const APP_STATIC_RESOURCES = [
   "/assets/fonts/bootstrap-icons.woff",
   "/assets/fonts/bootstrap-icons.woff2",
   "/assets/icon/siviso.ico",
+  "/assets/img/landing-page/higiene.webp",
+  "/assets/img/landing-page/hygiene-industrial.webp",
+  "/assets/img/landing-page/importancy.webp",
+  "/assets/img/landing-page/importancy2.webp",
   "/assets/img/landing-page/industry2.webp",
+  "/assets/img/landing-page/medida-medica.webp",
+  "/assets/img/landing-page/medida-psicologica.webp",
+  "/assets/img/landing-page/medida-tecnica.webp",
   "/assets/img/landing-page/risk_ergonomic.webp",
   "/assets/img/landing-page/risk_fire.webp",
   "/assets/img/landing-page/risk_light.webp",
@@ -29,13 +36,15 @@ const APP_STATIC_RESOURCES = [
   "/assets/img/landing-page/risk_mecanical.webp",
   "/assets/img/landing-page/risk_quimical.webp",
   "/assets/img/landing-page/risk_sound.webp",
-  "/assets/img/risk-types/chemical-risk.jpeg",
-  "/assets/img/risk-types/ergonomic-risk.jpeg",
+  "/assets/img/landing-page/security-industry.webp",
+  "/assets/img/landing-page/seguridad.webp",
+  "/assets/img/risk-types/chemical-risk.webp",
+  "/assets/img/risk-types/ergonomic-risk.webp",
   "/assets/img/risk-types/fire-risk.jpeg",
-  "/assets/img/risk-types/light-risk.jpeg",
+  "/assets/img/risk-types/light-risk.webp",
   "/assets/img/risk-types/local-risk.jpeg",
-  "/assets/img/risk-types/mechanical-risk.jpeg",
-  "/assets/img/risk-types/noise-risk.jpeg",
+  "/assets/img/risk-types/mechanical-risk.webp",
+  "/assets/img/risk-types/noise-risk.webp",
   "/assets/img/siviso128-128.png",
   "/assets/img/siviso512-512.png",
   "/assets/js/bootstrap/bootstrap.bundle.min.js",
@@ -159,16 +168,16 @@ self.addEventListener("sync", event => {
 /**
  * Función que procesa los archivos pendientes de envío
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/14
- * @date 2026/03/15
+ * @date 2026/03/20
  */
 const processFiles = async () => {
 
   try {
-    const directories = await FileSystemManager.readAllDirectories();
+    const directoryHandles = await FileSystemManager.readAllDirectories();
     
-    for (const directoryHandle of directories) {
+    for (const directoryHandle of directoryHandles) {
       //Si no es un directorio, no se procesa
       if (directoryHandle.kind !== "directory") {
         continue;
@@ -176,124 +185,124 @@ const processFiles = async () => {
 
       const directoryName = directoryHandle.name;
       console.log(`Procesando información de reporte: ${directoryName}`);
-      
+
       let metadata;
-      let reportData;
-      
-      //Intentar leer la información del reporte
-      try {
-        const reportFile = await FileSystemManager.readFile(directoryName, "report.json");
-        reportData = JSON.parse(await reportFile.text());
-      } catch (e) {
-        console.error(`No se encontró información del reporte: ${directoryName}`, e);
-      }
 
       //Intentar leer metadata.json donde está la información de las evidencias
       try {
         const metadataFile = await FileSystemManager.readFile(directoryName, "metadata.json");
         metadata = JSON.parse(await metadataFile.text());
-      } catch (e) {
-        metadata = { files: [], postEvidenceApiURL: null };
+      } catch (error) {
+        console.error(`El archivo metadata.json del reporte ${directoryName} no existe.`);
+        continue;
       }
 
-      //Bandera para saber si todos los archivos se subieron correctamente
-      let allFilesUploaded = true;
+      //Bandera para saber si ya se enviaron todas las evidencias
+      let allEvidencesSent = true;
 
-      //Subir las evidencias primero si es que hay
-      if (metadata.files && metadata.files.length > 0 && metadata.postEvidenceApiURL) {
+      //Recorrer cada una de las evidencias pendientes de envío
+      for (const pendingEvidenceSubmission of metadata.pendingEvidenceSubmissions) {
 
-        for (const fileName of metadata.files) {
-          try {
-            //Leer el archivo y preparar el cuerpo de la petición
-            const file = await FileSystemManager.readFile(directoryName, fileName);
-            const formData = new FormData();
-            formData.append("reportUUID", metadata.reportUUID);
-            formData.append("evidenceArchive", file);
+        try {
+          const evidenceArchive = await FileSystemManager.readFile(directoryName, pendingEvidenceSubmission.filename);
 
-            const response = await fetch(
-              metadata.postEvidenceApiURL,
-              {
+          const formData = new FormData();
+          formData.append("reportUUID", metadata.reportUUID);
+          formData.append("evidenceArchive", evidenceArchive);
+          formData.append("userLocation", pendingEvidenceSubmission.userLocation);
+
+          const response = await fetch(
+            metadata.postEvidenceApiURL,
+            {
                 method: "POST",
                 body: formData
-              }
-            );
-
-            //Si la respuesta no es exitosa, se lanza un error
-            if (!response.ok) {
-
-              throw new Error(`Error al subir archivo ${fileName}: ${response.statusText}`);
             }
+          );
 
-            const data = await response.json();
-
-            if (data.status === false) {
-
-              throw new Error(`Error al subir archivo ${fileName}: ${data.message}`);
-
-            } else {
-              //Si se subió correctamente, se elimina el archivo y se actualiza metadata para que no se vuelva a subir la misma evidencia
-              await FileSystemManager.deleteFile(directoryName, fileName);
-              metadata.files = metadata.files.filter(file => file !== fileName);
-              await FileSystemManager.saveFile(directoryName, "metadata.json", JSON.stringify(metadata));
-
-              //Notificar al usuario si la app sigue abierta
-              const clientsMatch = await self.clients.matchAll();
-              clientsMatch.forEach(client => client.postMessage(
-                {
-                  type: "SYNC_EVIDENCE_UPLOAD_SUCCESS",
-                  uuid: metadata.reportUUID,
-                  evidenceId: data.evidenceId
-                }
-              ));
-            }
-
-          } catch (error) {
-
-            console.error(error);
-            allFilesUploaded = false;
-            break;
+          if (!response.ok) {
+            throw new Error(`Error al enviar la evidencia: ${response.statusText}`);
           }
+
+          const responseData = await response.json();
+
+          if (!responseData.status) {
+            throw new Error(`Error al enviar la evidencia: ${responseData.message}`);
+          }
+
+          //Eliminar archivo de evidencia del almacenamiento OPFS
+          await FileSystemManager.deleteFile(directoryName, pendingEvidenceSubmission.filename);
+
+          //Eliminar evidencia de la lista de evidencias pendientes
+          metadata.pendingEvidenceSubmissions = metadata.pendingEvidenceSubmissions.filter(
+            (evidence) => evidence.filename !== pendingEvidenceSubmission.filename
+          );
+
+          //Actualizar metadata.json con la lista de evidencias pendientes
+          await FileSystemManager.saveFile(directoryName, "metadata.json", JSON.stringify(metadata));
+
+        } catch (error) {
+            
+            allEvidencesSent = false;
+            throw error;
         }
       }
 
-      //Si no se subieron todos los archivos, se pasa al siguiente directorio
-      if (!allFilesUploaded) {
-        console.error(`Reporte ${directoryName} pausado por fallo en evidencias. Se reintentará más tarde.`);
-        continue; //Pasar al siguiente directorio
+      //Si no se subieron todas las evidencias, se pasa al siguiente directorio (otro reporte)
+      if (!allEvidencesSent) {
+        continue;
       }
 
       //Si todas las evidencias se subieron, enviar el reporte
-      const reportPostApiURL = reportData.apiURL;
-      delete reportData.apiURL;
-      const response = await fetch(
-        reportPostApiURL,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(reportData)
-        }
-      );
+      let reportInformation;
 
-      if (response.ok) {
-
-        const data = await response.json();
+      try {
+        const reportInformationFile = await FileSystemManager.readFile(directoryName, "report.json");
+        reportInformation = JSON.parse(await reportInformationFile.text());
         
-        if (data.status === true) {
-          //Si se subió correctamente, se elimina el directorio junto con todos los archivos que contiene
-          console.log(`Reporte ${directoryName} finalizado con éxito. Borrando de OPFS`);
-          await FileSystemManager.deleteDirectory(directoryName);
+      } catch (error) {
+        console.error(`El archivo report.json del reporte ${directoryName} no existe.`);
+        continue;
+      }
 
-        } else {
-          throw new Error(`Backend rechazó el reporte ${directoryName}: ${data.message}`);
+      try {
+
+        const reportPostApiURL = reportInformation.apiURL;
+        delete reportInformation.apiURL;
+        
+        const response = await fetch(
+            reportPostApiURL,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(reportInformation)
+            }
+        );
+
+        if (!response.ok) {
+            
+            throw new Error(`Error al enviar el reporte: ${response.statusText}`);
         }
-      } else {
-        throw new Error(`Fallo HTTP al mandar reporte ${directoryName}: status ${response.status}`);
+
+        const responseData = await response.json();
+
+        if (!responseData.status) {
+
+            throw new Error(`Error al enviar el reporte: ${responseData.message}`);
+        }
+
+        //Eliminar directorio del reporte
+        await FileSystemManager.deleteDirectory(directoryName);
+
+      } catch (error) {
+
+        throw error;
       }
     }
   } catch (error) {
-    //Lanzar error para que el navegador sepa que el Sync falló y debe reintentar
+    //Lanzar error para que el navegador sepa que el Sync falló y deba reintentar
+    console.error(error);
     throw error;
   }
 };

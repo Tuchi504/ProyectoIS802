@@ -4,6 +4,7 @@
  * @version 1.0
  * @since 2026/03/15
  * @date 2026/03/15
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/File_System_API
  */
 class FileSystemManager {
 

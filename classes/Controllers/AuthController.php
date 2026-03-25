@@ -32,20 +32,20 @@ class AuthController{
      */
     public function authLogin(){
         header("Content-Type: application/json");
-
+        
         if($_SERVER["REQUEST_METHOD"] == "POST"){
             try{
-            $data = json_decode(file_get_contents("php://input"),true);
-           
-            if(isset($data["email"]) && isset($data["password"])){
-                 
+                $data = json_decode(file_get_contents("php://input"),true);
+                
+                if(isset($data["email"]) && isset($data["password"])){
+                    
             $user = $data["email"];
             $password = $data["password"];
                 echo json_encode($this->authService->proccess($user,$password));
-            }else{
-                echo json_encode(["status"=>false,"message"=>"Datos vacios"]);
-            }
-
+                }else{
+                    echo json_encode(["status"=>false,"message"=>"Datos vacios"]);
+                }
+                
             }catch(Throwable $e){
              echo json_encode(["status"=>false,"message"=>"Formato incorrecto"]);
         
@@ -58,6 +58,30 @@ class AuthController{
         }
         
     }
+    
+    /**
+     * Métodod para obtener el nombre del usuario desde la sesión.
+     */
+    public function getSessionName() {
+        header("Content-Type: application/json");
+        
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->authService->getUserSessionData();
+            echo json_encode($result);
+        } else {
+            echo Response::errorMethod();
+        }
+    }
+    
 
+    public function logout() {
+        header("Content-Type: application/json");
+
+        if($_SERVER["REQUEST_METHOD"] == "DELETE"){
+            $this->authService->deleteSession();
+            echo json_encode(["status"=>"detelete"]);
+        }
+        
+    }
 
 }

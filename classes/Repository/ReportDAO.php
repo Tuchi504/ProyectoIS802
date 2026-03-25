@@ -29,13 +29,13 @@ class ReportDAO {
      * @since 2026/02/25
      * @return array Arreglo con el estado de la operación e ID del reporte generado.
      */
-    public function saveReport(string $uuid, string $description, string $userAgent, int $risk, float $longitude, float $latitude) : array {
+    public function saveReport(string $uuid, string $description, string $userAgent, string $risks,string $discarEvidnece, float $longitude, float $latitude) : array {
         $connection = null;
-        $sp = "CALL SP_ADD_REPORT(?,?,?,?,?,?)";
+        $sp = "CALL SP_ADD_REPORT(?,?,?,?,?,?,?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$uuid, $description, $userAgent, $longitude, $latitude, $risk]);
+            $result = $connection->execute_query($sp, [$uuid, $description, $userAgent, $latitude,$longitude, $risks,$discarEvidnece]);
             
             if ($result && $row = $result->fetch_assoc()) {
                 return [

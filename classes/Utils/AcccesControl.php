@@ -24,8 +24,8 @@ class AcccesControl{
         }
 
         if(!isset($_SESSION["AUTH"]) || $_SESSION["AUTH"] !== true){
-           header("Location: index.php");
-            exit;
+           header("Location: /login/");
+            exit();
         }
     }
 
@@ -42,10 +42,19 @@ class AcccesControl{
             session_start();
         }
 
-        if(!isset($_SESSION['ROLE']) || $_SESSION["ROLE"] !== $rol){
-            header("Location: /login/index.php");
-            exit;
+        $roles = $_SESSION["ROLES"];
+        $acces = false;
+        foreach( $roles as $rolSession){
+            if($rolSession == trim($rol)){
+                $acces = true;
+                break;
+            }
         }
+        if(!$acces){
+           header("Location: /login/");
+           exit();
+        }
+
     }
 
 }
