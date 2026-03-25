@@ -48,7 +48,7 @@ class Navbar extends HTMLElement {
         } else if (navBarMode && navBarMode === "private") {
 
             //TODO: Implementar lógica de renderizado condicional de los enlaces del navbar
-            this.outerHTML = `
+            this.innerHTML = `
 <nav class="navbar navbar-expand-xl bg-black fixed-top shadow-sm">
     <div class="container-fluid">
         <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="/">
@@ -67,7 +67,7 @@ class Navbar extends HTMLElement {
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
                 <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
-                <a id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4" href="#">Cerrar sesión</a>
+                <button id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4">Cerrar sesión</button>
             </div>
         </div>
     </div>

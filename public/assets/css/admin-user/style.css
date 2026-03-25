@@ -7,11 +7,6 @@
     height: 45px;
 }
 
-#logout-button {
-    width: 30px;
-    height: 30px;
-}
-
 main {
     position: fixed;
     top: 10%;
