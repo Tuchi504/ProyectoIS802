@@ -64,9 +64,9 @@ class EvidenceProcces {
         if (!ValidatorEvidence::isValidSize($size)) {
             return Response::errorMessage(false, "El archivo de ($size bytes) excede el límite permitido de (".Configurations::MAX_FILE_SIZE." bytes)");
         }
-        if (!ValidatorEvidence::isValidMimeType($tmpPath, $type)) {
+        /*if (!ValidatorEvidence::isValidMimeType($tmpPath, $type)) {
             return Response::errorMessage(false, "El contenido real del archivo no coincide con su tipo.");
-        }
+        }*/
 
         if ($category === 'image') {
             if (!ValidatorEvidence::isValidResolution($tmpPath)) {
