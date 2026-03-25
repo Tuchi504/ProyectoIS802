@@ -39,7 +39,7 @@ class CaseProcces{
      */
     public function saveCase(array $data) : array {
 
-        if (empty($data['title']) || empty($data['description']) || empty($data['id_risk_type'])) {
+        if (empty($data['title']) || empty($data['description']) || empty($data['idRiskType'])) {
             return Response::errorMessage(false,"Faltan campos obligatorios (título, descripción o riesgo)");
         }
         /*session_start();
