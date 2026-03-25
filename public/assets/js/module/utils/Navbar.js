@@ -13,6 +13,8 @@ class Navbar extends HTMLElement {
     connectedCallback() {
 
         const navBarMode = this.getAttribute("data-navbar-mode");
+        this.logoutButtonId = this.getAttribute("data-logout-button-id");
+        this.apiLougout = this.getAttribute("data-api-url-logout");
 
         if (navBarMode && navBarMode === "public") {
 
@@ -32,9 +34,7 @@ class Navbar extends HTMLElement {
                 <a class="nav-link text-white" href="/report-form" data-spa-link="true">Reportar Riesgo</a>
                 <a class="nav-link text-white" href="/help" data-spa-link="true">Ayuda</a>
             </div>
-            <div class="navbar-nav ms-auto mt-2 mt-lg-0">
-                <a class="btn btn-primary btn-sm px-4" href="/login">Iniciar sesión</a>
-            </div>
+            ${window.location.pathname === ("/login" || "/login/" || "/login/index.php") ? "" : "<div class='navbar-nav ms-auto mt-2 mt-lg-0'><a class='btn btn-primary btn-sm px-4' href='/login'>Iniciar sesión</a></div>"}
         </div>
     </div>
 </nav>
@@ -61,19 +61,23 @@ class Navbar extends HTMLElement {
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav me-auto">
                 <a class="nav-link text-white" href="#">Dashboard</a>
-                <a class="nav-link text-white" href="#">Reportes anónimos</a>
+                <a class="nav-link text-white" href="/reports">Reportes anónimos</a>
                 <a class="nav-link text-white" href="#">Casos de riesgos ocupacionales</a>
-                <a class="nav-link text-white" href="#">Administrar usuarios</a>
+                <a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
                 <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
-                <a class="btn btn-primary btn-sm px-4" href="#">Cerrar sesión</a>
+                <button id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4">Cerrar sesión</button>
             </div>
         </div>
     </div>
 </nav>
             `;
 
+            if (this.logoutButtonId && this.apiLougout) {
+                const logoutButton = this.querySelector(`#${this.logoutButtonId}`);
+                logoutButton.addEventListener("click", this.logout.bind(null, this.apiLougout));
+            }
         }
     }
     
@@ -101,6 +105,31 @@ class Navbar extends HTMLElement {
                 link.style.textDecoration = "none";
             }
         });
+    }
+
+    async logout(apiLogout) {
+
+        try {
+            const response = await fetch(
+                apiLogout,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error al cerrar sesión: ${response.status} ${response.statusText}`);
+            }
+
+            const responseData = await response.json();
+
+            if (responseData.status) {
+
+                window.location.href = "/login/index.php"
+            }
+        } catch (error) {
+            console.error(error);
+        }
     }
 }
 

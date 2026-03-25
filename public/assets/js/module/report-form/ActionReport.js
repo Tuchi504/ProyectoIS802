@@ -95,9 +95,9 @@ class ActionReport {
                 },
                 //Opciones de solicitud de ubicación
                 {
-                    enableHighAccuracy: true, //Ubicación más precisa
-                    maximumAge: 0, //Ubicación siempre nueva
-                    timeout: 10000 //Dar 10 segundos para contestar la solicitud
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 20000
                 }
             );
         });

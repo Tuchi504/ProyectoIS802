@@ -3,37 +3,37 @@
         {
             "id": 1,
             "name": "Mecánico",
-            "image": "/assets/img/risk-types/mechanical-risk.jpeg"
+            "image": "/assets/img/risk-types/mechanical-risk.webp"
         },
         {
             "id": 2,
             "name": "Por incendio",
-            "image": "/assets/img/risk-types/fire-risk.jpeg"
+            "image": "/assets/img/risk-types/fire-risk.webp"
         },
         {
             "id": 3,
             "name": "Químico",
-            "image": "/assets/img/risk-types/chemical-risk.jpeg"
+            "image": "/assets/img/risk-types/chemical-risk.webp"
         },
         {
             "id": 4,
             "name": "Locativo",
-            "image": "/assets/img/risk-types/local-risk.jpeg"
+            "image": "/assets/img/risk-types/locative-risk.webp"
         },
         {
             "id": 5,
             "name": "Por ruido",
-            "image": "/assets/img/risk-types/noise-risk.jpeg"
+            "image": "/assets/img/risk-types/noise-risk.webp"
         },
         {
             "id": 6,
             "name": "Por iluminación",
-            "image": "/assets/img/risk-types/light-risk.jpeg"
+            "image": "/assets/img/risk-types/light-risk.webp"
         },
         {
             "id": 7,
             "name": "Ergonómico",
-            "image": "/assets/img/risk-types/ergonomic-risk.jpeg"
+            "image": "/assets/img/risk-types/ergonomic-risk.webp"
         }
     ]
 }

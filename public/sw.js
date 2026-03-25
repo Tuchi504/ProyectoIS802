@@ -1,7 +1,7 @@
 import FileSystemManager from "./assets/js/module/utils/FileSystemManager.js";
 //Service Worker ejemplo de MDN
 // The version of the cache.
-const VERSION = "v5";
+const VERSION = "v6";
 
 // The name of the cache
 const STATIC_RESOURCES_CACHE = `siviso-${VERSION}`;
@@ -22,9 +22,7 @@ const APP_STATIC_RESOURCES = [
   "/assets/fonts/bootstrap-icons.woff2",
   "/assets/icon/siviso.ico",
   "/assets/img/landing-page/higiene.webp",
-  "/assets/img/landing-page/hygiene-industrial.webp",
   "/assets/img/landing-page/importancy.webp",
-  "/assets/img/landing-page/importancy2.webp",
   "/assets/img/landing-page/industry2.webp",
   "/assets/img/landing-page/medida-medica.webp",
   "/assets/img/landing-page/medida-psicologica.webp",
@@ -36,13 +34,12 @@ const APP_STATIC_RESOURCES = [
   "/assets/img/landing-page/risk_mecanical.webp",
   "/assets/img/landing-page/risk_quimical.webp",
   "/assets/img/landing-page/risk_sound.webp",
-  "/assets/img/landing-page/security-industry.webp",
   "/assets/img/landing-page/seguridad.webp",
   "/assets/img/risk-types/chemical-risk.webp",
   "/assets/img/risk-types/ergonomic-risk.webp",
-  "/assets/img/risk-types/fire-risk.jpeg",
+  "/assets/img/risk-types/fire-risk.webp",
   "/assets/img/risk-types/light-risk.webp",
-  "/assets/img/risk-types/local-risk.jpeg",
+  "/assets/img/risk-types/locative-risk.webp",
   "/assets/img/risk-types/mechanical-risk.webp",
   "/assets/img/risk-types/noise-risk.webp",
   "/assets/img/siviso128-128.png",
@@ -50,24 +47,27 @@ const APP_STATIC_RESOURCES = [
   "/assets/js/bootstrap/bootstrap.bundle.min.js",
   "/assets/js/module/help-page/ActionHelpPage.js",
   "/assets/js/module/help-page/help-page.js",
+  "/assets/js/module/landing-page/data/RisksData.js",
+  "/assets/js/module/landing-page/data/TechsData.js",
   "/assets/js/module/landing-page/ActionLandingPage.js",
   "/assets/js/module/landing-page/landing-page.js",
   "/assets/js/module/report-form/ActionReport.js",
   "/assets/js/module/report-form/ActionRiskDescriptionModal.js",
   "/assets/js/module/report-form/archive-item.js",
-  "/assets/js/module/report-form/FileSystemManager.js",
   "/assets/js/module/report-form/report-form.js",
   "/assets/js/module/report-form/ReportValidator.js",
   "/assets/js/module/report-form/risk-type-item.js",
-  "/assets/js/module/report-form/riskDescriptionModal.js",
+  "/assets/js/module/report-form/RiskDescriptionModal.js",
   "/assets/js/module/spa/main.js",
   "/assets/js/module/spa/mount-help-page.js",
   "/assets/js/module/spa/mount-landing-page.js",
   "/assets/js/module/spa/mount-report-form.js",
-  "/assets/js/module/spa/Navbar.js",
   "/assets/js/module/spa/SPARouter.js",
   "/assets/js/module/utils/ErrorToast.js",
+  "/assets/js/module/utils/FileSystemManager.js",
+  "/assets/js/module/utils/Navbar.js",
   "/assets/js/module/utils/SuccessModal.js",
+  "/assets/js/module/utils/time-helper.js",
   "/assets/screenshots/desktop.png",
   "/assets/screenshots/mobile.png"
 ];
@@ -184,6 +184,7 @@ const processFiles = async () => {
       };
 
       const directoryName = directoryHandle.name;
+      if (directoryName === "members") continue;
       console.log(`Procesando información de reporte: ${directoryName}`);
 
       let metadata;

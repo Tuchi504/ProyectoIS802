@@ -15,7 +15,11 @@ AcccesControl::checkPermission("Revisor de reportes anónimos");
     <link rel="shortcut icon" sizes="64x64" href="../assets/icon/siviso.ico" type="image/x-icon">
 </head>
 <body>
-    <custom-navbar data-navbar-mode="private"></custom-navbar>
+    <custom-navbar
+        data-navbar-mode="private"
+        data-logout-button-id="logout-button"
+        data-api-url-logout="/api/login/delete/"
+    ></custom-navbar>
     <main class="reports-layout pt-5 mt-3 px-3 px-md-4">
         <reports-header
             data-revisor-name-span-id = "revisor-name-span"

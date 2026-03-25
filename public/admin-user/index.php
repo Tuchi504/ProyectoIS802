@@ -15,22 +15,12 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
     <link rel="shortcut icon" href="../assets/icon/siviso.ico" type="image/x-icon">
 </head>
 
-<body>  
-        
-        <nav class="navbar navbar-expand fixed-top bg-light border border-bottom border-light-subtle" id="menuTray">
-                <div class="container-fluid">
-                    <a class="nav-item navbar-start"> 
-                        <img src="../assets/img/menu-icons/menu-tray.png" class="img-fluid" id="menu-button" alt="Menú principal"> 
-                    </a>
-                    <span class="navbar-text navbar-center" id="current-menu-text">
-                        GESTIÓN DE USUARIOS
-                    </span>
-                    <a class="nav-item nav-link navbar-end"> 
-                        <img src="../assets/img/menu-icons/logout-icon.png" class="img-fluid me-2" id="logout-button" alt="Cerrar sesión" href=""> 
-                    </a>
-                </div>
-        </nav>
-        
+<body>
+    <custom-navbar
+        data-navbar-mode="private"
+        data-logout-button-id="logout-button"
+        data-api-url-logout="/api/login/delete/"
+    ></custom-navbar>
         <main class="container">
 
             <div id="view-container" class="container container-fluid rounded border bg-white p-2 m-1">
