@@ -74,4 +74,14 @@ class AuthController{
     }
     
 
+    public function logout() {
+        header("Content-Type: application/json");
+
+        if($_SERVER["REQUEST_METHOD"] == "DELETE"){
+            $this->authService->deleteSession();
+            echo json_encode(["status"=>"detelete"]);
+        }
+        
+    }
+
 }

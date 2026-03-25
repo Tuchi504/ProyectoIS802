@@ -1,3 +1,8 @@
+<?php 
+include_once __DIR__."/../../classes/Utils/AcccesControl.php";
+AcccesControl::checkAuth();
+AcccesControl::checkPermission("Administrador de usuarios y roles");
+?>
 <!DOCTYPE html>
 <html lang="es">
 

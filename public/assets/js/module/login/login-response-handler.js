@@ -10,16 +10,25 @@
 const handleLoginResponse = async (response) => {
 
     if (response.ok) {
+    const data = await response.json();
 
-        const data = await response.json();
+    if (data.status === true) {
+        const routes = {
+            "Administrador de usuarios y roles": "/admin-user/index.php",
+            "Revisor de reportes anónimos": "/reports/index.php"
+        }
+        const rol = data.roles[0];
 
-        //Manejar la respuesta exitosa
-        console.log("Login exitoso:", data);
-
+        if (routes[rol]) {
+            window.location.href = routes[rol];
+        } else {
+            window.location.href = "index.html";
+           
+        }
     } else {
-        //Manejar la respuesta de error
-        console.error("Error en el login:", response.status, response.statusText);
+        alert("Error " + data.message);
     }
+}
 }
 
 export { handleLoginResponse };
