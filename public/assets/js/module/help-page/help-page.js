@@ -25,7 +25,7 @@ class HelpPage extends HTMLElement {
                    ¿Mis reportes se hacen de forma totalmente anónima?
                 </button>
                 </h2>
-                <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                <div id="collapseOne" class="accordion-collapse collapse">
                 <div class="accordion-body" style="background-color: #d0cdd7ff;">
                     <strong> Sí. </strong> No recopilamos ningún dato personal del empleado, ya que nuestro único interés reside en la información reportada y no en la identidad de quien la proporciona. Por favor, complete el formulario con total tranquilidad, sin temor a consecuencias futuras.
                 </div>
@@ -38,7 +38,7 @@ class HelpPage extends HTMLElement {
                     ¿Qué sucede con la evidencia que subo?
                 </button>
                 </h2>
-                <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                <div id="collapseTwo" class="accordion-collapse collapse">
                 <div class="accordion-body" style="background-color: #d0cdd7ff;">
                     Todos los archivos adjuntos (imágenes, videos, audios y documentos) al reporte, <strong>se almacenan de forma segura en nuestra base de datos</strong>.
                 </div>
@@ -51,7 +51,7 @@ class HelpPage extends HTMLElement {
                     ¿Por qué se pide mi localización para reportar un riesgo ocupacional?
                 </button>
                 </h2>
-                <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                <div id="collapseThree" class="accordion-collapse collapse">
                 <div class="accordion-body" style="background-color: #d0cdd7ff;">
                     Esta información es relevante para mitigar mejor los riesgos ocupacionales. Las coordenadas solicitadas nos permiten:<br><strong>Prevenir accidentes:</strong> Detectar tendencias en áreas específicas antes de que ocurran incidentes graves.<br> <strong>Actuar de inmediato:</strong> Identificar la localización exacta del riesgo para aplicar medidas correctivas rápidas.<br> <strong>Mejorar la seguridad:</strong> Trazar rutas de evacuación más eficientes y señalizar zonas críticas.
                 </div>
@@ -64,7 +64,7 @@ class HelpPage extends HTMLElement {
                     ¿Quienes verán los reportes que yo suba?
                 </button>
                 </h2>
-                <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                <div id="collapseFour" class="accordion-collapse collapse">
                     <div class="accordion-body" style="background-color: #d0cdd7ff;">
                     Los miembros de la Comisión Mixta(<strong>ejecutivos y empleados de la empresa</strong>) los cuales se encargan de <strong>analizar, gestionar y evaluar</strong> las evidencias junto a la demás información pertinente para tomar las decisiones pertinentes.
                     </div>

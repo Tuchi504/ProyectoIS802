@@ -1,7 +1,7 @@
 import ReportValidator from "./ReportValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
-import FileSystemManager from "./FileSystemManager.js";
+import FileSystemManager from "../utils/FileSystemManager.js";
 
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
