@@ -1,23 +1,20 @@
 /**
  * Petición asíncrona GET que recoge los roles existentes.
- * Basado en ejempl de Fetch API de MDN.
+ * Basado en ejemplo de Fetch API de MDN.
  * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/03/17
+ * @version 2.0
+ * @date 2026/03/23
  * @since 2026/03/17
  */
 
-async function getRoles() {
-
-    const url = "../../../../api/users/get/roles/index.php";
+async function getRoles(url) {
 
     try {
         const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
-        const result = await response.json();
-        // console.log(result);
+        let result = await response.json();
         return result;
     } catch (error) {
         console.error(error.message);
@@ -25,46 +22,30 @@ async function getRoles() {
 }
 
 /**
- * Método para generar el HTML de las cajas de roles de usuario.
+ * Método para generar el HTML de las cajas de roles de usuario
+ * a partir de la información de la base.
  * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/03/17
+ * @version 2.0
+ * @date 2026/03/22
  * @since 2026/03/17
+ * @return Código HTML para mostrar la selección múltiple 
  */
 
-const roleCheckboxGeneration = () => {
+const roleCheckboxGeneration = async (url) => {
 
-    // getRoles devuelve roles con nombre e ID en un JSON. 
-    // Estos roles se usan para poblar los campos de checkbox inline, generando el HTML 
-    // en un bucle.
-
-    const roles = getRoles();
-    console.log(roles);
-
-    // Se depura con un JSON dummy.
-    // const roles = JSON.parse(`{"1":"Admin","2":"Gestor","3":"Analista","4":"Revisor"}`);
-        
-    // Conteo de valores en el JSON
-    let n = 0;
-    for (var key in roles) {
-        if (roles.hasOwnProperty(key)) {
-            n++;
-        }
-    }
-    const count = n;
+    const roles = await getRoles(url);
+    const n = roles.length;
     let result = ``;
 
-    // Generación de los checkbox de roles
-    for (let i = 1; i <= count; i++)  {
+    for (let i = 0; i < n; i++)  {
         
         let checkboxRole = 
-        `<div class="form-check form-check-inline">
-            <input class="form-check-input" type="checkbox" id="roleCheckbox${i}" value="${roles[i]}">
-            <label class="form-check-label" for="roleCheckbox${i}">${roles[i]}</label>
+        `<div class="form-check">
+            <input class="form-check-input" type="checkbox" id="roleCheckbox-${roles[i].id}" value="isRole${roles[i].id}">
+            <label class="form-check-label" for="roleCheckbox-${roles[i].id}"><i>${roles[i].name}</i></label>
         </div>`;
         result = result.concat(checkboxRole);
     }    
-
     return result;
 };
 

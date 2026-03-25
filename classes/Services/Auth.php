@@ -118,4 +118,25 @@ class Auth {
 
         session_destroy();
     }
+
+    /**
+     * Recupera el nombre del usuario almacenada en la sesión activa.
+     * @return array Datos del usuario o estado de la sesión.
+     */
+    public function getUserSessionData() : array {
+        try {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+
+            if (isset($_SESSION["user_name"])) {
+                return ["status" => true,"name"   => $_SESSION["user_name"]];
+            }
+
+            return Response::errorMessage(false,"No hay una sesión activa");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error de sesión: ".$e->getMessage());
+        }
+    }
 }
