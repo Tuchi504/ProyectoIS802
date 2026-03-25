@@ -1,9 +1,9 @@
 /**
  * Clase que representa el formulario de reporte.
  * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
- * @version 4.0
+ * @version 5.0
  * @since 2026/02/28
- * @date 2026/03/13
+ * @date 2026/03/20
  */
 class ReportForm extends HTMLElement {
 
@@ -15,7 +15,6 @@ class ReportForm extends HTMLElement {
         const reportFormContainerId = this.getAttribute('data-report-form-container-id');
         const reportsPostApiURL = this.getAttribute('data-api-url-reports-post');
         const reportEvidencesPostApiUrl = this.getAttribute('data-api-url-report-evidences-post');
-        const deleteEvidenceApiUrl = this.getAttribute('data-api-url-delete-evidence');
         const riskTypesContainerId = this.getAttribute('data-risk-types-container-id');
         const riskDescriptionModalButtonId = this.getAttribute('data-risk-description-modal-button-id');
         const riskDescriptionPreviewId = this.getAttribute('data-risk-description-preview-id');
@@ -32,14 +31,14 @@ class ReportForm extends HTMLElement {
 
         this.innerHTML = `
 <div class="w-100 form-outer-wrapper">
-    <div data-api-url-reports-post="${reportsPostApiURL}" data-api-url-report-evidences-post="${reportEvidencesPostApiUrl}" data-api-url-delete-evidence="${deleteEvidenceApiUrl}" id="${reportFormContainerId}" class="border rounded-3 shadow-sm p-3 bg-white">
+    <div data-api-url-reports-post="${reportsPostApiURL}" data-api-url-report-evidences-post="${reportEvidencesPostApiUrl}" id="${reportFormContainerId}" class="border rounded-3 shadow-sm p-3 bg-white">
         <!-- PASO 1 -->
         <div id="${step1ContainerId}" class="d-flex flex-column flex-grow-1 w-100">
             <div class="text-center mb-2">
                 <h2 class="h4 fw-bold mb-0">Reporte Anónimo</h2>
                 <span class="badge bg-secondary mb-2">Paso 1 de 2</span>
             </div>
-            <p class="small fw-bold mb-2">Selecciona un tipo de riesgo:</p>
+            <p class="small fw-bold mb-2">Selecciona un tipo de riesgo: (mínimo 1, máximo 3)</p>
             <div id="${riskTypesContainerId}" class="risk-types-grid mb-2"></div>
             <div class="d-flex justify-content-end mt-auto pt-3">
                 <button id="${nextStepButtonId}" type="button" class="btn btn-primary px-4" disabled>Siguiente <i class="bi bi-arrow-right ms-1"></i></button>

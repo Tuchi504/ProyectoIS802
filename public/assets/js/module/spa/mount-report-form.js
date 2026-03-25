@@ -1,5 +1,6 @@
 import ActionReport from "../report-form/ActionReport.js";
 import ActionRiskDescriptionModal from "../report-form/ActionRiskDescriptionModal.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
 
 //Controlador para abortar eventos al cambiar de vista y así evitar eventos duplicados
 let controller = null;
@@ -7,9 +8,9 @@ let controller = null;
 /**
  * Función que monta la vista del formulario de reporte.
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/13
- * @date 2026/03/13
+ * @date 2026/03/20
  * @param {HTMLElement} container Contenedor donde se montará la vista.
  */
 const mountView = async (container) => {
@@ -21,7 +22,6 @@ const mountView = async (container) => {
             data-report-form-container-id="report-form-container"
             data-api-url-reports-post="/api/reports/post/"
             data-api-url-report-evidences-post="/api/report-evidences/post/"
-            data-api-url-delete-evidence="/api/report-evidences/delete/"
             data-risk-types-container-id="risk-types-container"
             data-risk-description-modal-button-id="risk-description-modal-button"
             data-risk-description-preview-id="risk-description-preview"
@@ -51,9 +51,8 @@ const mountView = async (container) => {
         customElements.whenDefined('risk-description-modal')
     ]);
 
-    //Establece el UUID del reporte y la ubicación del usuario
+    //Establece el UUID del reporte
     ActionReport.setReportUUID();
-    ActionReport.setUserLocation();
 
     const riskTypesContainer = document.querySelector("#risk-types-container");
     if (riskTypesContainer) {
@@ -63,7 +62,7 @@ const mountView = async (container) => {
             const data = await response.json();
             const riskTypes = data.riskTypes;
             riskTypesContainer.innerHTML = riskTypes.map(riskType => 
-                `<risk-type-item data-risk-type-id="${riskType.id}" data-risk-type-image="${riskType.image}" data-risk-type-name="${riskType.name}" data-radio-input-name="risk-type"></risk-type-item>`
+                `<risk-type-item data-risk-type-id="${riskType.id}" data-risk-type-image="${riskType.image}" data-risk-type-name="${riskType.name}" data-checkbox-input-name="risk-types"></risk-type-item>`
             ).join('');
         } catch (e) {
             console.error("No se pudo cargar la información de los tipos de riesgo.", e);
@@ -87,7 +86,6 @@ const mountView = async (container) => {
 
     const reportsPostApiURL = reportFormContainer.dataset.apiUrlReportsPost;
     const reportEvidencesPostApiURL = reportFormContainer.dataset.apiUrlReportEvidencesPost;
-    const deleteEvidenceApiURL = reportFormContainer.dataset.apiUrlDeleteEvidence;
 
     const riskDescriptionModal = document.querySelector("#risk-description-modal");
     const riskDescriptionModalTextarea = document.querySelector("#risk-description-modal-textarea");
@@ -95,11 +93,23 @@ const mountView = async (container) => {
     const riskDescriptionModalCloseButton = document.querySelector("#risk-description-modal-close-button");
     const riskDescriptionModalSaveButton = document.querySelector("#risk-description-modal-save-button");
 
-    if (riskTypesContainer && nextStepButton) {
+    if (riskTypesContainer && nextStepButton && sendReportButton) {
         riskTypesContainer.addEventListener("change", (event) => {
-            if (event.target.matches("input[type='radio']")) {
+
+            const selectedCheckboxes = [...riskTypesContainer.querySelectorAll('input[type="checkbox"]:checked')];
+            const selectedCheckboxesCount = selectedCheckboxes.length;
+            const selectedCheckbox = event.target;
+
+            if (selectedCheckboxesCount > 0 && selectedCheckboxesCount <= 3) {
+                
                 nextStepButton.disabled = false;
+            } else {
+                
+                selectedCheckbox.checked = false;
+                nextStepButton.disabled = true;
+                renderErrorToast("Debes selecionar mínimo de 1 y un máximo de 3 tipos de riesgo.");
             }
+            ActionReport.updateSendReportButton(riskTypesContainer, sendReportButton);
         }, { signal });
     }
 
@@ -118,16 +128,16 @@ const mountView = async (container) => {
     }
 
     if (fileInput) {
-        fileInput.addEventListener("change", ActionReport.showFile.bind(null, filesContainer, reportEvidencesPostApiURL, deleteEvidenceApiURL), { signal });
+        fileInput.addEventListener("change", ActionReport.showFile.bind(null, riskTypesContainer, filesContainer, reportEvidencesPostApiURL, sendReportButton), { signal });
     }
     if (imageInput) {
-        imageInput.addEventListener("change", ActionReport.showImage.bind(null, filesContainer, reportEvidencesPostApiURL, deleteEvidenceApiURL), { signal });
+        imageInput.addEventListener("change", ActionReport.showImage.bind(null, riskTypesContainer, filesContainer, reportEvidencesPostApiURL, sendReportButton), { signal });
     }
     if (videoInput) {
-        videoInput.addEventListener("change", ActionReport.showVideo.bind(null, filesContainer, reportEvidencesPostApiURL, deleteEvidenceApiURL), { signal });
+        videoInput.addEventListener("change", ActionReport.showVideo.bind(null, riskTypesContainer, filesContainer, reportEvidencesPostApiURL, sendReportButton), { signal });
     }
     if (audioInput) {
-        audioInput.addEventListener("change", ActionReport.showAudio.bind(null, filesContainer, reportEvidencesPostApiURL, deleteEvidenceApiURL), { signal });
+        audioInput.addEventListener("change", ActionReport.showAudio.bind(null, riskTypesContainer, filesContainer, reportEvidencesPostApiURL, sendReportButton), { signal });
     }
 
     if (sendReportButton) {
@@ -160,7 +170,7 @@ const cleanView = () => {
         controller.abort();
         controller = null;
     }
-    ActionReport.multipleArchives = [];
+    ActionReport.uploadedArchives = [];
 }
 
 export { mountView, cleanView }

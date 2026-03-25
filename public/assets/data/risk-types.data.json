@@ -3,7 +3,7 @@
         {
             "id": 1,
             "name": "Riesgo mecánico",
-            "image": "/assets/img/risk-types/mechanical-risk.jpeg"
+            "image": "/assets/img/risk-types/mechanical-risk.webp"
         },
         {
             "id": 2,
@@ -13,7 +13,7 @@
         {
             "id": 3,
             "name": "Riesgo químico",
-            "image": "/assets/img/risk-types/chemical-risk.jpeg"
+            "image": "/assets/img/risk-types/chemical-risk.webp"
         },
         {
             "id": 4,
@@ -23,17 +23,17 @@
         {
             "id": 5,
             "name": "Riesgo por ruido",
-            "image": "/assets/img/risk-types/noise-risk.jpeg"
+            "image": "/assets/img/risk-types/noise-risk.webp"
         },
         {
             "id": 6,
             "name": "Riesgo por iluminación",
-            "image": "/assets/img/risk-types/light-risk.jpeg"
+            "image": "/assets/img/risk-types/light-risk.webp"
         },
         {
             "id": 7,
             "name": "Riesgo ergonómico",
-            "image": "/assets/img/risk-types/ergonomic-risk.jpeg"
+            "image": "/assets/img/risk-types/ergonomic-risk.webp"
         }
     ]
 }

@@ -66,7 +66,7 @@ report-form {
   height: 100%;
 }
 
-.radio-input:checked + .shadow-sm {
+.check-input:checked + .shadow-sm {
   border-color: #007bff;
   background-color: #f0f7ff;
   box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2) !important;

@@ -80,23 +80,26 @@ class S3ConnectionService {
      * @author agblandin@unah.hn
      * @version 1.0
      * @since 2026/03/01
-     * @param string $path La llave o ruta del archivo en el bucket.
-     * @return array Arreglo con el estado y mensaje de la operación.
+     * @param string $pathw La ruta  del archivo en el bucket.
+     * @return array Arreglo con el estado,mensaje y detalles de la operación.
      */
-    public function deleteEvidence(string $path) : array{
-        try {
-            $result = $this->s3Client->deleteObject([ 
-                "Bucket" => $this->bucketName,
-                "Key" => $path
-            ]);
-
-            if ($result) {
-                return Response::errorMessage(true, "Evidencia eliminada");
-            } 
-            return Response::errorMessage(false, "Fallo eliminación en S3");
-        } catch(Throwable $e) {
-            return Response::errorMessage(false, "Fallo intento de eliminación");
+    public function deleteEvidence(array $paths) : array{
+        $errors = [];
+        foreach($paths as $path){
+            try {
+                $this->s3Client->deleteObject([ 
+                    "Bucket" => $this->bucketName,
+                    "Key"    => $path
+                ]);
+            } catch(Throwable $e) {
+                $errors[] = "Fallo al eliminar evidencia con ruta  {$path}: ".$e->getMessage();
+            }
         }
+        return [
+            "status" => true, 
+            "message" => "Se borraron las evidencias",
+            "details" => $errors
+        ];
     }
 
     public function getEvidence(string $path, string $expiration = '+15 minutes') : array {
