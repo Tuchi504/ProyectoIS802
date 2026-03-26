@@ -1,0 +1,9 @@
+
+DELIMITER $$
+USE `db_auth`$$
+CREATE PROCEDURE `SP_DELETE_USER`(IN p_id_user INT)
+BEGIN
+    DELETE FROM db_auth.USER WHERE ID_USER = p_id_user;
+END$$
+
+DELIMITER ;
