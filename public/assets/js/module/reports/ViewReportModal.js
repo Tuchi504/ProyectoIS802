@@ -1,6 +1,12 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import Report from "./Report.js";
 
+/**
+ * Clase que representa una modal para ver la información de un reporte.
+ * @author jesus.zepeda@unah.edu.hn
+ * @version 2.0
+ * @since 2026/03/24
+ */
 class ViewReportModal extends HTMLElement {
 
     constructor() {
@@ -25,6 +31,9 @@ class ViewReportModal extends HTMLElement {
         this.apiUrlReportEvidencesGet = null;
     }
 
+    /**
+     * Método que se ejecuta cuando el componente es insertado en el DOM.
+     */
     async connectedCallback() {
 
         this.modalId = this.getAttribute("data-modal-id");
@@ -106,6 +115,14 @@ class ViewReportModal extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que establece la información del reporte en ventana modal.
+     * @author jesus.zepeda@unah.edu.hn
+     * @version 2.0
+     * @since 2026/03/21
+     * @date 2026/03/24
+     * @param {string} apiUrlReportGet URL de la api del backend para obtener la información del reporte
+     */
     async setReportInformation(apiUrlReportGet) {
         
         try {
@@ -140,11 +157,23 @@ class ViewReportModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que establece la fila del reporte.
+     * @param {ReportRow} reportRow Elemento customizado que es una fila de reporte de la lista de reportes.
+     */
     setReportRow(reportRow) {
 
         this.reportRow = reportRow;
     }
 
+    /**
+     * Método que establece la información de la ventana modal para a partir de la fila del reporte.
+     * @author jesus.zepeda@unah.edu.hn
+     * @version 2.0
+     * @since 2026/03/22
+     * @date 2026/03/24
+     * @param {ReportRow} reportRow Elemento customizado que es una fila de reporte de la lista de reportes.
+     */
     async setModalInformation(reportRow = null) {
 
         if (reportRow) {
@@ -175,12 +204,12 @@ class ViewReportModal extends HTMLElement {
         const longitude = this.report.getLongitude();
         if (latitude && longitude) {
             userLocationParagraphElement.innerHTML = `
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                    <span class="text-secondary">${latitude}, ${longitude}</span>
-                    <a href="https://maps.google.com/?q=${latitude},${longitude}" target="_blank" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-geo-alt"></i> Ver en mapa
-                    </a>
-                </div>
+<div class="d-flex align-items-center flex-wrap gap-2">
+    <span class="text-secondary">${latitude}, ${longitude}</span>
+    <a href="https://maps.google.com/?q=${latitude},${longitude}" target="_blank" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-geo-alt"></i> Ver en mapa
+    </a>
+</div>
             `;
         } else {
             userLocationParagraphElement.textContent = "Ubicación no disponible";
@@ -213,6 +242,7 @@ class ViewReportModal extends HTMLElement {
             evidenceReport.setAttribute("data-evidence-longitude", evidence.longitude);
             evidenceReport.setAttribute("data-discard-evidence-button-id", `discard-evidence-button-${evidence.id}`);
 
+            // Si el reporte está anexado a un caso o descartado, el botón de descartar evidencia estará bloqueado.
             const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado");
             evidenceReport.setAttribute("data-discard-evidence-is-locked", discardEvidenceIsLocked);
 
@@ -220,6 +250,13 @@ class ViewReportModal extends HTMLElement {
         });
     }
 
+    /**
+     * Método que limpia todas las partes dinámicas de la ventana modal.
+     * @author jesus.zepeda@unah.edu.hn
+     * @version 1.0
+     * @since 2026/03/22
+     * @date 2026/03/22
+     */
     clearAllProperties() {
 
         const titleElement = this.querySelector(`#${this.modalTitleId}`);
@@ -245,6 +282,9 @@ class ViewReportModal extends HTMLElement {
     }
 }
 
+/**
+ * Método que registra el elemento customizado view-report-modal.
+ */
 const registerViewReportModal = () => {
 
     customElements.define("view-report-modal", ViewReportModal);

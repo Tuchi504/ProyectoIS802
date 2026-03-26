@@ -1,3 +1,10 @@
+/**
+ * Clase que representa un reporte de riesgo ocupacional.
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/21
+ * @date 2026/03/22
+ */
 class Report {
 
     constructor() {
@@ -12,6 +19,7 @@ class Report {
         this.evidences = [];
     }
 
+    //Getters y setters de los atributos del reporte
     setId(id) {
         this.id = id;
     }

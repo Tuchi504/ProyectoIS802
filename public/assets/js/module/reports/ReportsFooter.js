@@ -35,7 +35,7 @@ class ReportsFooter extends HTMLElement {
     </nav>
 </div>
         `;
-
+        //Se dispara un evento para indicar que el pie de página ha sido renderizado
         document.dispatchEvent(new CustomEvent("reports-footer-rendered", { bubbles: true, composed: true }));
     }
 
@@ -86,6 +86,7 @@ class ReportsFooter extends HTMLElement {
         let prevDisabled = " disabled";
         let nextDisabled = " disabled";
 
+        //Si solo hay una página o ninguna
         if (numberOfPages <= 1) {
 
             pagination += `
@@ -96,9 +97,12 @@ class ReportsFooter extends HTMLElement {
 <li class="page-item active"><a class="page-link" href="javascript:void(0);">1</a></li>
                 `;
             }
+
             pagination += `
 <li id="${this.nextAnchorId}" class="page-item${nextDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-right"></i> Siguiente</a></li>
             `;
+
+        //Si hay entre 2 y 10 páginas
         } else if (numberOfPages <= 10) {
 
             if (this.currentPage === 1) {
@@ -127,6 +131,7 @@ class ReportsFooter extends HTMLElement {
 <li id="${this.nextAnchorId}" class="page-item${nextDisabled}"><a class="page-link" href="javascript:void(0);"><i class="bi bi-chevron-right"></i> Siguiente</a></li>
             `;
 
+        //Si hay más de 10 páginas
         } else if (numberOfPages > 10) {
             
             if (this.currentPage === 1) {
@@ -149,17 +154,23 @@ class ReportsFooter extends HTMLElement {
 <li class="page-item${this.currentPage === 1 ? " active" : ""}"><a class="page-link" href="javascript:void(0)">1</a></li>
             `;
 
-            let start = Math.max(2, this.currentPage - 2);
-            let end = Math.min(numberOfPages - 1, this.currentPage + 2);
+            //Calcular un rango de páginas a mostrar
+            //Si la página actual es menor a 2, se muestra desde la página 2
+            let start = Math.max(2, this.currentPage - 2); 
+            //Si la página actual es mayor a la penúltima página, se muestra hasta la penúltima página
+            let end = Math.min(numberOfPages - 1, this.currentPage + 2); 
 
+            //Si la página actual es menor a 4, se muestra hasta la página 6
             if (this.currentPage <= 4) {
                 end = 6;
             }
 
+            //Si la página actual es mayor o igual a la penúltima página, se muestra hasta la penúltima página
             if (this.currentPage >= numberOfPages - 3) {
                 start = numberOfPages - 5;
             }
 
+            //Si el rango de páginas a mostrar es mayor a 2, se muestra un "..."
             if (start > 2) {
                 pagination += `
 <li class="page-item disabled"><a class="page-link" href="javascript:void(0)">...</a></li>
@@ -172,6 +183,7 @@ class ReportsFooter extends HTMLElement {
                 `;
             }
 
+            //Si el rango de páginas a mostrar es mayor a 2, se muestra un "..."
             if (end < numberOfPages - 1) {
                 pagination += `
 <li class="page-item disabled"><a class="page-link" href="javascript:void(0)">...</a></li>

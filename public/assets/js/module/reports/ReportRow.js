@@ -1,9 +1,9 @@
 /**
  * Clase que representa a un componente de fila de reporte anónimo.
  * @author jesus.zepeda@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/16
- * @date 2026/03/17
+ * @date 2026/03/24
  */
 class ReportRow extends HTMLElement {
 
@@ -60,11 +60,13 @@ class ReportRow extends HTMLElement {
 </div>
         `;
 
+        //Handler o listener para cuando se crea un caso
         this.caseCreatedHandler = (event) => {
-
+            //Si el reporte actual está incluido en los reportes del caso creado
             if (event.detail.reportsIds.includes(this.reportId)) {
-
+                //Actualiza el estado del reporte
                 this.reportState = "Anexado a caso";
+                //Actualiza el badge de estado
                 const statusBadge = this.querySelector(`.badge-status`);
                 if (statusBadge) {
                     statusBadge.className = `badge badge-status ${this.getReportStateBadge(this.reportState)}`;
@@ -73,12 +75,14 @@ class ReportRow extends HTMLElement {
             }
         }
 
+        //Agrega el handler o listener para cuando se crea un caso
         document.addEventListener("case-created-successfully", this.caseCreatedHandler);
 
         this.viewReportButton = this.querySelector(`.report-actions button`);
 
+        //Listener para cuando se hace click en el boton de ver reporte
         this.viewReportButton.addEventListener("click", async () => {
-
+            //Crea el elemento customizado de la modal de ver reporte
             const viewReportModal = document.createElement("view-report-modal");
 
             viewReportModal.setAttribute("data-modal-id", "view-report-modal");
@@ -98,15 +102,19 @@ class ReportRow extends HTMLElement {
 
             document.body.appendChild(viewReportModal);
 
+            //Obtiene la modal contenida en el elemento customizado de ver reporte
             const viewModalReportElement = viewReportModal.querySelector(`#${viewReportModal.modalId}`);
+
             const viewModalReportInstance = new bootstrap.Modal(viewModalReportElement);
 
             viewModalReportInstance.show();
+            //Establece la información de la modal de ver reporte de acuerdo a la fila de reporte actual
             await viewReportModal.setModalInformation(this);
 
             //Banderas para saber si se está yendo a otro modal mientra se cierra la modal de ver reporte
             let isTransitioning = false;
 
+            //Listener para cuando se cierra la modal de ver reporte
             viewReportModal.addEventListener("hidden.bs.modal", () => {
                 //Si no se está yendo a otra modal, se elimina la modal de ver reporte
                 if (!isTransitioning) {
@@ -116,12 +124,15 @@ class ReportRow extends HTMLElement {
 
             const createCaseButton = viewReportModal.querySelector(`#${viewReportModal.createCaseButtonId}`);
 
+            //Listener para cuando se hace click en el boton de crear caso en la modal de ver reporte
             createCaseButton.addEventListener("click", async () => {
 
+                //Indica que se está yendo a otra modal
                 isTransitioning = true;
 
                 viewModalReportInstance.hide();
 
+                //Crea el elemento customizado de la modal de crear caso
                 const createCaseModal = document.createElement("create-case-modal");
 
                 createCaseModal.setAttribute("data-modal-id", "create-case-modal");
@@ -148,29 +159,32 @@ class ReportRow extends HTMLElement {
                 const createCaseModalInstance = new bootstrap.Modal(createCaseModalElement);
 
                 createCaseModalInstance.show();
+                //Establece la información de la modal de crear junto con los identificadores de los reportes que serán anexados al caso
                 await createCaseModal.setModalInformation([this.getReportId()]);
 
                 let isCaseCreated = false;
 
+                //Listener para cuando se crea un caso
                 const caseCreatedSuccessfullyListener = (event) => {
-
+                    //Si el reporte actual está incluido en los identificadores de los reportes creados
                     if (event.detail.reportsIds.includes(this.getReportId())) {
 
                         isCaseCreated = true;
                     }
                 };
-
+                //Agrega el listener para cuando se crea un caso, solo se escucha una vez
                 document.addEventListener("case-created-successfully", caseCreatedSuccessfullyListener, { once: true });
 
+                //Listener para cuando se oculta la modal de crear caso
                 createCaseModal.addEventListener("hidden.bs.modal", async () => {
                     createCaseModal.remove();
 
                     document.removeEventListener("case-created-successfully", caseCreatedSuccessfullyListener);
-
+                    //Indica que ya no se está yendo a otra modal
                     isTransitioning = false;
 
                     viewModalReportInstance.show();
-
+                    //Si se creó un caso, se actualiza la información de la modal de ver reporte
                     if (isCaseCreated) {
                         await viewReportModal.setModalInformation(this);
                     }
@@ -179,8 +193,11 @@ class ReportRow extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se ejecuta cuando el elemento customizado es eliminado del DOM.
+     */
     disconnectedCallback() {
-
+        //Elimina el listener para cuando se crea un caso
         document.removeEventListener("case-created-successfully", this.caseCreatedHandler);
     }
 

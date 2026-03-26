@@ -1,9 +1,29 @@
 import { convertHondurasTimetoUTC } from "../utils/time-helper.js";
 
+/**
+ * Clase que se encarga de manejar las acciones de la lista de reportes.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/03/21
+ * @date 2026/03/23
+ */
 class ActionListReports {
 
+    //Bandera para evitar que se realicen múltiples peticiones al mismo tiempo
     static isFetching = false;
 
+    /**
+     * Método que se encarga de filtrar los reportes
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/21
+     * @date 2026/03/23
+     * @param {ReportsList} reportsList Elemento customizado que contiene filas de reportes.
+     * @param {ReportsFooter} reportsFooter Elemento customizado que contiene la paginación.
+     * @param {Boolean} isFilterByPage Bandera para indicar si se está filtrando por página.
+     * @param {Event} event Evento que desencadena el filtrado.
+     * @returns {void} No retorna nada.
+     */
     static async filterReports(reportsList, reportsFooter, isFilterByPage, event) {
 
         if (ActionListReports.isFetching) return;
@@ -21,6 +41,7 @@ class ActionListReports {
             if (isFilterByPage) {
                 currentPage = reportsFooter.getCurrentPage();
             } else {
+                //Reiniciar la paginación a la primera página si no se está filtrando por página
                 reportsFooter.setCurrentPage(1);
                 currentPage = reportsFooter.getCurrentPage();
             }
@@ -51,6 +72,17 @@ class ActionListReports {
         }
     }
 
+    /**
+     * Método que se encarga de filtrar los reportes por página
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/23
+     * @date 2026/03/23
+     * @param {ReportsList} reportsList Elemento customizado que contiene filas de reportes.
+     * @param {ReportsFilter} reportsFilter Elemento customizado que contiene la paginación.
+     * @param {Event} event Evento que desencadena el filtrado.
+     * @returns 
+     */
     static async filterReportsByPage(reportsList, reportsFilter, event) {
 
         const reportsFooter = this;
@@ -85,8 +117,8 @@ class ActionListReports {
         //Establecer la nueva página
         reportsFooter.setCurrentPage(newPage);
 
-        //Filtrar de nuevo con la página nueva
-        await ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, true, event);
+        //Filtrar de nuevo con la página nueva, con call para setear a reportsFilter como el this
+        ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, true, event);
     }
 }
 

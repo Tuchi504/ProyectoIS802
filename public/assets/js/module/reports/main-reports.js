@@ -60,7 +60,3 @@ reportsFooter.addEventListener("click", ActionListReports.filterReportsByPage.bi
 // reportsList.addEventListener("change", ActionRiskCases.updateActionsButtons.bind(null, createCaseButton, attachToCaseButton));
 // createCaseButton.addEventListener("click", ActionRiskCases.createCase.bind(null, reportsList));
 // attachToCaseButton.addEventListener("click", ActionRiskCases.attachToCase.bind(null, reportsList));
-
-//TODO: Implementar la funcionalidad de los botones y filtros.
-//TODO: Implementar la funcionalidad de paginación.
-//TODO: Implmentar la funcionalidad de vista de reporte individual y sus acciones relacionadas.

@@ -168,9 +168,9 @@ self.addEventListener("sync", event => {
 /**
  * Función que procesa los archivos pendientes de envío
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 3.0
+ * @version 4.0
  * @since 2026/03/14
- * @date 2026/03/20
+ * @date 2026/03/25
  */
 const processFiles = async () => {
 

@@ -65,13 +65,13 @@ class ReportValidator {
      * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn, jose.inestroza@unah.edu.hn
      * @version 2.0
      * @since 2026/02/28
-     * @date 2026/03/05
+     * @date 2026/03/25
      * @param {String} text el nombre del archivo
      * @return {Boolean} Retorna true si la terminacion es la deseada, caso contrario devuelve false
      */
     static aud_format(text="") {
 
-        if(`${text}`.match(/.+\.(mp3|aac|ogg|m4a|wav|amr)$/)){
+        if(`${text}`.match(/.+\.(mp3|aac|ogg|m4a|wav|amr|mp4)$/)){
             
             return true;
         }

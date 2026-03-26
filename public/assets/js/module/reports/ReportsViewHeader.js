@@ -59,6 +59,7 @@ class ReportsViewHeader extends HTMLElement {
 </div>
         `;
 
+        //Se dispara un evento para notificar que el componente de header de reportes ha sido renderizado
         document.dispatchEvent(new CustomEvent("reports-header-rendered", { bubbles: true, composed: true }));
     }
 }

@@ -1,9 +1,9 @@
 /**
  * Clase Navbar que representa la barra de navegación de la SPA.
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
- * @version 3.0
+ * @version 4.0
  * @since 2026/03/13
- * @date 2026/03/23
+ * @date 2026/03/25
  */
 class Navbar extends HTMLElement {
 
@@ -16,6 +16,7 @@ class Navbar extends HTMLElement {
         this.logoutButtonId = this.getAttribute("data-logout-button-id");
         this.apiLogout = this.getAttribute("data-api-url-logout");
 
+        // Si el atributo de modo del navbar es público, se renderiza el navbar público.
         if (navBarMode && navBarMode === "public") {
 
             this.innerHTML = `
@@ -39,12 +40,13 @@ class Navbar extends HTMLElement {
     </div>
 </nav>
             `;
-            
+            // Se agrega el escuchador de eventos para el cambio de rutas para la SPA del componente público del sistema
             this.routeListener = (event) => this.updateActiveState(event.detail.path);
             document.addEventListener("spa-route-changed", this.routeListener);
             
             this.updateActiveState(window.location.pathname);
-        
+
+            // Si el atributo de modo del navbar es privado, se renderiza el navbar privado.
         } else if (navBarMode && navBarMode === "private") {
 
             //TODO: Implementar lógica de renderizado condicional de los enlaces del navbar
@@ -74,6 +76,7 @@ class Navbar extends HTMLElement {
 </nav>
             `;
 
+            // Se agrega el escuchador de eventos para el botón de cerrar sesión.
             if (this.logoutButtonId !== null && this.apiLogout !== null) {
                 const logoutButton = this.querySelector(`#${this.logoutButtonId}`);
 
@@ -111,6 +114,14 @@ class Navbar extends HTMLElement {
         });
     }
 
+    /**
+     * Método que cierra la sesión del usuario.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/25
+     * @date 2026/03/25
+     * @param {string} apiLogout URL de la API para cerrar sesión.
+     */
     async logout(apiLogout) {
 
         try {

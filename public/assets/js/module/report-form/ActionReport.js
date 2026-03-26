@@ -19,51 +19,89 @@ class ActionReport {
     //uuid que se le asigna al reporte y a las evidencias para su manejo en el backend
     static reportUUID;
 
+    /**
+     * Método que se encarga de agregar un tipo de riesgo al arreglo de tipos de riesgo seleccionados
+     * @param {String} riskType Value del checkbox del tipo de riesgo seleccionado
+     */
     static addSelectedRiskType(riskType) {
 
         ActionReport.selectedRiskTypes.push(riskType);
     }
 
+    /**
+     * Método que se encarga de eliminar un tipo de riesgo del arreglo de tipos de riesgo seleccionados
+     * @param {String} riskType Value del checkbox del tipo de riesgo a eliminar
+     */
     static removeSelectedRiskType(riskType) {
 
         ActionReport.selectedRiskTypes.splice(ActionReport.selectedRiskTypes.indexOf(riskType), 1);
     }
 
+    /**
+     * Método que se encarga de obtener el arreglo de tipos de riesgo seleccionados
+     * @returns {Array<String>} Arreglo de tipos de riesgo seleccionados
+     */
     static getSelectedRiskTypes() {
 
         return ActionReport.selectedRiskTypes;
     }
 
+    /**
+     * Método que se encarga de agregar un archivo al arreglo de archivos subidos
+     * @param {File} archive Archivo que subió el empleado al frontend
+     */
     static addUploadedArchive(archive) {
 
         ActionReport.uploadedArchives.push(archive);
     }
 
+    /**
+     * Método que se encarga de eliminar un archivo del arreglo de archivos subidos
+     * @param {File} archive Archivo a eliminar subido por el empleado al frontend
+     */
     static removeUploadedArchive(archive) {
 
         ActionReport.uploadedArchives.splice(ActionReport.uploadedArchives.indexOf(archive), 1);
     }
 
+    /**
+     * Método que se encarga de resetear el arreglo de archivos subidos
+     */
     static resetUploadedArchives() {
 
         ActionReport.uploadedArchives = [];
     }
 
+    /**
+     * Método que se encarga de obtener el arreglo de archivos subidos
+     * @returns {Array<File>} Arreglo de archivos subidos por el empleado al frontend
+     */
     static getUploadedArchives() {
 
         return ActionReport.uploadedArchives;
     }
 
+    /**
+     * Método que se encarga de generar un UUID para el reporte que identifica también a los archivos subidos
+     */
     static setReportUUID() {
 
         ActionReport.reportUUID = crypto.randomUUID();
     }
 
+    /**
+     * Método que se encarga de obtener el UUID del reporte
+     * @returns {String} UUID del reporte
+     */
     static getReportUUID() {
 
         return ActionReport.reportUUID;
     }
 
+    /**
+     * Método que se encarga de obtener la ubicación del empleado
+     * @returns {Promise<Object>} Promesa que contiene la ubicación del empleado, se resuelve si el empleado acepta el permiso y se rechaza si el empleado no acepta el permiso o no tenía el GPS encendido.
+     */
     static getUserLocation = () => {
         return new Promise((resolve, reject) => {
 
@@ -527,12 +565,12 @@ class ActionReport {
     /**
      * Método que se encarga de enviar una evidencia al backend, incluyendo sincronización en background en caso de que el usuario no tenga conexión o el servidor no esté disponible.
      * @author jesus.zepeda@unah.hn
-     * @version 5.0
+     * @version 6.0
      * @since 2026/03/06
-     * @date 2026/03/20
+     * @date 2026/03/25
      * @param {File} archive Archivo que representa una de las evidencias de un reporte. 
-     * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
      * @param {HTMLElement} containerArchives Elemento del formulario donde se muestran los archivos subidos.
+     * @param {ArchiveItemElement} archiveItemElement Elemento customizado de HTML que sirve para visualizar el nombre del archivo subido y su estado de carga.
      * @param {string} checkId Id del elemento HTML con clases Bootstrap que dibuja un símbolo "check" para indicar al usuario que la evidencia se envió correctamente. 
      * @param {string} spinnerId Id del elemento HTML con clases de Bootstrap que dibuja un "spinner" para indicar al usuario que se está enviando la evidencia. 
      * @param {string} savedIconId Id del elemento HTML con clases de de Bootstrap que dibuja un símbolo de "guardado" para indicar al usuario que se guardó la evidencia y que se sincronizará más tarde.
@@ -900,6 +938,15 @@ class ActionReport {
         ActionReport.updateSendReportButton(riskTypesContainer, sendReportButton);
     }
 
+    /**
+     * Método que se encarga de actualizar el estado del botón de enviar reporte.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/20
+     * @date 2026/03/21
+     * @param {HTMLElement} riskTypesContainer Elemento del formulario donde se muestran los tipos de riesgo.
+     * @param {HTMLButtonElement} sendReportButton Boton de enviar el reporte.
+     */
     static updateSendReportButton(riskTypesContainer, sendReportButton) {
         const selectedCheckboxes = [...riskTypesContainer.querySelectorAll('input[type="checkbox"]:checked')];
         const selectedCheckboxesCount = selectedCheckboxes.length;

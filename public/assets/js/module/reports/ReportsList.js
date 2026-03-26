@@ -53,6 +53,7 @@ class ReportsList extends HTMLElement {
 ></reports-footer>
         `;
 
+        //Se dispara un evento para notificar que el componente de lista de reportes ha sido renderizado
         document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
     }
 

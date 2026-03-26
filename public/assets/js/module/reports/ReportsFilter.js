@@ -143,7 +143,6 @@ class ReportsFilter extends HTMLElement {
             return [];
         }
     }
-    
 }
 
 /**

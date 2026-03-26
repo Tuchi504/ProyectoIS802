@@ -2,12 +2,22 @@ import { renderSuccessModal } from "../utils/SuccessModal.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { isTitle, isDescription, isNumericId } from "../utils/validators.js";
 
+/**
+ * Clase que representa una ventana modal en la que se puede crear un caso de riesgo ocupacional
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/24
+ * @date 2026/03/24
+ */
 class CreateCaseModal extends HTMLElement {
 
     constructor() {
         super();
     }
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM
+     */
     async connectedCallback() {
 
         this.modalId = this.getAttribute("data-modal-id");
@@ -87,6 +97,7 @@ class CreateCaseModal extends HTMLElement {
 </div>
         `;
 
+        //Obtener los tipos de riesgo
         const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
         const riskTypesSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
         riskTypes.forEach(riskType => {
@@ -96,6 +107,7 @@ class CreateCaseModal extends HTMLElement {
             riskTypesSelect.appendChild(option);
         });
 
+        //Obtener los tipos de relación
         const relationTypes = await this.getRelationTypes(this.apiUrlCaseTypesRelationGet);
         const relationTypesSelect = this.querySelector(`#${this.relationTypesSelectId}`);
         relationTypes.forEach(relationType => {
@@ -105,17 +117,34 @@ class CreateCaseModal extends HTMLElement {
             relationTypesSelect.appendChild(option);
         });
 
+        //Agregar evento al botón de crear caso
         const createCaseButton = this.querySelector(`#${this.createCaseButtonId}`);
         createCaseButton.addEventListener("click",
             this.createCase.bind(this, createCaseButton)
         );
     }
 
+    /**
+     * Método que establece los reportes seleccionados para crear el caso
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     * @param {Array<number>} reportsIds Arreglo de identificadores de los reportes seleccionados para crear el caso.
+     */
     setCaseReports(reportsIds = []) {
 
         this.caseReportsIds = reportsIds;
     }
 
+    /**
+     * Método que establece la información de la modal
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     * @param {Array<number>} reportsIds Arreglo de identificadores de los reportes seleccionados para crear el caso.
+     */
     async setModalInformation(reportsIds = []) {
 
         this.setCaseReports(reportsIds);
@@ -136,6 +165,15 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que obtiene el catálogo de los tipos de riesgo del backend
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     * @param {string} apiUrlRiskTypesGet URL del API para obtener los tipos de riesgo.
+     * @returns {Promise<Array<Object>>} Arreglo con los tipos de riesgo.
+     */
     async getRiskTypes(apiUrlRiskTypesGet) {
         try {
             const response = await fetch(apiUrlRiskTypesGet);
@@ -161,6 +199,15 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que obtiene el catálogo de los tipos de relación entre casos del backend
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     * @param {string} apiUrlRelationTypesGet URL del API para obtener los tipos de relación.
+     * @returns {Promise<Array<Object>>} Arreglo con los tipos de relación.
+     */
     async getRelationTypes(apiUrlRelationTypesGet) {
         try {
             const response = await fetch(apiUrlRelationTypesGet);
@@ -186,6 +233,14 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que crea un nuevo caso
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     * @param {HTMLButtonElement} createCaseButton Botón que manda a crear el caso.
+     */
     async createCase(createCaseButton) {
 
         //Bloquear el botón de crear caso
@@ -327,6 +382,13 @@ class CreateCaseModal extends HTMLElement {
         createCaseButton.disabled = false;
     }
 
+    /**
+     * Método que limpia todas las propiedades del componente
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/24
+     * @date 2026/03/24
+     */
     clearAllProperties() {
 
         this.caseReportsIds = [];
@@ -351,6 +413,9 @@ class CreateCaseModal extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el elemento customizado de la modal para crear un caso de riesgo ocupacional
+ */
 const registerCreateCaseModal = () => {
     
     customElements.define("create-case-modal", CreateCaseModal);

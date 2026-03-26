@@ -1,5 +1,15 @@
+/**
+ * Clase que representa una evidencia de un reporte de riesgo ocupacional (elemento customizado)
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/03/23
+ * @date 2026/03/24
+ */
 class EvidenceReport extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM
+     */
     connectedCallback() {
         this.id = this.getAttribute("data-evidence-id");
         this.url = this.getAttribute("data-evidence-url");
@@ -10,9 +20,12 @@ class EvidenceReport extends HTMLElement {
         this.discardEvidenceButtonId = this.getAttribute("data-discard-evidence-button-id");
         this.discardEvidenceIsLocked = this.getAttribute("data-discard-evidence-is-locked");
 
+        //Establecer el elemento multimedia de la evidencia
         this.setMediaElement();
+        //Establecer el badge de estado de la evidencia
         this.setStateBadge();
 
+        //Establecer el botón de ubicación en el mapa que permite ir a la ubicación donde se tomó o se subió la evidencia
         let locationButtonHTML = "";
         if (this.latitude && this.latitude !== "null" && this.longitude && this.longitude !== "null") {
             locationButtonHTML = `<a href="https://maps.google.com/?q=${this.latitude},${this.longitude}" target="_blank" class="btn btn-sm btn-outline-primary" title="Ver ubicación en mapa"><i class="bi bi-geo-alt"></i> Mapa</a>`;
@@ -36,6 +49,13 @@ class EvidenceReport extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que establece el elemento multimedia de la evidencia
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/23
+     * @date 2026/03/24
+     */
     setMediaElement() {
         if (this.mimeType.startsWith("image/")) {
             this.mediaElement = document.createElement("a");
@@ -66,6 +86,13 @@ class EvidenceReport extends HTMLElement {
         }
     }
 
+    /**
+     * Método que establece el badge de estado de la evidencia
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/23
+     * @date 2026/03/23
+     */
     setStateBadge() {
 
         if (this.state === "Válida") {
@@ -87,6 +114,7 @@ class EvidenceReport extends HTMLElement {
         }
     }
 
+    //Getters y setters de los atributos de la clase (de la evidencia)
     setId(id) {
         this.id = id;
     }
@@ -136,6 +164,13 @@ class EvidenceReport extends HTMLElement {
     }
 }
 
+/**
+ * Método que registra el elemento customizado EvidenceReport en el DOM
+ * @author jesus.zepeda@unah.hn
+ * @version 1.0
+ * @since 2026/03/23
+ * @date 2026/03/23
+ */
 const registerEvidenceReport = () => {
     
     customElements.define("evidence-report", EvidenceReport);
