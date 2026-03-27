@@ -59,7 +59,29 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                 </div>
             </div>
         </div>
-    
+        
+        <div class="modal fade" id="modifyUsers" tabindex="-1" aria-labelledby="exampleModifyUsers" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="titleUser"></h1>
+                    <h3 class="modal-title fs-6" id="idUser"></h3>
+                </div>
+
+                <change-roles 
+                    role-data-url="../api/roles/get/index.php">
+                </change-roles>
+
+                <div class="modal-footer">
+                    <button id="cancelEdit" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar Modificación</button>
+                    <button id="applyEdit" type="button" class="btn btn-primary">Aplicar cambios</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+
+
     <script type="module" src="../assets/js/module/admin-user/main-admin.js"></script>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     </body>
