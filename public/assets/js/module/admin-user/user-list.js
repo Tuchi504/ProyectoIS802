@@ -40,17 +40,17 @@ const userListGeneration = async (url) => {
         let state = Elem.state.toLowerCase(Elem.state);
         let userBox = 
         `
-            <a href="" class="list-group-item list-group-item-action">
+            <button class="list-group-item list-group-item-action">
 
                 <div class="d-flex w-100 justify-content-between">
-                    <h5 class="mb-1">${Elem.first_name} ${Elem.middle_name} ${Elem.last_name} ${Elem.second_last}</h5>
+                    <h5 class="mb-1" id="containerUserFullName">${Elem.first_name} ${Elem.middle_name} ${Elem.last_name} ${Elem.second_last}</h5>
                     <small>${Elem.email}</small>
                 </div>
 
                 <p class="mb-1">Tiene los roles: ${Elem.roles}</p>
-                <small>Con <b>ID ${Elem.id}</b> y estado <${state}"</small>
+                <small>Con <b>ID</b> <b id="containerIdUser">${Elem.id}</b> y estado <${state}"</small>
 
-            </a>
+            </button>
         `
 
         result = result.concat(userBox);

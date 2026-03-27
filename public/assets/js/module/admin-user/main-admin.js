@@ -2,10 +2,18 @@ import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData
 import { registerNavbar } from "../utils/Navbar.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { renderUserContainer } from './user-container.js';
+import {registerModifyUsers} from './modify-users.js';
+import ActionAdminUser from './Action-admin-user.js';
+
+registerModifyUsers();
 
 const main = async () => {
     await renderUserContainer();
     await renderRegisterUserForm();
+
+    const listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+
+    const modalRoles = document.getElementById('modifyUsers');
 
     const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();
     const apiURL = form.getAttribute("data-api-url");
@@ -29,6 +37,16 @@ const main = async () => {
             }
         });
     });
+
+    if(listOfUsers){
+        listOfUsers.forEach(item => {
+        item.addEventListener("click", (event) => {
+                ActionAdminUser.changeModal(modalRoles,event)
+            })
+        });
+    }
+    
+
 };
 
 main();
