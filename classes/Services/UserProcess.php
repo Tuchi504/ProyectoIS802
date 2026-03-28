@@ -145,4 +145,20 @@ class UserProcess {
             ];
         }
     }
+
+    public function getUserByID(string $id){
+        try {
+            $idUser = (int)$id;
+
+            if ($idUser <= 0) {
+                return Response::errorMessage(false, "El ID de usuario proporcionado no es válido.");
+            }
+
+            return $this->userDao->getUserByID($idUser);
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
 }

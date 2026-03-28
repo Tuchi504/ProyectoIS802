@@ -114,4 +114,18 @@ class UserController {
            echo Response::errorMethod();
         }  
     }
+
+    public function getUserByID($id){
+        header("Content-Type: application/json");
+        if(!empty($id)){
+
+            $result = $this->userProcces->getUserByID($id);
+            echo json_encode($result);
+
+        }else{
+            echo json_encode(["status"=>false,"message"=>"ID vacio o invalido"]);
+        }
+
+    }
+
 }
