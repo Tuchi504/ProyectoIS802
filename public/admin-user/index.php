@@ -53,7 +53,7 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
         <div class="modal fade" id="modifyUsers" tabindex="-1" aria-labelledby="exampleModifyUsers" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header flex-column align-items-start">
                     <h1 class="modal-title fs-5" id="titleUser"></h1>
                     <h3 class="modal-title fs-6" id="idUser"></h3>
                 </div>
