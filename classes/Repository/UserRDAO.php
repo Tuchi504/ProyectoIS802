@@ -214,44 +214,34 @@ class UserRDAO {
         }
     }
 
-    public function getUserByID(int $id): array{
+    public function getUserByID(int $id): array {
         $connection = null;
-        $query = "SELECT 
-                u.ID_USER, 
-                CONCAT_WS(' ', u.FIRST_NAME, u.MIDDLE_NAME, u.LAST_NAME, u.SECOND_LAST_NAME) AS FULL_NAME,
-                GROUP_CONCAT(r.NAME SEPARATOR ',') AS ROLES
-              FROM db_auth.USER u
-              INNER JOIN db_auth.USER_ROLE ur ON u.ID_USER = ur.ID_USER
-              INNER JOIN db_auth.ROLE r ON ur.ID_ROLE = r.ID_ROLE
-              WHERE u.ID_USER = ?
-              GROUP BY u.ID_USER";
+        $sp = "CALL db_auth.SP_GET_USER_BY_ID(?)";
 
         try {
             $connection = $this->con->getConnection();
-            $queryJob = $connection->prepare($query);
-            $queryJob->bind_param("i",$id);
-            $queryJob->execute();
-            $result = $queryJob->get_result()->fetch_assoc();
+            $result = $connection->execute_query($sp, [$id]);       
 
-            if ($result) {
-                if ($result) {
-                    return [
-                "status" => true,
-                "data" => [
-                    "id"        => $result["ID_USER"],
-                    "full_name" => $result["FULL_NAME"],
-                    "roles"     => $result["ROLES"]
+            foreach ($result as $row) {
+
+                return [
+                    "status" => true,
+                    "data" => [
+                        "id"        => $row["ID_USER"], 
+                        "full_name" => $row["FULL_NAME"],
+                        "roles"     => $row["ROLES"]
                     ]
                 ];
             }
-
-            }
+            
             return ["status" => false, "message" => "Usuario no encontrado"];
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error: " . $e->getMessage());
         } finally {
-            if ($connection) $connection->close();
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
         }
     }
 
