@@ -146,7 +146,11 @@ class UserProcess {
         }
     }
 
-    public function getUserByID(string $id){
+    /**
+     * Recupera la información del usuario.
+     * @return array Datos del usuario.
+     */
+    public function getUserByID(string $id): array{
         try {
             $idUser = (int)$id;
 
@@ -157,6 +161,27 @@ class UserProcess {
             return $this->userDao->getUserByID($idUser);
 
         } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Actualiza los roles de un usuario.
+     * @return array Devuelve una descripción de la transacción finalizada.
+     */
+    public function updateUserRoles(string $id, array $roles): array{
+        try{
+
+            $idUser = (int)$id;
+
+            foreach($roles as &$role){ 
+                $role = (int)$role;
+            }
+            unset($role);
+
+            return $this->userDao->updateUserRoles($idUser,$roles);
+
+        }catch(Throwable $e){
             return Response::errorMessage(false, "Error " . $e->getMessage());
         }
     }

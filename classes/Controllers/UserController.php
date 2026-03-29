@@ -115,6 +115,11 @@ class UserController {
         }  
     }
 
+    /**
+     * Método para obtener la infomrmación de un usuario por su id.
+     * @version 1.0
+     * @date 2026/03/27
+     */
     public function getUserByID($id){
         header("Content-Type: application/json");
         if(!empty($id)){
@@ -125,6 +130,30 @@ class UserController {
         }else{
             echo json_encode(["status"=>false,"message"=>"ID vacio o invalido"]);
         }
+
+    }
+
+    /**
+     * Método que se encarga de actualizar los roles de un usuario.
+     * @version 1.0
+     * @date 2026/03/28
+     */
+    public function updateUserRoles(){
+        header("Content-Type: application/json");
+        if($_SERVER['REQUEST_METHOD'] == 'POST'){
+            $json = file_get_contents('php://input');
+            $data = json_decode($json,true);
+
+            if($data['id_user'] && $data['roles']){
+                $result = $this->userProcces->updateUserRoles($data['id_user'],$data['roles']);
+                echo json_encode($result);
+            }else{
+                echo json_encode(["status" => false, "message" => "Datos incompletos"]);
+            }
+        }else{
+            echo Response::errorMethod();
+        }
+
 
     }
 

@@ -214,6 +214,11 @@ class UserRDAO {
         }
     }
 
+    /**
+     * Obtiene de la BD la información del usuario.
+     * @version 1.0
+     * @return array informacion del usuario.
+     */
     public function getUserByID(int $id): array {
         $connection = null;
         $sp = "CALL db_auth.SP_GET_USER_BY_ID(?)";
@@ -244,5 +249,53 @@ class UserRDAO {
             }
         }
     }
+
+    /**
+     * Se encarga de actualizar los roles de un usuario, asegurandose que no quede un rol huerfano en la base.
+     * @version 1.0
+     * @return array información de como finalizó la transacción de actualización de roles.
+     */
+    public function updateUserRoles(int $idUser,array $roles): array{
+
+        $connection = null;
+
+        try {
+            $connection = $this->con->getConnection();
+            $connection->begin_transaction();
+
+            $spDelete = "CALL db_auth.SP_DELETE_USER_ROLES(?)";
+            $connection->execute_query($spDelete, [$idUser]);
+
+            $spInsert = "CALL db_auth.SP_ADD_USER_ROLE(?, ?)";
+            $stmt = $connection->prepare($spInsert);
+
+            foreach ($roles as $idRole) {
+                $stmt->bind_param("ii", $idUser, $idRole);
+                $stmt->execute();
+            }
+
+            $spCheck = "CALL db_auth.SP_CHECK_EMPTY_ROLES()";
+            $checkResult = $connection->execute_query($spCheck);
+
+            if($checkResult->num_rows > 0){
+                $connection->rollback();
+                return ["status" => false, "message"=> "No se pudieron actualizar los roles debido a que eso involucraría que un rol se quedara sin un usuario asignado."];
+            }
+
+            $connection->commit();
+            return ["status" => true, "message" => "Roles actualizados correctamente."];
+
+        } catch (Throwable $e) {
+            if ($connection) {
+                $connection->rollback();
+            };
+            return Response::errorMessage(false, "Error al actualizar: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+        
+    }   
 
 }
