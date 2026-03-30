@@ -73,11 +73,10 @@ class UserController {
      * @version 1.1
      * @date 2026/03/14
      */
-    public function deleteUser() {
+    public function deleteUser(string $id) {
         header("Content-Type: application/json");
         if ($_SERVER["REQUEST_METHOD"] == 'DELETE') {
-            $idUser = $_GET["id"];
-            $result = $this->userProcces->deleteUser($idUser);
+            $result = $this->userProcces->deleteUser($id);
             echo json_encode($result);
             
         } else {

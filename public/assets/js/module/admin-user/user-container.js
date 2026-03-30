@@ -18,7 +18,7 @@ class UserContainer extends HTMLElement {
         const users = await userListGeneration(apiURL);
         this.dispatchEvent(new CustomEvent('ready'));
 
-        this.outerHTML = `
+        this.innerHTML = `
         <div id="user-container" class="container container-fluid bg-light rounded border border-2 py-2">
 
                     <div class="list-group">
@@ -28,6 +28,11 @@ class UserContainer extends HTMLElement {
         `
     }
 };
+
+if (!customElements.get("user-container")) {
+    customElements.define("user-container", UserContainer);
+}
+
 
 /** 
  * Define el elemento personalizado HTML. 
@@ -40,7 +45,6 @@ class UserContainer extends HTMLElement {
 
 async function renderUserContainer() {
 
-    customElements.define("user-container", UserContainer);
     return customElements.whenDefined("user-container");/*
             .then(() => {
             const usrcontnr = document.querySelector("user-container");

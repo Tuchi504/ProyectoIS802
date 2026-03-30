@@ -258,32 +258,21 @@ class UserRDAO {
     public function updateUserRoles(int $idUser,array $roles): array{
 
         $connection = null;
+        $rolesString = implode(',', $roles);
 
         try {
             $connection = $this->con->getConnection();
-            $connection->begin_transaction();
+            
+            $query = "CALL db_auth.SP_UPDATE_USER_ROLES(?, ?, @p_status, @p_message)";
+            $stmt = $connection->prepare($query);
+            $stmt->bind_param("is", $idUser, $rolesString);
+            $stmt->execute();
+            $result = $connection->query("SELECT @p_status AS status, @p_message AS message")->fetch_assoc();
 
-            $spDelete = "CALL db_auth.SP_DELETE_USER_ROLES(?)";
-            $connection->execute_query($spDelete, [$idUser]);
-
-            $spInsert = "CALL db_auth.SP_ADD_USER_ROLE(?, ?)";
-            $stmt = $connection->prepare($spInsert);
-
-            foreach ($roles as $idRole) {
-                $stmt->bind_param("ii", $idUser, $idRole);
-                $stmt->execute();
-            }
-
-            $spCheck = "CALL db_auth.SP_CHECK_EMPTY_ROLES()";
-            $checkResult = $connection->execute_query($spCheck);
-
-            if($checkResult->num_rows > 0){
-                $connection->rollback();
-                return ["status" => false, "message"=> "No se pudieron actualizar los roles debido a que eso involucraría que un rol se quedara sin un usuario asignado."];
-            }
-
-            $connection->commit();
-            return ["status" => true, "message" => "Roles actualizados correctamente."];
+            return [
+                "status"  => (bool)$result['status'],
+                "message" => $result['message']
+            ];
 
         } catch (Throwable $e) {
             if ($connection) {

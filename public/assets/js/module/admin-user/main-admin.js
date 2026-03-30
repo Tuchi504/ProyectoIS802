@@ -11,11 +11,16 @@ const main = async () => {
     await renderUserContainer();
     await renderRegisterUserForm();
 
+    const confirmationButton = document.getElementById('confirmationButton');
+
+    const UserContainer = document.getElementById('user-container');
+
     const sendChangesButton = document.getElementById('applyEdit');
 
     const listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
 
     let modalRoles = document.getElementById('modifyUsers');
+    const modalSuccess = document.getElementById('modalSuccess');
 
     const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();
     const apiURL = form.getAttribute("data-api-url");
@@ -50,7 +55,7 @@ const main = async () => {
     
     if(sendChangesButton){
         sendChangesButton.addEventListener("click", () =>{
-            ActionAdminUser.sendChanges(modalRoles);
+            ActionAdminUser.sendChanges(modalRoles,modalSuccess,UserContainer);
         });
     }
 
@@ -58,12 +63,18 @@ const main = async () => {
         modalRoles.addEventListener("hidden.bs.modal",(event)=>{
             const button = event.currentTarget._relatedButton;
 
-            button.classList.remove('disabled');
-
-            event.currentTarget._relatedButton = null;
+            if(button){
+                button.classList.remove('disabled');
+                event.currentTarget._relatedButton = null;
+            }
         });
     }
 
+    if(confirmationButton){
+        confirmationButton.addEventListener("click",()=>{
+            ActionAdminUser.deactivateUser();
+        });
+    }
 };
 
 main();
