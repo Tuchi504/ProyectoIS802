@@ -41,13 +41,7 @@ class UserContainer extends HTMLElement {
 async function renderUserContainer() {
 
     customElements.define("user-container", UserContainer);
-    return customElements.whenDefined("user-container");/*
-            .then(() => {
-            const usrcontnr = document.querySelector("user-container");
-            return new Promise(resolve => {
-                usrcontnr.addEventListener('ready', resolve, {once:true});
-            });
-        });*/
+    return customElements.whenDefined("user-container");
 };
 
 export {renderUserContainer};

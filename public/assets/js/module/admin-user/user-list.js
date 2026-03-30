@@ -48,7 +48,7 @@ const userListGeneration = async (url) => {
                 </div>
 
                 <p class="mb-1">Tiene los roles: ${Elem.roles}</p>
-                <small>Con <b>ID</b> <b id="containerIdUser">${Elem.id}</b> y estado <${state}"</small>
+                <small>Con <b>ID</b> <b id="containerIdUser">${Elem.id}</b> y estado "${state}"</small>
 
             </button>
         `
