@@ -3,6 +3,7 @@ include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Utils/S3Connection.php";
+include_once __DIR__."/../Config/Configurations.php";
 
 /**
  * Clase de servicio que gestiona la lógica de negocio para la creación, consulta y filtrado de reportes anónimos.
@@ -88,11 +89,7 @@ class ReportProcces{
         foreach ($report['evidences'] as &$evidencia) {
             
             if (!empty($evidencia["urlS3"])) {
-                $result = $this->s3->getEvidence($evidencia["urlS3"], '1 hour');
-                
-                if($result["status"]){
-                    $evidencia["url"] = $result["url"];
-                }
+                $evidencia["url"] = $this->getUrl($evidencia["urlS3"]);
             }
             
             unset($evidencia["urlS3"]);
@@ -111,7 +108,7 @@ class ReportProcces{
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
      public function getReports(int $page,?string $riskType,?int $stateId, ?string $start , ?string $end) : array {
-        $limitReports = 10;
+        $limitReports = Configurations::ITEMS_PER_PAGE;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
             return Response::errorMessage(false,"Número de pagina incorrecto");
@@ -148,6 +145,12 @@ class ReportProcces{
      */
     public function getStatesReport() : array {
         return $this->reporteDAO->getStatesReport();
+    }
+
+    public function getUrl(string $path) : string {
+        $token = base64_encode($path);
+        return "/reports/ViewEvidence.php?file=".urlencode($token);
+        
     }
 
 }

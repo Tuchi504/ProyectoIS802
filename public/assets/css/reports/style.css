@@ -277,7 +277,7 @@ reports-list {
     border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.pagination-reports .page-link {
+.pagination .page-link {
     font-size: 0.8rem;
     padding: 0.3rem 0.6rem;
     border-color: rgba(0, 0, 0, 0.08);
@@ -286,13 +286,13 @@ reports-list {
     transition: all 0.2s ease;
 }
 
-.pagination-reports .page-link:hover {
+.pagination .page-link:hover {
     background: rgba(59, 130, 246, 0.1);
     border-color: #3b82f6;
     color: #3b82f6;
 }
 
-.pagination-reports .page-item.active .page-link {
+.pagination .page-item.active .page-link {
     background: #3b82f6;
     border-color: #3b82f6;
     color: #fff;

@@ -125,4 +125,68 @@ class S3ConnectionService {
             return Response::errorMessage(false, "Error al generar acceso: ".$e->getMessage());
         }
     }
+
+    public function loadEvidence(string $path) {
+
+        try {
+            
+            while (ob_get_level() > 0) ob_end_clean();
+
+            $rangeHeader = $_SERVER['HTTP_RANGE'] ?? null;
+            $params = [
+                'Bucket' => $this->bucketName,
+                'Key'    => $path
+            ];
+            
+            if(str_contains($path,"pdf")){
+                $params['ResponseContentType'] = 'application/pdf';
+                $params['ResponseContentDisposition'] = 'inline' ;
+            }
+            $isPDF = str_contains($path,"document");
+            if ($rangeHeader && !$isPDF) {
+                $params['Range'] = $rangeHeader;
+            }
+
+            $result = $this->s3Client->getObject($params);
+
+            $size = $result['ContentLength'];
+            $type = $result['ContentType'];
+            $body = $result['Body'];
+
+            if ( str_contains($path, ".docx")) {
+                $fileName = basename($path);
+                header("Content-Disposition: attachment; filename=\"$fileName\"");
+            } else {
+                header("Content-Disposition: inline");
+            }
+            
+            if ($rangeHeader) {
+                header('HTTP/1.1 206 Partial Content');
+                header("Content-Range: ".$result['ContentRange']);
+            } else {
+                header('HTTP/1.1 200 OK');
+            }
+
+            header("Content-Type: ".$type);
+            header("Content-Length: ".$size);
+            header("Accept-Ranges: bytes");
+            
+            header("X-Accel-Buffering: no"); 
+            header("Content-Encoding: none"); 
+            header("Connection: close");
+
+            $evidence = $body->detach(); 
+            if (is_resource($evidence)) {
+                fpassthru($evidence); 
+                fclose($evidence);
+            }
+            exit;
+
+        } catch (Throwable $e) {
+                header("HTTP/1.1 500 Internal Server Error");
+                echo($e->getMessage());
+
+            exit();
+        }
+    }
 }

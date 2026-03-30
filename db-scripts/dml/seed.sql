@@ -11,7 +11,7 @@ INSERT INTO db_auth.ROLE (NAME) VALUES ('Revisor de reportes anónimos');
 INSERT INTO db_auth.ROLE (NAME) VALUES ('Analista de casos');
 INSERT INTO db_auth.ROLE (NAME) VALUES ('Analista de estadísticas');
 INSERT INTO db_auth.ROLE (NAME) VALUES ('Auditor del sistema');
--- tabla permissions
+-- tabla permission
 INSERT INTO db_auth.PERMISSION (NAME) VALUES ('Registrar usuarios');
 INSERT INTO db_auth.PERMISSION (NAME) VALUES ('Ver usuarios');
 INSERT INTO db_auth.PERMISSION (NAME) VALUES ('Editar usuarios');
@@ -50,6 +50,16 @@ INSERT INTO db_auth.ROLE_PERMISSION VALUES (4,15);
 INSERT INTO db_auth.ROLE_PERMISSION VALUES (4,16);
 INSERT INTO db_auth.ROLE_PERMISSION VALUES (5,17);
 INSERT INTO db_auth.ROLE_PERMISSION VALUES (5,18);
+-- tabla commission_positions
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Presidente Patronal');
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Presidente Sindical');
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Secretario Patronal');
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Secretario Sindical');
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Vocal Patronal');
+INSERT INTO db_auth.COMMISSION_POSITIONS (NAME) VALUES ('Vocal Sindical');
+-- tabla member_type
+INSERT INTO db_auth.MEMBER_TYPE (NAME) VALUES ('Propietario');
+INSERT INTO db_auth.MEMBER_TYPE (NAME) VALUES ('Suplente');
 -- schema db_reporting
 USE db_reporting;
 -- tabla report_state
@@ -69,6 +79,7 @@ INSERT INTO db_reporting.RISK_TYPE (NAME) VALUES ('Ergonómico');
 INSERT INTO db_reporting.EVIDENCE_STATE (NAME) VALUES ('En espera');
 INSERT INTO db_reporting.EVIDENCE_STATE (NAME) VALUES ('Válida');
 INSERT INTO db_reporting.EVIDENCE_STATE (NAME) VALUES ('Descartada');
+INSERT INTO db_reporting.EVIDENCE_STATE (NAME) VALUES ('Descartada por reportante');
 -- schema db_case_tracking
 USE db_case_tracking;
 -- tabla urgency_level
@@ -76,10 +87,11 @@ INSERT INTO db_case_tracking.URGENCY_LEVEL (NAME) VALUES ('Alto');
 INSERT INTO db_case_tracking.URGENCY_LEVEL (NAME) VALUES ('Medio');
 INSERT INTO db_case_tracking.URGENCY_LEVEL (NAME) VALUES ('Bajo');
 -- tabla case_state
-INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Pendiente');
-INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('En proceso de solución');
+INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Nuevo');
+INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Abierto');
+INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('En proceso');
 INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Solucionado');
-INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Cerrado');
+INSERT INTO db_case_tracking.CASE_STATE (NAME) VALUES ('Anulado');
 -- tabla type_relation
 INSERT INTO db_case_tracking.TYPE_RELATION (NAME) VALUES ('Reincidencia');
 INSERT INTO db_case_tracking.TYPE_RELATION (NAME) VALUES ('Consecuencia');

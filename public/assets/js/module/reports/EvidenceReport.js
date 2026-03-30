@@ -107,7 +107,7 @@ class EvidenceReport extends HTMLElement {
             this.stateBadge = document.createElement("span");
             this.stateBadge.classList.add("badge", "bg-danger");
             this.stateBadge.textContent = this.state;
-        } else if (this.state === "Eliminada por el reportante") {
+        } else if (this.state === "Eliminada por reportante") {
             this.stateBadge = document.createElement("span");
             this.stateBadge.classList.add("badge", "bg-secondary");
             this.stateBadge.textContent = this.state;
