@@ -87,6 +87,7 @@ class ReportRow extends HTMLElement {
 
             viewReportModal.setAttribute("data-modal-id", "view-report-modal");
             viewReportModal.setAttribute("data-modal-title-id", "view-report-modal-title");
+            viewReportModal.setAttribute("data-report-in-review-alert-id", "report-in-review-alert");
             viewReportModal.setAttribute("data-description-textarea-id", "report-description-textarea");
             viewReportModal.setAttribute("data-evidences-container-id", "report-evidences-container");
             viewReportModal.setAttribute("data-advanced-info-accordion-id", "report-advanced-info-accordion");
@@ -99,6 +100,7 @@ class ReportRow extends HTMLElement {
             viewReportModal.setAttribute("data-create-case-button-id", "create-case-button-modal");
             viewReportModal.setAttribute("data-create-case-modal-id", "create-case-modal");
             viewReportModal.setAttribute("data-api-url-report-evidences-get", "/api/report-evidences/get/");
+            viewReportModal.setAttribute("data-api-url-unlock-report", "/api/reports/post/unlock/");
 
             document.body.appendChild(viewReportModal);
 
@@ -116,8 +118,11 @@ class ReportRow extends HTMLElement {
 
             //Listener para cuando se cierra la modal de ver reporte
             viewReportModal.addEventListener("hidden.bs.modal", () => {
-                //Si no se está yendo a otra modal, se elimina la modal de ver reporte
+                //Si no se está yendo a otra modal, se elimina la modal de ver reporte y se envía petición para desbloquear el reporte
                 if (!isTransitioning) {
+                    //Envía petición para desbloquear el reporte
+                    viewReportModal.unlockReport();
+                    //Elimina la modal de ver reporte
                     viewReportModal.remove();
                 }
             });
