@@ -1,4 +1,4 @@
-import { LoginValidator } from "../login/LoginValidator.js";
+import { RegisterValidator } from "./RegisterValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { roleCheckboxGeneration } from "./role-form.js";
 // import { handleLoginResponse } from "../login-response-handler.js";
@@ -131,43 +131,6 @@ const getRegistrationFormData = () => {
  */
 const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname, roles) => {
     
-    // Pendiente: validaciones de nombres y apellidos (recuerde que mname y ssname pueden ser nulos)
-    // Considerar cambiar nombre de clase "LoginValidator"
-    LoginValidator.sanitizeInput(emailInput);
-    LoginValidator.sanitizeInput(fname);
-    LoginValidator.sanitizeInput(mname);
-    LoginValidator.sanitizeInput(sname);
-    LoginValidator.sanitizeInput(ssname);
-    
-    // Bastante de este código se comparte con "PushLoginButton". ¿Será adecuado unir eso en una sola función?
-    const errores = [];
-
-    if (!LoginValidator.isEmail(emailInput.value)) {
-        errores.push("El correo electrónico no es válido.");
-        emailInput.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(passwordInput.value)) {
-        errores.push("La contraseña no puede estar vacía.");
-        passwordInput.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(fname.value)) {
-        errores.push("El primer nombre no puede estar vacío.");
-        fname.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(sname.value)) {
-        errores.push("El primer apellido no puede estar vacío.");
-        sname.classList.add("is-invalid");
-    }
-
-    if (errores.length > 0) {
-
-        renderErrorToast(errores.join("<br>"));
-        return;
-    }
-
     let chosenRoles = [];
     for (let elem of roles) {
         if (elem.checked === true) {
@@ -176,6 +139,23 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         }
     }
     chosenRoles = chosenRoles.join(",");
+    let errores = [];
+
+    if (chosenRoles.length === 0) {
+        errores.push("Necesita seleccionar al menos un rol para el usuario.");
+    }
+
+    const validation = RegisterValidator.validateData(emailInput, passwordInput, fname, mname, sname, ssname);
+    let [validationResult, validationErrors] = [validation.data, validation.errors];
+    errores.push(...validationErrors);
+
+    if (errores.length > 0) {
+
+        renderErrorToast(errores.join("<br>"));
+        return;
+    }
+
+    [emailInput, passwordInput, fname, mname, sname, ssname] = validationResult;
 
     const data = {
         email: emailInput.value,
@@ -199,6 +179,7 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
             }
         );
         console.log(response);
+        
         // Crear clase para respuestas de registro, o fusionarlas
         //handleLoginResponse(response);
 
