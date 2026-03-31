@@ -217,9 +217,11 @@ class DiscardResourceModal extends HTMLElement {
         archiveElement.setAttribute("data-icon-class", iconClass);
         archiveElement.setAttribute("data-delete-evidence-button-id", `delete-evidence-button-${this.evidences.length}`);
 
-        this.querySelector(`#${this.evidencesContainerId}`).appendChild(archiveElement);
+        const evidencesContainer = this.querySelector(`#${this.evidencesContainerId}`);
+        evidencesContainer.appendChild(archiveElement);
 
         const deleteEvidenceButton = this.querySelector(`#delete-evidence-button-${this.evidences.length}`);
+        deleteEvidenceButton.disabled = false;
         deleteEvidenceButton.addEventListener("click", () => {
             this.removeEvidence(file);
             archiveElement.remove();
@@ -273,7 +275,7 @@ Descartando...
         //Envío de datos
         try {
             const response = await fetch(
-                `${this.apiUrlDiscardResource}`,
+                `${this.apiUrlDiscardResource}${this.resourceId}`,
                 {
                     method: "POST",
                     body: formData

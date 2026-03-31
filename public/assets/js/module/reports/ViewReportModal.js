@@ -206,7 +206,14 @@ class ViewReportModal extends HTMLElement {
         apiURL.searchParams.append("idReport", this.reportRow.getReportId());
         await this.setReportInformation(apiURL);
 
-        let isReportBlocked = this.report.getLockedByUserId() && this.report.getLockedByUserName() && this.report.getLockedAt();
+        const lockedByUserId = this.report.getLockedByUserId();
+        const lockedByUserName = this.report.getLockedByUserName();
+        const lockedAt = this.report.getLockedAt();
+
+        let isReportBlocked = false;
+        if (lockedByUserId !== null && lockedByUserName !== null && lockedAt !== null) {
+            isReportBlocked = true;
+        }
 
         const titleElement = this.querySelector(`#${this.modalTitleId}`);
         titleElement.innerHTML = `<span>Reporte #${this.report.getReportId()}</span> <span class="text-muted fs-6 fw-normal ms-sm-2 border-sm-start ps-sm-2 d-block d-sm-inline">${this.report.getCreatedDate()}</span> <span class="badge ${this.reportRow.getReportStateBadge(this.report.getReportState())} align-middle ms-sm-2">${this.report.getReportState()}</span>`;
@@ -295,6 +302,7 @@ class ViewReportModal extends HTMLElement {
             const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado" || isReportBlocked || evidences.length === 1);
             evidenceReport.setAttribute("data-discard-evidence-is-locked", discardEvidenceIsLocked);
 
+            console.log("Evidencia bloqueada?", discardEvidenceIsLocked);
             evidencesContainer.appendChild(evidenceReport);
 
             if (!discardEvidenceIsLocked && evidence.state !== "Descartada") {
