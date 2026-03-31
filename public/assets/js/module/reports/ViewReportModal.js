@@ -315,7 +315,7 @@ class ViewReportModal extends HTMLElement {
             const response = await fetch(
                 `${this.apiUrlUnlockReport}${this.report.getReportId()}`,
                 {
-                    method: "PUT"
+                    method: "POST"
                 }
             );
 

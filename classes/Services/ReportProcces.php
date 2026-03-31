@@ -85,7 +85,11 @@ class ReportProcces{
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
         $id = (int)$id;
-        $report= $this->reporteDAO->getReportEvidence($id);
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $idUser = (int)$_SESSION["ID_USER"];
+        $report= $this->reporteDAO->getReportEvidence($id,$idUser);
         foreach ($report['evidences'] as &$evidencia) {
             
             if (!empty($evidencia["urlS3"])) {
@@ -151,6 +155,23 @@ class ReportProcces{
         $token = base64_encode($path);
         return "/reports/ViewEvidence.php?file=".urlencode($token);
         
+    }
+    
+
+    /**
+     * Desbloquea un reporte cuado un revisor deja de revisarlo
+     * @version 1.0
+     * @since 2026/03/30
+     * @return array contiene un estado y mensaje si se realizon con éxito o no.
+     */
+    public function unlockReport(string $idReport) : array {
+        
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $idUser = (int)$_SESSION["ID_USER"];
+
+        return $this->reporteDAO->unlockReport((int)$idReport,$idUser);
     }
 
 }
