@@ -1,5 +1,5 @@
 /**
- * Clase que se encarga de validar el campo de descripcion del reporte asi como identificar los tipos de archivos que suba el empleado
+ * Clase que se encarga de validar el campo de descripción del reporte así como identificar los tipos de archivos que suba el empleado
  * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn, jose.inestroza@unah.edu.hn
  * @version 2.0
  * @since 2026/02/28
@@ -14,7 +14,7 @@ class ReportValidator {
      * @since 2026/03/05
      * @date 2026/03/05
      * @param {String} text el nombre del archivo
-     * @return {Boolean} Retorna true si la terminacion es la deseada, caso contrario devuelve false
+     * @return {Boolean} Retorna true si la terminación es la deseada, caso contrario devuelve false
      */
     static file_format(text="") {
 
@@ -32,7 +32,7 @@ class ReportValidator {
      * @since 2026/02/28
      * @date 2026/03/05
      * @param {String} text el nombre del archivo
-     * @return {Boolean} Retorna true si la terminacion es la deseada, caso contrario devuelve false
+     * @return {Boolean} Retorna true si la terminación es la deseada, caso contrario devuelve false
      */
     static img_format(text="") {
 
@@ -49,7 +49,7 @@ class ReportValidator {
      * @since 2026/02/28
      * @date 2026/03/05
      * @param {String} text el nombre del archivo
-     * @return {Boolean} Retorna true si la terminacion es la deseada, caso contrario devuelve false
+     * @return {Boolean} Retorna true si la terminación es la deseada, caso contrario devuelve false
      */
     static vid_format(text="") {
 
@@ -67,7 +67,7 @@ class ReportValidator {
      * @since 2026/02/28
      * @date 2026/03/25
      * @param {String} text el nombre del archivo
-     * @return {Boolean} Retorna true si la terminacion es la deseada, caso contrario devuelve false
+     * @return {Boolean} Retorna true si la terminación es la deseada, caso contrario devuelve false
      */
     static aud_format(text="") {
 

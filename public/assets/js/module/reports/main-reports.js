@@ -8,6 +8,7 @@ import { registerReportsFooter } from "./ReportsFooter.js";
 import { registerViewReportModal } from "./ViewReportModal.js";
 import { registerEvidenceReport } from "./EvidenceReport.js";
 import { registerCreateCaseModal } from "./CreateCaseModal.js";
+import { registerDiscardResourceModal } from "./DiscardResourceModal.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessModal } from "../utils/SuccessModal.js";
 import ActionListReports from "./ActionListReports.js";
@@ -52,6 +53,7 @@ registerReportsFooter();
 registerViewReportModal();
 registerEvidenceReport();
 registerCreateCaseModal();
+registerDiscardResourceModal();
 registerErrorToast();
 registerSuccessModal();
 

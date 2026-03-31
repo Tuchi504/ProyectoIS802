@@ -54,6 +54,7 @@ class ViewReportModal extends HTMLElement {
         this.createCaseModalId = this.getAttribute("data-create-case-modal-id");
 
         this.reportRow = null;
+        this.discardEvidenceButtonsInformation = [];
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
         this.apiUrlUnlockReport = this.getAttribute("data-api-url-unlock-report");
 
@@ -175,6 +176,19 @@ class ViewReportModal extends HTMLElement {
     }
 
     /**
+     * Método que obtiene los botones de descartar evidencias.
+     * @author jesus.zepeda@unah.edu.hn
+     * @version 1.0
+     * @since 2026/03/30
+     * @date 2026/03/30
+     * @returns {Array<HTMLElement>} Array de botones de descartar evidencias.
+     */
+    getDiscardEvidenceButtonsInformation() {
+
+        return this.discardEvidenceButtonsInformation;
+    }
+
+    /**
      * Método que establece la información de la ventana modal para a partir de la fila del reporte.
      * @author jesus.zepeda@unah.edu.hn
      * @version 3.0
@@ -277,11 +291,20 @@ class ViewReportModal extends HTMLElement {
             evidenceReport.setAttribute("data-evidence-longitude", evidence.longitude);
             evidenceReport.setAttribute("data-discard-evidence-button-id", `discard-evidence-button-${evidence.id}`);
 
-            // Si el reporte está anexado a un caso, descartado o en revisión, el botón de descartar evidencia estará bloqueado.
-            const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado" || isReportBlocked);
+            // Si el reporte está anexado a un caso, descartado o en revisión, o si solo hay una evidencia, el botón de descartar evidencia estará bloqueado.
+            const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado" || isReportBlocked || evidences.length === 1);
             evidenceReport.setAttribute("data-discard-evidence-is-locked", discardEvidenceIsLocked);
 
             evidencesContainer.appendChild(evidenceReport);
+
+            if (!discardEvidenceIsLocked && evidence.state !== "Descartada") {
+                
+                const discardEvidenceButton = this.querySelector(`#discard-evidence-button-${evidence.id}`);
+                this.discardEvidenceButtonsInformation.push({
+                    button: discardEvidenceButton,
+                    evidenceId: evidence.id
+                });
+            }
         });
     }
 

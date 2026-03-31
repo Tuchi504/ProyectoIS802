@@ -11,10 +11,6 @@ import { isTitle, isDescription, isNumericId } from "../utils/validators.js";
  */
 class CreateCaseModal extends HTMLElement {
 
-    constructor() {
-        super();
-    }
-
     /**
      * Método que se ejecuta cuando el elemento es insertado en el DOM
      */
@@ -375,7 +371,7 @@ class CreateCaseModal extends HTMLElement {
         } catch (error) {
             
             console.error(error);
-            renderErrorToast(error.message);
+            renderErrorToast("Error al registrar el caso.");
         }
 
         //Activar el botón
