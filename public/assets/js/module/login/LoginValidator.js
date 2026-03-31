@@ -1,4 +1,3 @@
-
 /**
  * Clase que se encarga de validar los datos de entrada en el formulario de inicio de sesión.
  * @author jesus.zepeda@unah.hn, jose.inestroza@unah.edu.hn
@@ -31,7 +30,8 @@ class LoginValidator {
      * @returns {boolean} Retorna true si el valor es un correo electrónico válido, false en caso contrario.
      */
     static isEmail(inputValue) {
-        return inputValue.match(/^(?!.*\.\.)([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/);
+        const regex = /^(?!.*\.\.)([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
+        return regex.test(inputValue);
     }
 
     /**
