@@ -54,7 +54,7 @@ class EvidenceFileService {
                 throw new Exception("Archivo demasiado grande");
             }
 
-            $nameFileS3 = $this->generateN->generateName($fileName, $fileData["type"]);
+            $nameFileS3 = $this->generateN->generateName($fileName);
 
             $evidencesArray[] = [
                 "filePath" => $nameFileS3,
