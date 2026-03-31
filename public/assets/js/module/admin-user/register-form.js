@@ -166,6 +166,7 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         second_last_name: ssname.value,
         roles: chosenRoles
     };
+    console.log(data);
 
     try {
          const response = await fetch(
@@ -178,10 +179,14 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
                 body: JSON.stringify(data)
             }
         );
-        console.log(response);
-        
-        // Crear clase para respuestas de registro, o fusionarlas
-        //handleLoginResponse(response);
+
+        // ResponseHandler
+        const processedResponse = await response.json();
+        console.log(processedResponse);
+
+        if (!response.ok || processedResponse.status === false) {
+            throw new Error("Error en el registro");
+        }
 
     } catch (error) {
         

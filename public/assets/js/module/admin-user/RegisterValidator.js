@@ -3,10 +3,10 @@ import { LoginValidator } from "../login/LoginValidator.js";
 /**
  * Clase basada en el validador de inicio de sesión con métodos agregados
  * para la validación de nombres.
- * @author ariel.teruel@unah.hn
- * @version 1.0
+ * @author ariel.teruel@unah.hn, jesus.zepeda@unah.hn
+ * @version 2.0
  * @since 2026/03/29
- * @date 2026/03/29
+ * @date 2026/03/30
  * 
  */
 class RegisterValidator extends LoginValidator {   
@@ -113,7 +113,7 @@ class RegisterValidator extends LoginValidator {
         email.value = email.value.toLowerCase();
 
         return {
-            data: [email, pass, names[0].value, names[1].value, names[2].value, names[3].value],
+            data: [email, pass, names[0], names[1], names[2], names[3]],
             errors: errores
         };
     }
