@@ -1,6 +1,8 @@
 import { RegisterValidator } from "./RegisterValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { roleCheckboxGeneration } from "./role-form.js";
+import { renderSuccessToast } from "../utils/SuccessToast.js";
+import { ServerException } from "../utils/ServerException.js";
 // import { handleLoginResponse } from "../login-response-handler.js";
 
 
@@ -123,14 +125,21 @@ const getRegistrationFormData = () => {
 /**
  * Realiza el envío de datos de registro del usuario, así como las validaciones. 
  * @author ariel.teruel@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/18
- * @date 2026/03/18
- * @param {string} apiURL  
- * @returns {void}
+ * @date 2026/03/30
+ * @param {String} apiURL 
+ * @param {HTMLInputElement} emailInput 
+ * @param {HTMLInputElement} passwordInput 
+ * @param {HTMLInputElement} fname 
+ * @param {HTMLInputElement} mname 
+ * @param {HTMLInputElement} sname 
+ * @param {HTMLInputElement} ssname 
+ * @param {HTMLInputElement} roles
  */
 const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname, roles) => {
     
+    // Recuperar los ID de los roles escogidos y validar
     let chosenRoles = [];
     for (let elem of roles) {
         if (elem.checked === true) {
@@ -145,16 +154,19 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         errores.push("Necesita seleccionar al menos un rol para el usuario.");
     }
 
+    // Validar demás campos
     const validation = RegisterValidator.validateData(emailInput, passwordInput, fname, mname, sname, ssname);
     let [validationResult, validationErrors] = [validation.data, validation.errors];
     errores.push(...validationErrors);
 
+    // Generar error de validación
     if (errores.length > 0) {
 
         renderErrorToast(errores.join("<br>"));
         return;
     }
 
+    // Designar datos de envío 
     [emailInput, passwordInput, fname, mname, sname, ssname] = validationResult;
 
     const data = {
@@ -166,8 +178,8 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         second_last_name: ssname.value,
         roles: chosenRoles
     };
-    console.log(data);
 
+    // Realización de petición y manejo de respuesta
     try {
          const response = await fetch(
             apiURL,
@@ -180,20 +192,48 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
             }
         );
 
-        // ResponseHandler
         const processedResponse = await response.json();
-        console.log(processedResponse);
 
         if (!response.ok || processedResponse.status === false) {
-            throw new Error("Error en el registro");
+            throw new ServerException("Ocurrió un error de servidor.");
+        } else {
+            renderSuccessToast(`El usuario ha sido creado con ID "${processedResponse.ID_USER}".`);
+            wipeFields(emailInput, passwordInput, fname, mname, sname, ssname, roles);
         }
 
-    } catch (error) {
-        
-        renderErrorToast("Error en el registro.");
-        return;
+    } catch (e) {
+
+        if (e instanceof ServerException) {
+            renderErrorToast(e.message);
+        } else {
+            renderErrorToast("Ocurrió un error desconocido.");
+        }
+
     }
             
 };
+
+/**
+ * 
+ * @param {HTMLInputElement} emailInput 
+ * @param {HTMLInputElement} passwordInput 
+ * @param {HTMLInputElement} fname 
+ * @param {HTMLInputElement} mname 
+ * @param {HTMLInputElement} sname 
+ * @param {HTMLInputElement} ssname 
+ * @param {Array} roles 
+ */
+function wipeFields (emailInput, passwordInput, fname, mname, sname, ssname, roles) {
+    
+    let Array = [emailInput, passwordInput, fname, mname, sname, ssname];
+    
+    for (let Elem of Array) {
+        Elem.value = "";
+    }
+
+    for (let role of roles) {
+        role.checked = false;
+    }
+}
 
 export {renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData};

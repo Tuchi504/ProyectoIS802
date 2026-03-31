@@ -35,7 +35,6 @@ const userListGeneration = async (url) => {
     const users = await getUsers(url);
     let result = ``;
 
-    console.log(users.data);
     for(let Elem of users.data) {
         let state = Elem.state.toLowerCase(Elem.state);
         let userBox = 

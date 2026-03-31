@@ -23,7 +23,7 @@ class ErrorToast extends HTMLElement {
 <div class="toast-container position-absolute bottom-0 end-0 p-3">
     <div id="errorToast" class="toast text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="toast-header">
-            <strong class="me-auto">Atención!</strong>
+            <strong class="me-auto">¡Atención!</strong>
             <small class="text-body-secondary">Justo ahora</small>
             <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>

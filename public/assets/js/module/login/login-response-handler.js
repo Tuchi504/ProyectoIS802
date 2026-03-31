@@ -5,7 +5,6 @@
  * @since 2026/02/28
  * @date 2026/02/28
  * @param {Response} response La respuesta HTTP del servidor.
- * @return {Promise<void>} Una promesa que se resuelve cuando se ha manejado la respuesta.
  */
 const handleLoginResponse = async (response) => {
 

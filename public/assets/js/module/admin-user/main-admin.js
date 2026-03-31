@@ -1,6 +1,7 @@
 import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData} from './register-form.js';
 import { registerNavbar } from "../utils/Navbar.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
+import { registerSuccessToast } from '../utils/SuccessToast.js';
 import { renderUserContainer } from './user-container.js';
 import {registerModifyUsers} from './modify-users.js';
 import ActionAdminUser from './Action-admin-user.js';
@@ -80,3 +81,4 @@ const main = async () => {
 main();
 registerNavbar();
 registerErrorToast();
+registerSuccessToast();
