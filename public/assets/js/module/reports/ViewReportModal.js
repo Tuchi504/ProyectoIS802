@@ -286,6 +286,8 @@ class ViewReportModal extends HTMLElement {
         const evidencesContainer = this.querySelector(`#${this.evidencesContainerId}`);
         evidencesContainer.innerHTML = "";
         const evidences = this.report.getEvidences();
+        // Obtener el número de evidencias descartadas
+        const discardedEvidencesCount = evidences.filter(evidence => evidence.state === "Descartada").length;
 
         evidences.forEach(evidence => {
             
@@ -299,10 +301,15 @@ class ViewReportModal extends HTMLElement {
             evidenceReport.setAttribute("data-discard-evidence-button-id", `discard-evidence-button-${evidence.id}`);
 
             // Si el reporte está anexado a un caso, descartado o en revisión, o si solo hay una evidencia, el botón de descartar evidencia estará bloqueado.
-            const discardEvidenceIsLocked = (reportState === "Anexado a caso" || reportState === "Descartado" || isReportBlocked || evidences.length === 1);
+            const discardEvidenceIsLocked = (
+                reportState === "Anexado a caso"
+                || reportState === "Descartado"
+                || isReportBlocked
+                || evidences.length - discardedEvidencesCount === 1
+                || evidence.state === "Descartada"
+            );
             evidenceReport.setAttribute("data-discard-evidence-is-locked", discardEvidenceIsLocked);
 
-            console.log("Evidencia bloqueada?", discardEvidenceIsLocked);
             evidencesContainer.appendChild(evidenceReport);
 
             if (!discardEvidenceIsLocked && evidence.state !== "Descartada") {

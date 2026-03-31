@@ -25,14 +25,16 @@ class CreateCaseModal extends HTMLElement {
         this.caseDescriptionTextareaId = this.getAttribute("data-case-description-textarea-id");
         this.caseRiskTypesSelectId = this.getAttribute("data-case-risk-types-select-id");
         this.registerCaseRelationButtonId = this.getAttribute("data-register-case-relation-button-id");
-        this.relationTypesSelectId = this.getAttribute("data-relation-types-select-id");
-        this.searchCaseInputId = this.getAttribute("data-search-case-input-id");
-        this.searchCaseResultsContainerId = this.getAttribute("data-search-case-results-container-id");
+        this.caseSuggestionsContainerId = this.getAttribute("data-case-suggestions-container-id");
+        this.caseRelationInputsName = this.getAttribute("data-case-relation-inputs-name");
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
-        this.apiUrlCasesGet = this.getAttribute("data-api-url-cases-get");
+        this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-get");
         this.apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
-        this.apiUrlCaseTypesRelationGet = this.getAttribute("data-api-url-case-types-relation-get");
         this.apiUrlCasesPost = this.getAttribute("data-api-url-cases-post");
+
+        this.caseReportsIds = [];
+        this.relationTypes = [];
+        this.suggestionTimeOut = null;
 
         this.innerHTML = `
 <div class="modal fade" id="${this.modalId}" tabindex="-1">
@@ -70,17 +72,13 @@ class CreateCaseModal extends HTMLElement {
             </div>
             <div class="collapse" id="register-case-relation-collapse">
                 <div class="row">
-                    <div class="col-12 mb-3">
-                        <label for="${this.relationTypesSelectId}" class="form-label fw-bold text-dark">Tipo de relación</label>
-                        <select class="form-select" id="${this.relationTypesSelectId}">
-                            <option value="">Seleccione</option>
-                        </select>
+                    <div class="col-12 mt-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <h6 class="fw-bold text-dark m-0">Casos sugeridos</h6>
+                        </div>
+                        <p class="text-muted small mb-3">Basado en la información ingresada, hemos encontrado casos similares o que pueden relacionarse. ¿Deseas vincular este nuevo reporte a uno de ellos?</p>
+                        <div class="row flex-nowrap overflow-auto pb-3 px-2 mx-0" id="${this.caseSuggestionsContainerId}"></div>
                     </div>
-                    <div class="col-12 mb-3">
-                        <label for="${this.searchCaseInputId}" class="form-label fw-bold text-dark">Buscar caso existente</label>
-                        <input type="text" class="form-control" id="${this.searchCaseInputId}" placeholder="Ingrese el Id o título del caso a relacionar">
-                    </div>
-                    <div class="col-12 mb-3" id="${this.searchCaseResultsContainerId}"></div>
                 </div>
             </div>
         </div>
@@ -104,20 +102,34 @@ class CreateCaseModal extends HTMLElement {
         });
 
         //Obtener los tipos de relación
-        const relationTypes = await this.getRelationTypes(this.apiUrlCaseTypesRelationGet);
-        const relationTypesSelect = this.querySelector(`#${this.relationTypesSelectId}`);
-        relationTypes.forEach(relationType => {
-            const option = document.createElement("option");
-            option.value = relationType.id;
-            option.textContent = relationType.name;
-            relationTypesSelect.appendChild(option);
-        });
+        this.relationTypes = await this.getRelationTypes(this.apiUrlCaseTypesRelationGet);
 
         //Agregar evento al botón de crear caso
         const createCaseButton = this.querySelector(`#${this.createCaseButtonId}`);
         createCaseButton.addEventListener("click",
             this.createCase.bind(this, createCaseButton)
         );
+
+        //Obtener los inputs para asignar eventos con debounce
+        const caseTitleInput = this.querySelector(`#${this.caseTitleInputId}`);
+        const caseDescriptionTextarea = this.querySelector(`#${this.caseDescriptionTextareaId}`);
+        const caseRiskTypeSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
+
+        const handleInputWithDelay = () => {
+
+            //Cancelar timeout
+            clearTimeout(this.suggestionTimeOut);
+            //Establecer uno nuevo
+            this.suggestionTimeOut = setTimeout(
+                () => {
+                    this.renderSuggestedCases();
+                }, 800
+            );
+        };
+
+        caseTitleInput.addEventListener("input", handleInputWithDelay);
+        caseDescriptionTextarea.addEventListener("input", handleInputWithDelay);
+        caseRiskTypeSelect.addEventListener("change", handleInputWithDelay);
     }
 
     /**
@@ -229,6 +241,132 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    async getSuggestedCases() {
+
+        //Obtener los valores de los inputs de título, descripción y  tipo de riesgo
+        const caseTitleInput = this.querySelector(`#${this.caseTitleInputId}`);
+        const caseDescriptionTextarea = this.querySelector(`#${this.caseDescriptionTextareaId}`);
+        const caseRiskTypeSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
+
+        const caseTitle = caseTitleInput.value?.trim();
+        const caseDescription = caseDescriptionTextarea.value?.trim();
+        const caseRiskTypeId = caseRiskTypeSelect.value?.trim();
+        const idsReports = this.caseReportsIds.join(",");
+
+        const payload = {
+            title: caseTitle,
+            description: caseDescription,
+            idRiskType: caseRiskTypeId,
+            idsReports: idsReports
+        };
+
+        try {
+            const response = await fetch(
+                this.apiUrlCasesSuggestionsGet,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error al obtener los casos sugeridos: ${response.status} ${response.statusText}`);
+            }
+
+            const dataResponse = await response.json();
+
+            if (!dataResponse.status) {
+                throw new Error(dataResponse.message);
+            }
+
+            const suggestedCases = dataResponse.data;
+
+            return suggestedCases;
+
+        } catch (error) {
+
+            console.error(error);
+            return [];
+        }
+    }
+
+    async renderSuggestedCases() {
+
+        const suggestedCasesContainer = this.querySelector(`#${this.caseSuggestionsContainerId}`);
+
+        if (suggestedCasesContainer) {
+            suggestedCasesContainer.innerHTML = "";
+        }
+
+        suggestedCasesContainer.innerHTML = `
+<div class="col-12 d-flex flex-column align-items-center justify-content-center py-4">
+    <div class="spinner-border text-primary shadow-sm" role="status">
+        <span class="visually-hidden">Buscando...</span>
+    </div>
+    <span class="text-muted small mt-2 fw-semibold">Analizando coincidencias...</span>
+</div>
+        `;
+
+        const suggestedCases = await this.getSuggestedCases();
+
+
+        if (suggestedCases.length !== 0) {
+
+            suggestedCases.forEach(suggestedCase => {
+
+                const id = suggestedCase.id;
+                const caseTitle = suggestedCase.title;
+                const riskType = suggestedCase.riskType;
+                const state = suggestedCase.state;
+                const statusBadgeClass = this.getCaseStateBadge(state); //TODO: Implementar método
+
+                const suggestedCaseCard = document.createElement("case-suggestion-card");
+                suggestedCaseCard.setAttribute("data-case-card-id", `case-suggestion-card-${id}`);
+                suggestedCaseCard.setAttribute("data-case-id", id);
+                suggestedCaseCard.setAttribute("data-status-badge-class", statusBadgeClass);
+                suggestedCaseCard.setAttribute("data-case-state", state);
+                suggestedCaseCard.setAttribute("data-case-title", caseTitle);
+                suggestedCaseCard.setAttribute("data-case-risk", riskType);
+                suggestedCaseCard.setAttribute("data-relation-types-container-id", `relation-types-container-${id}`);
+                suggestedCaseCard.setAttribute("data-suggested-case-relation-inputs-name", "suggested-case-relation-inputs");
+                suggestedCaseCard.setAttribute("data-view-case-details-button-id", `view-case-details-button-${id}`);
+                
+                suggestedCasesContainer.appendChild(suggestedCaseCard);
+                
+                suggestedCaseCard.setRelationTypes(this.relationTypes);
+                suggestedCaseCard.renderRelationTypes();
+            });
+        } else {
+            suggestedCasesContainer.innerHTML = `
+<div class="col-12">
+    <div class="alert alert-info" role="alert">
+        No se encontraron casos sugeridos.
+    </div>
+</div>
+            `;
+        }
+    }
+
+    getCaseStateBadge(state) {
+        switch (state) {
+            case "Nuevo":
+                return "badge bg-success";
+            case "Abierto":
+                return "badge bg-primary";
+            case "En proceso":
+                return "badge bg-warning";
+            case "Solucionado":
+                return "badge bg-success";
+            case "Anulado":
+                return "badge bg-danger";
+            default:
+                return "badge bg-secondary";
+        }
+    }
+
     /**
      * Método que crea un nuevo caso
      * @author jesus.zepeda@unah.hn
@@ -241,31 +379,42 @@ class CreateCaseModal extends HTMLElement {
 
         //Bloquear el botón de crear caso
         createCaseButton.disabled = true;
+        const createCaseButtonInnerHTML = createCaseButton.innerHTML;
+        createCaseButton.innerHTML = `
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        Creando caso...
+        `;
 
         //Obteniendo los inputs
         const caseTitleInput = this.querySelector(`#${this.caseTitleInputId}`);
         const caseDescriptionTextarea = this.querySelector(`#${this.caseDescriptionTextareaId}`);
         const caseRiskTypeSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
-        const caseRelationTypeSelect = this.querySelector(`#${this.relationTypesSelectId}`);
-        const caseToBeRelatedSelect = this.querySelector(`#${this.searchCaseResultsContainerId}`);
 
         //Obteniendo valores de los inputs
         const caseTitle = caseTitleInput.value?.trim();
         const caseDescription = caseDescriptionTextarea.value?.trim();
         const caseRiskType = caseRiskTypeSelect.value?.trim();
-        const caseRelationType = caseRelationTypeSelect.value?.trim();
-        const caseToBeRelated = caseToBeRelatedSelect.value?.trim();
+        let idCaseRelationType = null;
+        let idCaseToBeRelated = null;
+        const selectedRelationRadio = this.querySelector(`input[name="${this.caseRelationInputsName}"]:checked`);
+        if (selectedRelationRadio) {
+            const relationData = selectedRelationRadio.value.split("-");
+            idCaseRelationType = relationData[0];
+            idCaseToBeRelated = relationData[1];
+        }
 
         //Validaciones a los valores de los inputs
         //Título del caso
         if (!caseTitle) {
             renderErrorToast("El título es obligatorio!");
             createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         } else
         if (!isTitle(caseTitle)) {    
             renderErrorToast("Ingresa un título de caso válido.");
             createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         }
 
@@ -273,11 +422,13 @@ class CreateCaseModal extends HTMLElement {
         if (!caseDescription) {
             renderErrorToast("La descripción del caso es obligatoria.");
             createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         } else
         if (!isDescription(caseDescription)) {
             renderErrorToast("Ingresa una descripción válida.");
             createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         }
 
@@ -285,34 +436,13 @@ class CreateCaseModal extends HTMLElement {
         if (!caseRiskType) {
             renderErrorToast("El tipo de riesgo es obligatorio.");
             createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         } else
         if (!isNumericId(caseRiskType)) {
             renderErrorToast("Tipo de riesgo no válido.");
             createCaseButton.disabled = false;
-            return;
-        }
-
-        //Tipo de relación
-        let registerCaseRelation = true;
-        if (!caseRelationType) {
-            registerCaseRelation = false;
-        } else
-        if (!isNumericId(caseRelationType)) {
-            renderErrorToast("Tipo de relación de caso no válida.");
-            createCaseButton.disabled = false;
-            return;
-        }
-
-        //Caso a ser relacionado
-        if (registerCaseRelation && !caseToBeRelated) {
-            renderErrorToast("No seleccionaste el caso a ser relacionado.");
-            createCaseButton.disabled = false;
-            return;
-        } else
-        if (registerCaseRelation && !isNumericId(caseToBeRelated)) {
-            renderErrorToast("Selección de caso no válida.");
-            createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         }
 
@@ -320,8 +450,8 @@ class CreateCaseModal extends HTMLElement {
             title: caseTitle,
             description: caseDescription,
             idRiskType: caseRiskType,
-            idRelationType: null,//por mientras null
-            idCaseToBeRelated: null,//por mientras null
+            idRelationType: idCaseRelationType,//por mientras null
+            idCaseToBeRelated: idCaseToBeRelated,//por mientras null
             idsReports: this.caseReportsIds.join(",")
         };
 
@@ -352,6 +482,9 @@ class CreateCaseModal extends HTMLElement {
 
             renderSuccessModal("Éxito", `Se registró al caso correctamente!\nCaso #${caseId}`);
 
+            createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
+
             document.dispatchEvent(
                 new CustomEvent(
                     "case-created-successfully",
@@ -376,36 +509,6 @@ class CreateCaseModal extends HTMLElement {
 
         //Activar el botón
         createCaseButton.disabled = false;
-    }
-
-    /**
-     * Método que limpia todas las propiedades del componente
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/03/24
-     * @date 2026/03/24
-     */
-    clearAllProperties() {
-
-        this.caseReportsIds = [];
-
-        const numberOfReportsSpan = this.querySelector(`#${this.numberOfReportsSpanId}`);
-        const caseTitleInput = this.querySelector(`#${this.caseTitleInputId}`);
-        const caseDescriptionTextarea = this.querySelector(`#${this.caseDescriptionTextareaId}`);
-        const caseRiskTypesSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
-        const relationTypesSelect = this.querySelector(`#${this.relationTypesSelectId}`);
-        const searchCaseInput = this.querySelector(`#${this.searchCaseInputId}`);
-        const searchCaseResultsContainer = this.querySelector(`#${this.searchCaseResultsContainerId}`);
-        const reportsIdsContainer = this.querySelector(`#${this.caseReportsIdsContainerId}`);
-
-        numberOfReportsSpan.textContent = "";
-        caseTitleInput.value = "";
-        caseDescriptionTextarea.value = "";
-        caseRiskTypesSelect.value = "";
-        relationTypesSelect.value = "";
-        searchCaseInput.value = "";
-        searchCaseResultsContainer.innerHTML = "";
-        reportsIdsContainer.innerHTML = "";
     }
 }
 

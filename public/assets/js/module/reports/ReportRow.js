@@ -170,13 +170,11 @@ class ReportRow extends HTMLElement {
                 createCaseModal.setAttribute("data-case-description-textarea-id", "case-description-textarea");
                 createCaseModal.setAttribute("data-case-risk-types-select-id", "case-risk-types-select");
                 createCaseModal.setAttribute("data-register-case-relation-button-id", "register-case-relation-button");
-                createCaseModal.setAttribute("data-relation-types-select-id", "relation-types-select");
-                createCaseModal.setAttribute("data-search-case-input-id", "search-case-input");
-                createCaseModal.setAttribute("data-search-case-results-container-id", "search-case-results-container");
+                createCaseModal.setAttribute("data-case-suggestions-container-id", "case-suggestions-container");
+                createCaseModal.setAttribute("data-case-relation-inputs-name", "case-relation-inputs");
                 createCaseModal.setAttribute("data-create-case-button-id", "create-case-button-form");
-                createCaseModal.setAttribute("data-api-url-cases-get", "/api/case/get/");
+                createCaseModal.setAttribute("data-api-url-cases-suggestions-get", "/api/case/get/suggestions/");
                 createCaseModal.setAttribute("data-api-url-risk-types-get", "/api/risk-types/get/");
-                createCaseModal.setAttribute("data-api-url-case-types-relation-get", "/api/case-types-relation/get/");
                 createCaseModal.setAttribute("data-api-url-cases-post", "/api/case/post/");
 
                 document.body.appendChild(createCaseModal);
