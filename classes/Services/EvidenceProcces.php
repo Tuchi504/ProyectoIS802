@@ -10,6 +10,7 @@ include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/ValidatorEvidence.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Config/Configurations.php";
+include_once __DIR__."/EvidenceFile.php";
 
 /**
  * Clase de servicio encargada de la lógica de negocio para el procesamiento, validación y gestión de evidencias en S3 y BD.
@@ -22,6 +23,7 @@ class EvidenceProcces {
     private $generateN;
     private $evidenceDAO;
     private $reporteDAO;
+    private $evidenceFileService;
 
     /**
      * Constructor que inicializa los servicios de S3, generación de nombres y repositorios de datos.
@@ -33,6 +35,7 @@ class EvidenceProcces {
         $this->generateN = new GenerateNameFile();
         $this->evidenceDAO = new EvidenceDAO();
         $this->reporteDAO = new ReportDAO();
+        $this->evidenceFileService = new EvidenceFileService();
     }
 
     /**
@@ -133,56 +136,51 @@ class EvidenceProcces {
 
         return $result;
     }
-    
+
+    /**
+     * Gestiona el descarte de una evidencia
+     * @version 1.1
+     * @param int $idEvidence Identificador único de la evidencia.
+     * @param string $justification mensaje de justificación del porque se descarta
+     * @param array $files Conjuto de evidencias para justificar el descarte
+     * @since 2026/03/31
+     * @return array Confirmación del descarte o mensaje de error.
+     */
     public function discardEvidencesOfReport(int $idEvidence, string $justification, array $files) {
 
-    try {
+        try {
+            if (!isset($files) || empty($files['name'][0])) {
+                return Response::errorMessage(false, "No se recibieron archivos");
+            }
 
-        if (!isset($files) || empty($files['name'][0])) {
-            return Response::errorMessage(false, "No se recibieron archivos");
-        }
+            $processedFiles = $this->evidenceFileService->processFiles($files);
+            $evidencesForDB = [];
 
-        $evidencesArray = [];
-
-            foreach ($files['name'] as $index => $fileName) {
-
-                $fileData = [
-                    "name" => $fileName,
-                    "tmp_name" => $files['tmp_name'][$index],
-                    "type" => $files['type'][$index],
-                    "size" => $files['size'][$index]
+            foreach ($processedFiles as $file) {
+                $evidencesForDB[] = [
+                    "filePath" => $file["filePath"],
+                    "fileName" => $file["fileName"],
+                    "fileMimeType" => $file["fileMimeType"]
                 ];
-
-                $category = $this->determineCategory($fileName);
-
-                if (!ValidatorEvidence::isCorrectExtension($fileName, $category)) {
-                    return Response::errorMessage(false, "Extensión no permitida");
-                }
-
-                if (!ValidatorEvidence::isValidSize($fileData["size"])) {
-                    return Response::errorMessage(false, "Archivo demasiado grande");
-                }
-
-                $nameFileS3 = $this->generateN->generateName($fileName, $fileData["type"]);
-
-                $evidencesArray[] = ["filePath" => $nameFileS3, "fileName" => $fileName,"fileMimeType" => $fileData["type"]];
             }
 
             session_start();
             $idUser = $_SESSION['ID_USER'];
 
-            $result = $this->evidenceDAO->discardEvidencesOfReport($idEvidence,$idUser,$justification,$evidencesArray);
+            $result = $this->evidenceDAO->discardEvidencesOfReport($idEvidence,$idUser,$justification,$evidencesForDB );
 
-            if($result["status"]){
-                $isUploaded = $this->s3->uploadFile($fileData["tmp_name"],$nameFileS3,$category);
-                if (!$isUploaded) {
-                    return Response::errorMessage(false, "Error al subir a S3");
+            if ($result["status"]) {
+
+                $uploaded = $this->evidenceFileService->uploadFiles($processedFiles);
+
+                if (!$uploaded) {
+                    return Response::errorMessage(false,"Error al subir a S3");
                 }
             }
             return $result;
+
         } catch (Throwable $e) {
             return Response::errorMessage(false, $e->getMessage());
         }
     }
-    
 }

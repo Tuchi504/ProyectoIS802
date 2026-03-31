@@ -278,4 +278,31 @@ class ReportDAO {
             }
         }
     }
+    /**
+     * Realiza el descarte de una evidencia  llamando a un SP en la BD
+     * @version 1.1
+     * @param int $idReport Identificador único de la evidencia.
+     * @param string $justification mensaje de justificación del porque se descarta
+     * @param array $files Conjuto de evidencias para justificar el descarte del reporte
+     * @since 2026/03/31
+     * @return array Confirmación del descarte o mensaje de error.
+     */
+    public function discardEvidencesOfReport(int $idReport,int $idUser,string $justification,array $jsonEvidences) : array {
+        $connection = null;
+        $sp = "CALL db_reporting.SP_DISCARD_REPORT(?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $connection->execute_query($sp, [$idReport,$idUser,$justification,json_encode($jsonEvidences)]);
+            return Response::errorMessage(true, "Evidencia descartada correctamente");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }

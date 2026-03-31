@@ -94,9 +94,9 @@ class EvidenceController {
         }
     }
     /**
-     * Elimina una evidencia específica extrayendo su identificador de la URI.
+     * Descarta una evidencia específica 
      * @version 1.0
-     * @since 2026/03/06
+     * @since 2026/03/31
      */
     public function discardEvidencesOfReport() {
         header("Content-Type: application/json");

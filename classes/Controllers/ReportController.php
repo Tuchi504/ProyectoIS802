@@ -166,5 +166,32 @@ class ReportController {
             echo Response::errorMethod();
         }
     }
+    /**
+     * Descarta un reporte 
+     * @version 1.0
+     * @since 2026/03/30
+     */
+    public function discardReport() {
+        header("Content-Type: application/json");
+
+        try{
+            if ($_SERVER["REQUEST_METHOD"] == "POST") {
+                $uri = $_SERVER['REQUEST_URI']; 
+                
+                $parts = explode('/', substr($uri,1));
+                $idEvidencia = end($parts);
+
+                $justification = $_POST["justification"] ?? "";
+
+                $evidences = $_FILES["evidences"];
+
+                $result = $this->reportService->discardEvidencesOfReport($idEvidencia,$justification,$evidences);
+                echo json_encode($result,JSON_UNESCAPED_SLASHES);
+            }
+    
+        }catch(Throwable $e){
+            echo json_encode(Response::errorMessage(false,"Error".$e->getMessage()));
+        }
+    }
 
 }
