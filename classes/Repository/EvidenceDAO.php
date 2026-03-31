@@ -120,4 +120,23 @@ class EvidenceDAO {
             }
         }
     }
+
+    public function discardEvidencesOfReport(int $idEvidence,int $idUser,string $justification,array $jsonEvidences) : array {
+        $connection = null;
+        $sp = "CALL db_reporting.SP_DISCARD_EVIDENCE(?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $connection->execute_query($sp, [$idEvidence,$idUser,$justification,json_encode($jsonEvidences)]);
+            return Response::errorMessage(true, "Evidencia descartada correctamente");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }

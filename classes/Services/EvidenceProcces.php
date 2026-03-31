@@ -134,4 +134,55 @@ class EvidenceProcces {
         return $result;
     }
     
+    public function discardEvidencesOfReport(int $idEvidence, string $justification, array $files) {
+
+    try {
+
+        if (!isset($files) || empty($files['name'][0])) {
+            return Response::errorMessage(false, "No se recibieron archivos");
+        }
+
+        $evidencesArray = [];
+
+            foreach ($files['name'] as $index => $fileName) {
+
+                $fileData = [
+                    "name" => $fileName,
+                    "tmp_name" => $files['tmp_name'][$index],
+                    "type" => $files['type'][$index],
+                    "size" => $files['size'][$index]
+                ];
+
+                $category = $this->determineCategory($fileName);
+
+                if (!ValidatorEvidence::isCorrectExtension($fileName, $category)) {
+                    return Response::errorMessage(false, "Extensión no permitida");
+                }
+
+                if (!ValidatorEvidence::isValidSize($fileData["size"])) {
+                    return Response::errorMessage(false, "Archivo demasiado grande");
+                }
+
+                $nameFileS3 = $this->generateN->generateName($fileName, $fileData["type"]);
+
+                $evidencesArray[] = ["filePath" => $nameFileS3, "fileName" => $fileName,"fileMimeType" => $fileData["type"]];
+            }
+
+            session_start();
+            $idUser = $_SESSION['ID_USER'];
+
+            $result = $this->evidenceDAO->discardEvidencesOfReport($idEvidence,$idUser,$justification,$evidencesArray);
+
+            if($result["status"]){
+                $isUploaded = $this->s3->uploadFile($fileData["tmp_name"],$nameFileS3,$category);
+                if (!$isUploaded) {
+                    return Response::errorMessage(false, "Error al subir a S3");
+                }
+            }
+            return $result;
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+    
 }
