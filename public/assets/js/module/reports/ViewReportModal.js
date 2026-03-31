@@ -342,37 +342,6 @@ class ViewReportModal extends HTMLElement {
             console.error(error);
         }
     }
-
-    /**
-     * Método que limpia todas las partes dinámicas de la ventana modal.
-     * @author jesus.zepeda@unah.edu.hn
-     * @version 1.0
-     * @since 2026/03/22
-     * @date 2026/03/22
-     */
-    clearAllProperties() {
-
-        const titleElement = this.querySelector(`#${this.modalTitleId}`);
-        if (titleElement) titleElement.innerHTML = "";
-
-        const descriptionTextareaElement = this.querySelector(`#${this.descriptionTextareaId}`);
-        if (descriptionTextareaElement) descriptionTextareaElement.textContent = "";
-
-        const reportRiskTypesContainer = this.querySelector(`#${this.riskTypesContainerId}`);
-        if (reportRiskTypesContainer) reportRiskTypesContainer.innerHTML = "";
-
-        const userLocationParagraphElement = this.querySelector(`#${this.userLocationParagraphId}`);
-        if (userLocationParagraphElement) userLocationParagraphElement.textContent = "";
-
-        const reportantUserAgentParagraphElement = this.querySelector(`#${this.reportantUserAgentParagraphId}`);
-        if (reportantUserAgentParagraphElement) reportantUserAgentParagraphElement.textContent = "";
-
-        const evidencesContainer = this.querySelector(`#${this.evidencesContainerId}`);
-        if (evidencesContainer) evidencesContainer.innerHTML = "";
-
-        this.report = null;
-        this.reportRow = null;
-    }
 }
 
 /**

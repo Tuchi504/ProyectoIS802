@@ -132,7 +132,7 @@ class DiscardResourceModal extends HTMLElement {
                 continue;
             }
 
-            const validationResult = validateImageFile(file);
+            const validationResult = await validateImageFile(file);
             if (!validationResult.isValid) {
                 renderErrorToast(validationResult.message);
                 continue;
@@ -163,7 +163,7 @@ class DiscardResourceModal extends HTMLElement {
                 continue;
             }
 
-            const validationResult = validateVideoFile(file);
+            const validationResult = await validateVideoFile(file);
             if (!validationResult.isValid) {
                 renderErrorToast(validationResult.message);
                 continue;
@@ -194,7 +194,7 @@ class DiscardResourceModal extends HTMLElement {
                 continue;
             }
 
-            const validationResult = validateAudioFile(file);
+            const validationResult = await validateAudioFile(file);
             if (!validationResult.isValid) {
                 renderErrorToast(validationResult.message);
                 continue;
