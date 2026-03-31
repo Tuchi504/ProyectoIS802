@@ -107,6 +107,15 @@ class UserProcess {
        return $this->userDao->getActiveUsers();
     }
     /**
+     * Obtiene los tipos de mienbros 
+     * @version 1.0
+     * @date 2026/03/31
+     * @return array catálogo de tipos de mienbros
+     */
+    public function getTypeMenbers() : array {
+       return $this->userDao->getTypeMenbers();
+    }
+    /**
      * Obtiene la cantidad de usuarios activos  y usuarios inactivos
      * @version 1.0
      * @date 2026/03/14

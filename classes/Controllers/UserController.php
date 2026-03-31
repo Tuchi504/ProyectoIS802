@@ -99,6 +99,21 @@ class UserController {
         }  
     }
     /**
+     * Método para obtener los tipos de mienbros
+     * @version 1.0
+     * @date 2026/03/31
+     */
+    public function getTypeMenbers() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == 'GET') {
+            $result = $this->userProcces->getTypeMenbers();
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
+    /**
      * Método para obtener la cantidad  usuarios activos y desactivados registrados en el sistema
      * @version 1.0
      * @date 2026/03/20

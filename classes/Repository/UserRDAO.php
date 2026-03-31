@@ -213,6 +213,38 @@ class UserRDAO {
             }
         }
     }
+     /**
+     * Obtiene de la BD los tipos de miembros de comisión.
+     * @version 1.0
+     * @return array listado de tipos de miembros
+     */
+    public function getTypeMenbers() : array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COMMISSION_MEMBER_TYPES()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+
+            $data = [];
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "idMemberType" => $row["ID_MEMBER_TYPE"],
+                    "name" => $row["NAME"]
+                ];
+            }
+
+            return ["status" => true,"data" => $data];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error al obtener tipos de miembros: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 
     /**
      * Obtiene de la BD la información del usuario.
