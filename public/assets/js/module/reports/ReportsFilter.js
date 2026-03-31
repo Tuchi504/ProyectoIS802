@@ -1,5 +1,3 @@
-import { convertUTCToHondurasTime } from "../utils/time-helper.js";
-
 /**
  * Clase que representa al conjunto de filtros para los reportes anónimos.
  * @author jesus.zepeda@unah.hn

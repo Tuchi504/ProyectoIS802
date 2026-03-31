@@ -1,6 +1,6 @@
 import { renderSuccessModal } from "../utils/SuccessModal.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
-import { isTitle, isDescription, isNumericId } from "../utils/validators.js";
+import { isTitle, isDescription, isNumericId } from "../utils/text-validators.js";
 
 /**
  * Clase que representa una ventana modal en la que se puede crear un caso de riesgo ocupacional

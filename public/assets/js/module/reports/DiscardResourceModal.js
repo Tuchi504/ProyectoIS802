@@ -1,6 +1,7 @@
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
-import { isDescription } from "../utils/validators.js";
+import { isDescription } from "../utils/text-validators.js";
+import { validateDocumentFile, validateImageFile, validateVideoFile, validateAudioFile } from "../utils/files-validators.js";
 
 class DiscardResourceModal extends HTMLElement {
 
@@ -76,22 +77,13 @@ class DiscardResourceModal extends HTMLElement {
     </div>
 </div>
         `;
-    }
 
-    validateFile(file) {
-        //TODO   
-    }
+        this.querySelector(`#${this.fileInputId}`).addEventListener("change", this.showFiles.bind(this));
+        this.querySelector(`#${this.imageInputId}`).addEventListener("change", this.showImages.bind(this));
+        this.querySelector(`#${this.videoInputId}`).addEventListener("change", this.showVideos.bind(this));
+        this.querySelector(`#${this.audioInputId}`).addEventListener("change", this.showAudios.bind(this));
 
-    validateImage(image) {
-        //TODO   
-    }
-
-    validateVideo(video) {
-        //TODO   
-    }
-
-    validateAudio(audio) {
-        //TODO   
+        this.querySelector(`#${this.discardButtonId}`).addEventListener("click", this.discardResource.bind(this));
     }
 
     showFiles() {
@@ -99,73 +91,121 @@ class DiscardResourceModal extends HTMLElement {
         //Obtener los archivos del Input de documentos
         const fileInput = this.querySelector(`#${this.fileInputId}`);
 
-        Array.from(fileInput.files).forEach(file => {
+        const files = Array.from(fileInput.files);
 
-            //TODO: Validaciones
+        for (const file of files) {
+
+            const fileExists = this.evidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = validateDocumentFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
 
             //Agregar el archivo a la lista
             this.addEvidence(file);
 
             //Mostrar el archivo
             this.renderArchiveElement(file, "bi-archive");
-        });
+        };
         //Limpiar el input
         fileInput.value = "";
     }
 
-    showImages() {
+    async showImages() {
         
         //Obtener los archivos del Input de imágenes
         const imageInput = this.querySelector(`#${this.imageInputId}`);
 
-        Array.from(imageInput.files).forEach(file => {
+        const files = Array.from(imageInput.files);
 
-            //TODO: Validaciones
+        for (const file of files) {
+
+            const fileExists = this.evidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = validateImageFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
 
             //Agregar el archivo a la lista
             this.addEvidence(file);
 
             //Mostrar el archivo
             this.renderArchiveElement(file, "bi-image");
-        });
+        };
         //Limpiar el input
         imageInput.value = "";
     }
 
-    showVideos() {
+    async showVideos() {
         
         //Obtener los archivos del Input de imágenes
         const videoInput = this.querySelector(`#${this.videoInputId}`);
 
-        Array.from(videoInput.files).forEach(file => {
+        const files = Array.from(videoInput.files);
 
-            //TODO: Validaciones
+        for (const file of files) {
+
+            const fileExists = this.evidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = validateVideoFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
 
             //Agregar el archivo a la lista
             this.addEvidence(file);
 
             //Mostrar el archivo
             this.renderArchiveElement(file, "bi-camera-video");
-        });
+        };
         //Limpiar el input
         videoInput.value = "";
     }
 
-    showAudios() {
+    async showAudios() {
         
         //Obtener los archivos del Input de imágenes
         const audioInput = this.querySelector(`#${this.audioInputId}`);
 
-        Array.from(audioInput.files).forEach(file => {
+        const files = Array.from(audioInput.files);
 
-            //TODO: Validaciones
+        for (const file of files) {
+
+            const fileExists = this.evidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = validateAudioFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
 
             //Agregar el archivo a la lista
             this.addEvidence(file);
 
             //Mostrar el archivo
             this.renderArchiveElement(file, "bi-file-earmark-music");
-        });
+        };
         //Limpiar el input
         audioInput.value = "";
     }
@@ -196,6 +236,14 @@ class DiscardResourceModal extends HTMLElement {
 
     async discardResource() {
 
+        const discardButton = this.querySelector(`#${this.discardButtonId}`);
+        const discardButtonText = discardButton.textContent;
+        discardButton.disabled = true;
+        discardButton.innerHTML = `
+<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+Descartando...
+        `;
+
         //Obtención de los datos a enviar
         const justification = this.querySelector(`#${this.justificationTextareaId}`).value;
         const evidences = this.evidences;
@@ -203,11 +251,15 @@ class DiscardResourceModal extends HTMLElement {
         //Validaciones
         if (!isDescription(justification)) {
             renderErrorToast("La justificación es inválida");
+            discardButton.disabled = false;
+            discardButton.innerHTML = discardButtonText;
             return;
         }
 
         if (evidences.length === 0) {
             renderErrorToast("Debe agregar al menos una evidencia");
+            discardButton.disabled = false;
+            discardButton.innerHTML = discardButtonText;
             return;
         }
 
@@ -240,6 +292,9 @@ class DiscardResourceModal extends HTMLElement {
 
             renderSuccessModal("Recurso descartado exitosamente","El recurso ha sido descartado exitosamente!");
 
+            discardButton.disabled = false;
+            discardButton.innerHTML = discardButtonText;
+
             if (this.resourceToDiscard === "report") {
                 document.dispatchEvent(
                     new CustomEvent("report-discarded", {
@@ -268,6 +323,8 @@ class DiscardResourceModal extends HTMLElement {
         } catch (error) {
             console.error(error);
             renderErrorToast("Error al descartar el recurso");
+            discardButton.disabled = false;
+            discardButton.innerHTML = discardButtonText;
         }
     }
 }
