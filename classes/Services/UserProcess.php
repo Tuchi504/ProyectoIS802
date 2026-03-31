@@ -18,6 +18,9 @@ class UserProcess {
         $this->userDao = new UserRDAO();
     }
 
+    public function getPositions() : array{
+        return $this->userDao->getPositions();
+    }
     /**
      * Obtiene los roles disponibles.
      * @version 1.0

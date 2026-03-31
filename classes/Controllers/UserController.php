@@ -17,6 +17,17 @@ class UserController {
         $this->userProcces = new UserProcess();
     }
 
+    public function getPositions(){
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+           $result = $this->userProcces->getPositions();
+           echo json_encode($result);
+           
+        } else {
+           echo Response::errorMethod();
+        } 
+    }
+
     /**
      * Endpoint para obtener el catálogo de roles mediante una petición GET.
      * @version 1.0

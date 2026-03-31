@@ -49,6 +49,33 @@ class UserRDAO {
         return $roles;
     }
 
+    public function getPositions(): array {
+        $positions = []; 
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COMMISSION_POSITIONS()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->getIterator();
+
+            foreach ($result as $row) {
+                $positions[] = [
+                    "id"   => $row['ID_COMMISSION_POSITION'],
+                    "name" => $row['NAME']
+                ];
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+
+        return $positions;
+    }
+
     /**
      * Recupera los diferentes estados que puede tener un usuario.
      * @version 1.0
@@ -133,16 +160,16 @@ class UserRDAO {
      */
     public function deleteUser(int $id) : array {
         $connection = null;
-        $sp = "CALL db_auth.SP_DELETE_USER(?)";
+        $sp = "CALL db_auth.SP_DEACTIVATE_USER(?)";
 
         try {
             $connection = $this->con->getConnection();
             $connection->execute_query($sp, [$id]);       
 
             if ($connection->affected_rows > 0) {
-                return Response::errorMessage(true, "usuario eliminado correctamente");
+                return ["status" => true, "message" => "Usuario desactivado correctamente."];
             } else {
-                return Response::errorMessage(true, "No exite el id");
+                return ["status" => false, "message" => "No se realizaron cambios. Verifique el ID o si ya estaba desactivado."];
             }
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
