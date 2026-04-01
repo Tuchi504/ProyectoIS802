@@ -30,6 +30,7 @@ class CreateCaseModal extends HTMLElement {
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
         this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-get");
         this.apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
+        this.apiUrlCaseTypesRelationGet = this.getAttribute("data-api-url-case-types-relation-get");
         this.apiUrlCasesPost = this.getAttribute("data-api-url-cases-post");
 
         this.caseReportsIds = [];
@@ -312,7 +313,6 @@ class CreateCaseModal extends HTMLElement {
 
         const suggestedCases = await this.getSuggestedCases();
 
-
         if (suggestedCases.length !== 0) {
 
             suggestedCases.forEach(suggestedCase => {
@@ -417,7 +417,7 @@ class CreateCaseModal extends HTMLElement {
             createCaseButton.innerHTML = createCaseButtonInnerHTML;
             return;
         }
-
+        
         //Descripción del caso
         if (!caseDescription) {
             renderErrorToast("La descripción del caso es obligatoria.");
@@ -505,6 +505,8 @@ class CreateCaseModal extends HTMLElement {
             
             console.error(error);
             renderErrorToast("Error al registrar el caso.");
+            createCaseButton.disabled = false;
+            createCaseButton.innerHTML = createCaseButtonInnerHTML;
         }
 
         //Activar el botón

@@ -589,7 +589,8 @@ class ActionReport {
         selectedRiskTypes.forEach(selectedRiskType => selectedRiskTypesValues.push(parseInt(selectedRiskType.value)));
 
         const riskDescription = riskDescriptionTextarea.value;
-        if (!isDescription(riskDescription)) {
+        //La descripción del riesgo es opcional, pero si se ingresa debe ser válida
+        if (riskDescription.trim() !== "" && !isDescription(riskDescription)) {
             renderErrorToast("La descripción del riesgo es inválida.");
             return;
         }
