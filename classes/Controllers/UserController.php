@@ -17,6 +17,17 @@ class UserController {
         $this->userProcces = new UserProcess();
     }
 
+    public function getPositions(){
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+           $result = $this->userProcces->getPositions();
+           echo json_encode($result);
+           
+        } else {
+           echo Response::errorMethod();
+        } 
+    }
+
     /**
      * Endpoint para obtener el catálogo de roles mediante una petición GET.
      * @version 1.0
@@ -92,6 +103,21 @@ class UserController {
         header("Content-Type: application/json");
         if ($_SERVER["REQUEST_METHOD"] == 'GET') {
             $result = $this->userProcces->getUsers();
+            echo json_encode($result);
+            
+        } else {
+           echo Response::errorMethod();
+        }  
+    }
+    /**
+     * Método para obtener los tipos de mienbros
+     * @version 1.0
+     * @date 2026/03/31
+     */
+    public function getTypeMenbers() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == 'GET') {
+            $result = $this->userProcces->getTypeMenbers();
             echo json_encode($result);
             
         } else {

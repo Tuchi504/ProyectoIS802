@@ -49,6 +49,33 @@ class UserRDAO {
         return $roles;
     }
 
+    public function getPositions(): array {
+        $positions = []; 
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COMMISSION_POSITIONS()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp)->getIterator();
+
+            foreach ($result as $row) {
+                $positions[] = [
+                    "id"   => $row['ID_COMMISSION_POSITION'],
+                    "name" => $row['NAME']
+                ];
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+
+        return $positions;
+    }
+
     /**
      * Recupera los diferentes estados que puede tener un usuario.
      * @version 1.0
@@ -133,16 +160,16 @@ class UserRDAO {
      */
     public function deleteUser(int $id) : array {
         $connection = null;
-        $sp = "CALL db_auth.SP_DELETE_USER(?)";
+        $sp = "CALL db_auth.SP_DEACTIVATE_USER(?)";
 
         try {
             $connection = $this->con->getConnection();
             $connection->execute_query($sp, [$id]);       
 
             if ($connection->affected_rows > 0) {
-                return Response::errorMessage(true, "usuario eliminado correctamente");
+                return ["status" => true, "message" => "Usuario desactivado correctamente."];
             } else {
-                return Response::errorMessage(true, "No exite el id");
+                return ["status" => false, "message" => "No se realizaron cambios. Verifique el ID o si ya estaba desactivado."];
             }
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
@@ -213,19 +240,51 @@ class UserRDAO {
             }
         }
     }
+     /**
+     * Obtiene de la BD los tipos de miembros de comisión.
+     * @version 1.0
+     * @return array listado de tipos de miembros
+     */
+    public function getTypeMenbers() : array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COMMISSION_MEMBER_TYPES()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+
+            $data = [];
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "idMemberType" => $row["ID_MEMBER_TYPE"],
+                    "name" => $row["NAME"]
+                ];
+            }
+
+            return ["status" => true,"data" => $data];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error al obtener tipos de miembros: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 
     /**
      * Obtiene de la BD la información del usuario.
      * @version 1.0
      * @return array informacion del usuario.
      */
-    public function getUserByID(int $id): array {
+    public function getUserByID(int $id,int $idUserS): array {
         $connection = null;
-        $sp = "CALL db_auth.SP_GET_USER_BY_ID(?)";
+        $sp = "CALL db_auth.SP_GET_USER_BY_ID(?,?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$id]);       
+            $result = $connection->execute_query($sp, [$id,$idUserS]);       
 
             foreach ($result as $row) {
 
@@ -242,7 +301,7 @@ class UserRDAO {
             return ["status" => false, "message" => "Usuario no encontrado"];
 
         } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error: " . $e->getMessage());
+            return Response::errorMessage(false, "Error: " .$e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close();

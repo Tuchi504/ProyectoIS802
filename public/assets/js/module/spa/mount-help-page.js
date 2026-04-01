@@ -48,7 +48,9 @@ const mountView = async (container) => {
     if(inputT){
         if(acordeonItems){
            inputT.addEventListener("input",() => {
-            ActionHelpPage.searcher(inputT,acordeonItems,textsOriginalAccordion);
+                setTimeout(()=>{
+                    ActionHelpPage.searcher(inputT,acordeonItems,textsOriginalAccordion);
+                },500);
            },{ signal }); 
         }
     }

@@ -60,7 +60,7 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                     </div>
 
                 <change-roles 
-                    role-data-url="../api/roles/get/index.php">
+                    role-data-url="../api/roles/get/index.php" position-data-url="../api/positions/get/index.php">
                 </change-roles>
 
                 <div class="modal-footer">

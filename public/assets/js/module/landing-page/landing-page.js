@@ -32,7 +32,7 @@ class LandingPage extends HTMLElement{
             <div class="col-12 col-lg-6 text-start">
                 <h1 class="display-3 fw-bold text-white mb-2">Reporte de<br>riesgos<br>ocupacionales</h1>
                 <p class="lead text-white mb-4">Promoviendo espacios de trabajo más seguros</p>
-                <a class="btn btn-secondary btn-lg text-white w-75" href="/report-form">!A reportar¡</a>
+                <a class="btn btn-secondary btn-lg text-white w-75" href="/report-form" data-spa-link="true">¡A reportar!</a>
             </div>
 
             <div class="col-12 col-lg-5 offset-lg-1 mt-5 mt-lg-0">

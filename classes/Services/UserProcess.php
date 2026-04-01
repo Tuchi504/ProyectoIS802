@@ -18,6 +18,9 @@ class UserProcess {
         $this->userDao = new UserRDAO();
     }
 
+    public function getPositions() : array{
+        return $this->userDao->getPositions();
+    }
     /**
      * Obtiene los roles disponibles.
      * @version 1.0
@@ -107,6 +110,15 @@ class UserProcess {
        return $this->userDao->getActiveUsers();
     }
     /**
+     * Obtiene los tipos de mienbros 
+     * @version 1.0
+     * @date 2026/03/31
+     * @return array catálogo de tipos de mienbros
+     */
+    public function getTypeMenbers() : array {
+       return $this->userDao->getTypeMenbers();
+    }
+    /**
      * Obtiene la cantidad de usuarios activos  y usuarios inactivos
      * @version 1.0
      * @date 2026/03/14
@@ -152,13 +164,16 @@ class UserProcess {
      */
     public function getUserByID(string $id): array{
         try {
-            $idUser = (int)$id;
+            $idUserS = (int)$id;
 
-            if ($idUser <= 0) {
+            if ($idUserS <= 0) {
                 return Response::errorMessage(false, "El ID de usuario proporcionado no es válido.");
             }
-
-            return $this->userDao->getUserByID($idUser);
+            if (session_status() === PHP_SESSION_NONE) { 
+                session_start(); 
+            }
+            $idUser = (int)$_SESSION["ID_USER"];
+            return $this->userDao->getUserByID($id,$idUserS);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
