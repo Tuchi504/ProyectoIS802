@@ -4,25 +4,22 @@ import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessToast } from '../utils/SuccessToast.js';
 import { renderUserContainer } from './user-container.js';
 import {registerModifyUsers} from './modify-users.js';
+import { registerPagination } from '../utils/Pagination.js';
 import ActionAdminUser from './Action-admin-user.js';
 
 registerModifyUsers();
+registerPagination();
 
 const main = async () => {
+
     await renderUserContainer();
     await renderRegisterUserForm();
-
     const confirmationButton = document.getElementById('confirmationButton');
-
     const UserContainer = document.getElementById('user-container');
-
     const sendChangesButton = document.getElementById('applyEdit');
-
     const listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
-
     let modalRoles = document.getElementById('modifyUsers');
     const modalSuccess = document.getElementById('modalSuccess');
-
     const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();
     const apiURL = form.getAttribute("data-api-url");
 

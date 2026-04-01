@@ -1,41 +1,45 @@
 /**
- * Petición asíncrona GET que recoge los usuarios activos.
+ * Petición asíncrona GET que recoge los usuarios para una página dada,
+ * ya sean activos o inactivos. 
  * Basado en ejemplo de Fetch API de MDN.
  * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/03/23
+ * @version 2.0
+ * @date 2026/03/31
  * @since 2026/03/23
  */
 
-async function getUsers(url) {
+async function getUsers(url, page = 1, boolActiveUsers = true) {
 
+    let urlParams = `page=${page}&boolActiveUsers=${boolActiveUsers}`; 
     try {
-        const response = await fetch(url);
+        const response = await fetch(`${url}?${urlParams}`);
+        
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
-        }
-        let result = await response.json();
+        };
+        const result = await response.json();
         return result;
-    } catch (error) {
+    } 
+    catch (error) {
         console.error(error.message);
     }
 };
 
 /**
- * Función que arma HTML de los ítems de usuarios activos
+ * Función que arma HTML de los ítems de usuarios
  * a partir de la información de getUsers().  
  * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/03/23
+ * @version 2.0
+ * @date 2026/03/31
  * @since 2026/03/23
  */
 
-const userListGeneration = async (url) => {
+const userPageGeneration = async (url, page = 1, boolActiveUsers = true) => {
 
-    const users = await getUsers(url);
+    const userPageData = await getUsers(url, page, boolActiveUsers);
     let result = ``;
 
-    for(let Elem of users.data) {
+    for(let Elem of userPageData.data) {
         let state = Elem.state.toLowerCase(Elem.state);
         let userBox = 
         `
@@ -54,7 +58,11 @@ const userListGeneration = async (url) => {
 
         result = result.concat(userBox);
     }
-    return result;
+
+    return {
+        "userPageHtml": result,
+        "numberOfPages": userPageData.numberOfPages
+    };
 };
 
-export {userListGeneration};
+export {userPageGeneration};

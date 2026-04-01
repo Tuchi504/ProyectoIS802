@@ -24,10 +24,8 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
         <main class="container">
 
             <div id="view-container" class="container container-fluid rounded border bg-white p-2 m-1">
-                
                 <h4>Bienvenido, [USER].</h4>
                 <p>Actualmente hay <b>[N]</b> usuarios activos y <b>[M]</b> usuarios inactivos.</p>
-
                 <user-container id="user-container" data-api-url="../api/users/get/users"></user-container>
                 <button type="button" data-bs-toggle="modal" data-bs-target="#register-modal" class="btn btn-dark my-2">Registrar un nuevo usuario</button>
             </div>
@@ -100,20 +98,9 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                 </div>
             </div>
         </div>
-        
-
 
     <script type="module" src="../assets/js/module/admin-user/main-admin.js"></script>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     </body>
-
-    <!--
-        TAREAS:
-            -Poblar el HTML dinámicamente con información de la base de datos
-                -Recoger información de usuarios existentes de la base
-                -Mostrar el nombre del módulo actual dinámicamente en el Navbar
-            -Otras funcionalidades generales (menú, cerrar sesión)
-            -Agregar modal que despliega información al seleccionarse un usuario ya existente y permite modificar sus roles / desactivar su cuenta
-    -->
 
 </html>

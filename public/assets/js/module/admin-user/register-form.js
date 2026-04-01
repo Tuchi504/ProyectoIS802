@@ -37,24 +37,24 @@ class RegisterForm extends HTMLElement {
                             <div id="new-user-data">
                                 <div class="input-group" id="nameInput">
                                     <span class="input-group-text">Nombres</span>
-                                    <input type="text" aria-label="Primer nombre" class="form-control" maxlength="50" id="${firstNameInputID}">
-                                    <input type="text" aria-label="Segundo nombre" class="form-control" maxlength="50" id="${middleNameInputID}">
+                                    <input type="text" aria-label="Primer nombre" class="form-control" placeholder="Primer nombre" maxlength="50" id="${firstNameInputID}">
+                                    <input type="text" aria-label="Segundo nombre" class="form-control" placeholder="Segundo nombre (opcional)" maxlength="50" id="${middleNameInputID}">
                                 </div>
 
                                 <div class="input-group my-1" id="surnameInput">
                                     <span class="input-group-text">Apellidos</span>
-                                    <input type="text" aria-label="Primer apellido" class="form-control" maxlength="50" id="${surnameInputID}">
-                                    <input type="text" aria-label="Segundo apellido" class="form-control" maxlength="50" id=${secondSurnameInputID}>
+                                    <input type="text" aria-label="Primer apellido" class="form-control" placeholder="Primer apellido" maxlength="50" id="${surnameInputID}">
+                                    <input type="text" aria-label="Segundo apellido" class="form-control" placeholder="Segundo apellido (opcional)" maxlength="50" id=${secondSurnameInputID}>
                                 </div>
 
                                 <div class="input-group my-1" id="${emailInputID}">
                                     <span class="input-group-text">Correo</span>
-                                    <input type="email" class="form-control" aria-label="Correo">
+                                    <input type="email" aria-label="Correo" class="form-control" placeholder="mail@example.com">
                                 </div>
 
                                 <div class="input-group mt-1 mb-2" id="${passwordInputID}">
                                     <span class="input-group-text">Contraseña</span>
-                                    <input type="password" class="form-control" aria-label="Contraseña">
+                                    <input type="password" aria-label="Contraseña" placeholder="Escriba su contraseña" class="form-control" >
                                 </div>
                             </div>
 
@@ -135,7 +135,7 @@ const getRegistrationFormData = () => {
  * @param {HTMLInputElement} mname 
  * @param {HTMLInputElement} sname 
  * @param {HTMLInputElement} ssname 
- * @param {HTMLInputElement} roles
+ * @param {Array} roles
  */
 const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname, roles) => {
     
@@ -214,14 +214,18 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
 };
 
 /**
- * 
- * @param {HTMLInputElement} emailInput 
- * @param {HTMLInputElement} passwordInput 
- * @param {HTMLInputElement} fname 
- * @param {HTMLInputElement} mname 
- * @param {HTMLInputElement} sname 
- * @param {HTMLInputElement} ssname 
- * @param {Array} roles 
+ * Función para limpiar el formulario de registro cuando se realizó con éxito.
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * @param {HTMLInputElement} emailInput Correo 
+ * @param {HTMLInputElement} passwordInput Contraseña 
+ * @param {HTMLInputElement} fname Primer nombre
+ * @param {HTMLInputElement} mname Segundo nombre
+ * @param {HTMLInputElement} sname Primer apellido
+ * @param {HTMLInputElement} ssname Segundo apellido
+ * @param {Array} roles Arreglo con los roleCheckbox (que también son HTMLInputElement)
  */
 function wipeFields (emailInput, passwordInput, fname, mname, sname, ssname, roles) {
     
