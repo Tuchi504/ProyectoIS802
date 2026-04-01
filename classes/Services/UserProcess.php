@@ -164,13 +164,16 @@ class UserProcess {
      */
     public function getUserByID(string $id): array{
         try {
-            $idUser = (int)$id;
+            $idUserS = (int)$id;
 
-            if ($idUser <= 0) {
+            if ($idUserS <= 0) {
                 return Response::errorMessage(false, "El ID de usuario proporcionado no es válido.");
             }
-
-            return $this->userDao->getUserByID($idUser);
+            if (session_status() === PHP_SESSION_NONE) { 
+                session_start(); 
+            }
+            $idUser = (int)$_SESSION["ID_USER"];
+            return $this->userDao->getUserByID($id,$idUserS);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());

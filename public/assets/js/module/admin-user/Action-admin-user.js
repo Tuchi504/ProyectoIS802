@@ -99,7 +99,6 @@ class ActionAdminUser {
         const idUser = button.querySelector('#containerIdUser');
 
         const idUserText = idUser.innerText;
-
         const apiURL = `/api/user-states/get/index.php/getUser/${idUserText}`;
 
         try {

@@ -278,13 +278,13 @@ class UserRDAO {
      * @version 1.0
      * @return array informacion del usuario.
      */
-    public function getUserByID(int $id): array {
+    public function getUserByID(int $id,int $idUserS): array {
         $connection = null;
-        $sp = "CALL db_auth.SP_GET_USER_BY_ID(?)";
+        $sp = "CALL db_auth.SP_GET_USER_BY_ID(?,?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$id]);       
+            $result = $connection->execute_query($sp, [$id,$idUserS]);       
 
             foreach ($result as $row) {
 
@@ -301,7 +301,7 @@ class UserRDAO {
             return ["status" => false, "message" => "Usuario no encontrado"];
 
         } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error: " . $e->getMessage());
+            return Response::errorMessage(false, "Error: " .$e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close();

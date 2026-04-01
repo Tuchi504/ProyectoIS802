@@ -17,6 +17,7 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
 
         if($id){
             $users->getUserByID($id); 
+            
         }else{
             echo json_encode(["status"=>false,"message"=>"Se necesita el ID del usuario"]);
         }
