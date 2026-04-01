@@ -28,7 +28,7 @@ class CreateCaseModal extends HTMLElement {
         this.caseSuggestionsContainerId = this.getAttribute("data-case-suggestions-container-id");
         this.caseRelationInputsName = this.getAttribute("data-case-relation-inputs-name");
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
-        this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-get");
+        this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-post");
         this.apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
         this.apiUrlCaseTypesRelationGet = this.getAttribute("data-api-url-case-types-relation-get");
         this.apiUrlCasesPost = this.getAttribute("data-api-url-cases-post");

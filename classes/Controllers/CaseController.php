@@ -92,8 +92,7 @@ class CaseController{
                 return;
             }
 
-             $data = json_decode(file_get_contents("php://input"),true);
-
+            $data = json_decode(file_get_contents("php://input"),true);
             $result = $this->case->getSuggestions($data);
 
             echo json_encode($result);
