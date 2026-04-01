@@ -349,7 +349,16 @@ class CreateCaseModal extends HTMLElement {
             `;
         }
     }
-
+    
+    /**
+     * Método que obtiene la clase del badge según el estado del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/30
+     * @date 2026/04/30
+     * @param {string} state Estado del caso.
+     * @returns {string} Clase del badge según el estado del caso.
+     */
     getCaseStateBadge(state) {
         switch (state) {
             case "Nuevo":

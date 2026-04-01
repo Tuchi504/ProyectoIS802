@@ -32,6 +32,10 @@ class CaseProcces{
     public function getTypesRelation() : array {
         return $this->caseDAO->getTypesRelation();
     }
+
+    public function getUrgencyLevels() : array {
+        return $this->caseDAO->getUrgencyLevels();
+    }
     
     /**
      * Guarda un nuevo caso 
