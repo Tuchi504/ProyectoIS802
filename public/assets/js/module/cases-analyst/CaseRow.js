@@ -40,7 +40,7 @@ class CaseRow extends HTMLElement {
         <span class="badge badge-risk-type ${this.getRiskTypeBadge(this.caseRiskType)}">${this.caseRiskType}</span>
     </div>
     <div class="case-cell case-state">
-        <span class="${this.getCaseStateBadge(this.caseState)}"><i class="bi bi-circle-fill me-1"></i>${this.caseState}</span>
+        <span class="badge badge-status ${this.getCaseStateBadge(this.caseState)}"><i class="bi bi-circle-fill me-1"></i>${this.caseState}</span>
     </div>
     <div class="case-cell case-reports-count">
         <i class="bi bi-file-earmark-text text-secondary"></i>
@@ -119,17 +119,17 @@ class CaseRow extends HTMLElement {
     getCaseStateBadge(state) {
         switch (state) {
             case "Nuevo":
-                return "badge bg-success";
+                return "badge-new";
             case "Abierto":
-                return "badge bg-primary";
+                return "badge-open";
             case "En proceso":
-                return "badge bg-warning";
+                return "badge-in-process";
             case "Solucionado":
-                return "badge bg-success";
+                return "badge-fixed";
             case "Anulado":
-                return "badge bg-danger";
+                return "badge-canceled";
             default:
-                return "badge bg-secondary";
+                return "bg-secondary";
         }
     }
 }

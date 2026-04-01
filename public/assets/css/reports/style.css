@@ -393,7 +393,7 @@ reports-list {
         justify-content: flex-end;
     }
 
-    .pagination-reports .page-link {
+    .pagination .page-link {
         font-size: 0.85rem;
         padding: 0.35rem 0.75rem;
     }
