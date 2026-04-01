@@ -18,6 +18,8 @@ class CaseSuggestionCard extends HTMLElement {
 
         this.relationTypes = null;
 
+        this.style.display = "contents";
+
         this.innerHTML = `
 <div id="${this.cardId}" class="col-10 col-sm-6 col-lg-5 mb-2 px-2">
     <div class="card h-100 shadow-sm border border-1 border-secondary-subtle rounded-3">
@@ -28,7 +30,7 @@ class CaseSuggestionCard extends HTMLElement {
         <div class="card-body py-2">
             <h6 class="card-title text-truncate fw-bold text-dark mb-1">${this.caseTitle}</h6>
             <p class="card-text small text-muted mb-3">
-                <i class="bi bi-shield-exclamation text-warning me-1"></i> ${this.caseRisk}
+                <i class="bi bi-exclamation-triangle text-warning me-1"></i> ${this.caseRisk}
             </p>
             <div class="d-flex flex-column gap-2 mb-2" id="${this.relationTypesContainerId}">
             </div>
@@ -56,11 +58,10 @@ class CaseSuggestionCard extends HTMLElement {
 
             const icon = relationType.id == 1 ? "bi-arrow-repeat" : (relationType.id == 2 ? "bi-lightning-charge" : "bi-link-45deg");
             const colorClass = relationType.id == 1 ? "btn-outline-primary" : (relationType.id == 2 ? "btn-outline-danger" : "btn-outline-secondary");
-            const textColorClass = relationType.id == 1 ? "text-primary" : (relationType.id == 2 ? "text-danger" : "text-secondary");
 
             relationTypesRadiosHTML += `
                 <input type="radio" class="btn-check" name="${this.suggestedCaseRelationInputsName}" id="${relationType.id}-${this.caseId}" autocomplete="off" value="${relationType.id}-${this.caseId}">
-                <label class="btn ${colorClass} ${textColorClass} btn-sm text-start rounded-pill px-3 shadow-none" for="${relationType.id}-${this.caseId}">
+                <label class="btn ${colorClass} btn-sm text-start rounded-pill px-3 shadow-none" for="${relationType.id}-${this.caseId}">
                     <i class="bi ${icon} me-1"></i>${relationType.name}
                 </label>
             `;

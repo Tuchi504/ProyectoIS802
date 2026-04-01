@@ -28,7 +28,7 @@ class CreateCaseModal extends HTMLElement {
         this.caseSuggestionsContainerId = this.getAttribute("data-case-suggestions-container-id");
         this.caseRelationInputsName = this.getAttribute("data-case-relation-inputs-name");
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
-        this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-get");
+        this.apiUrlCasesSuggestionsGet = this.getAttribute("data-api-url-cases-suggestions-post");
         this.apiUrlRiskTypesGet = this.getAttribute("data-api-url-risk-types-get");
         this.apiUrlCaseTypesRelationGet = this.getAttribute("data-api-url-case-types-relation-get");
         this.apiUrlCasesPost = this.getAttribute("data-api-url-cases-post");
@@ -92,25 +92,6 @@ class CreateCaseModal extends HTMLElement {
 </div>
         `;
 
-        //Obtener los tipos de riesgo
-        const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
-        const riskTypesSelect = this.querySelector(`#${this.caseRiskTypesSelectId}`);
-        riskTypes.forEach(riskType => {
-            const option = document.createElement("option");
-            option.value = riskType.id;
-            option.textContent = riskType.name;
-            riskTypesSelect.appendChild(option);
-        });
-
-        //Obtener los tipos de relación
-        this.relationTypes = await this.getRelationTypes(this.apiUrlCaseTypesRelationGet);
-
-        //Agregar evento al botón de crear caso
-        const createCaseButton = this.querySelector(`#${this.createCaseButtonId}`);
-        createCaseButton.addEventListener("click",
-            this.createCase.bind(this, createCaseButton)
-        );
-
         //Obtener los inputs para asignar eventos con debounce
         const caseTitleInput = this.querySelector(`#${this.caseTitleInputId}`);
         const caseDescriptionTextarea = this.querySelector(`#${this.caseDescriptionTextareaId}`);
@@ -131,6 +112,25 @@ class CreateCaseModal extends HTMLElement {
         caseTitleInput.addEventListener("input", handleInputWithDelay);
         caseDescriptionTextarea.addEventListener("input", handleInputWithDelay);
         caseRiskTypeSelect.addEventListener("change", handleInputWithDelay);
+        
+        //Obtener los tipos de relación
+        this.relationTypes = await this.getRelationTypes(this.apiUrlCaseTypesRelationGet);
+
+        //Obtener los tipos de riesgo
+        const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
+        riskTypes.forEach(riskType => {
+            const option = document.createElement("option");
+            option.value = riskType.id;
+            option.textContent = riskType.name;
+            caseRiskTypeSelect.appendChild(option);
+        });
+
+
+        //Agregar evento al botón de crear caso
+        const createCaseButton = this.querySelector(`#${this.createCaseButtonId}`);
+        createCaseButton.addEventListener("click",
+            this.createCase.bind(this, createCaseButton)
+        );
     }
 
     /**
@@ -304,9 +304,7 @@ class CreateCaseModal extends HTMLElement {
 
         suggestedCasesContainer.innerHTML = `
 <div class="col-12 d-flex flex-column align-items-center justify-content-center py-4">
-    <div class="spinner-border text-primary shadow-sm" role="status">
-        <span class="visually-hidden">Buscando...</span>
-    </div>
+    <div class="spinner-border text-primary shadow-sm" role="status"></div>
     <span class="text-muted small mt-2 fw-semibold">Analizando coincidencias...</span>
 </div>
         `;
@@ -314,6 +312,8 @@ class CreateCaseModal extends HTMLElement {
         const suggestedCases = await this.getSuggestedCases();
 
         if (suggestedCases.length !== 0) {
+
+            suggestedCasesContainer.innerHTML = "";
 
             suggestedCases.forEach(suggestedCase => {
 
@@ -331,7 +331,7 @@ class CreateCaseModal extends HTMLElement {
                 suggestedCaseCard.setAttribute("data-case-title", caseTitle);
                 suggestedCaseCard.setAttribute("data-case-risk", riskType);
                 suggestedCaseCard.setAttribute("data-relation-types-container-id", `relation-types-container-${id}`);
-                suggestedCaseCard.setAttribute("data-suggested-case-relation-inputs-name", "suggested-case-relation-inputs");
+                suggestedCaseCard.setAttribute("data-suggested-case-relation-inputs-name", `${this.caseRelationInputsName}`);
                 suggestedCaseCard.setAttribute("data-view-case-details-button-id", `view-case-details-button-${id}`);
                 
                 suggestedCasesContainer.appendChild(suggestedCaseCard);
