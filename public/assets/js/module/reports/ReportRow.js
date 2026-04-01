@@ -1,9 +1,9 @@
 /**
  * Clase que representa a un componente de fila de reporte anónimo.
  * @author jesus.zepeda@unah.hn
- * @version 3.0
+ * @version 5.0
  * @since 2026/03/16
- * @date 2026/03/24
+ * @date 2026/04/01
  */
 class ReportRow extends HTMLElement {
 
@@ -17,6 +17,7 @@ class ReportRow extends HTMLElement {
         this.viewReportButton = null;
         this.apiUrlReportEvidencesGet = null;
         this.caseCreatedHandler = null;
+        this.reportDiscardedHandler = null;
     }
 
     /**
@@ -117,7 +118,7 @@ class ReportRow extends HTMLElement {
             viewReportModal.setAttribute("data-attach-case-button-id", "attach-case-button-modal");
             viewReportModal.setAttribute("data-create-case-button-id", "create-case-button-modal");
             viewReportModal.setAttribute("data-create-case-modal-id", "create-case-modal");
-            viewReportModal.setAttribute("data-api-url-report-evidences-get", "/api/report-evidences/get/");
+            viewReportModal.setAttribute("data-api-url-report-evidences-get", this.apiUrlReportEvidencesGet);
             viewReportModal.setAttribute("data-api-url-unlock-report", "/api/reports/post/unlock/");
 
             document.body.appendChild(viewReportModal);
@@ -360,7 +361,7 @@ class ReportRow extends HTMLElement {
      * @since 2026/03/21
      * @date 2026/03/21
      * @param {string} riskType Tipo de riesgo.
-     * @returns {string} Clase del badge de riesgo.
+     * @returns {string} Clase del badge según el tipo de riesgo.
      */
     getRiskTypeBadge(riskType) {
 

@@ -31,7 +31,7 @@ class CaseDAO {
         $data = [];
         try{
             $connection = $this->con->getConnection();
-            $sp = "CALL db_case_tracking.GET_STATES_CASE()";
+            $sp = "CALL db_case_tracking.SP_GET_STATES_CASE()";
 
             $result = $connection->execute_query($sp)->getIterator();
             foreach($result as $row){
@@ -40,7 +40,38 @@ class CaseDAO {
                     "name" => $row["NAME"] 
                 ];
             }
-            return $data;
+            if(empty($data)){
+                return Response::errorMessage(false, "No se encontraron estados de caso");
+            }
+            return ["status" => true, "data" => $data];
+
+        }catch(Throwable $e){
+            return Response::errorMessage(false ,"Error ".$e->getMessage());
+        }finally{
+            if($connection instanceof mysqli){
+                $connection->close();
+            }
+        }
+    }
+
+    public function getUrgencyLevels() : array {
+        $connection = null;
+        $data = [];
+        try{
+            $connection = $this->con->getConnection();
+            $sp = "CALL db_case_tracking.SP_GET_URGENCY_LEVELS()";
+
+            $result = $connection->execute_query($sp)->getIterator();
+            foreach($result as $row){
+                $data[] = [
+                    "id" => $row["ID_URGENCY_LEVEL"] ,
+                    "name" => $row["NAME"] 
+                ];
+            }
+            if(empty($data)){
+                return Response::errorMessage(false, "No se encontraron niveles de urgencia");
+            }
+            return ["status" => true, "data" => $data];
 
         }catch(Throwable $e){
             return Response::errorMessage(false ,"Error ".$e->getMessage());
@@ -62,7 +93,7 @@ class CaseDAO {
         $data = [];
         try{
             $connection = $this->con->getConnection();
-            $sp = "CALL db_case_tracking.GET_TYPES_RELATION()";
+            $sp = "CALL db_case_tracking.SP_GET_TYPES_RELATION()";
 
             $result = $connection->execute_query($sp)->getIterator();
             foreach($result as $row){
@@ -146,7 +177,7 @@ class CaseDAO {
             "totalReports" => (int)$row["TOTAL_REPORTS"] 
             ];
         }
-        return ["Status" => true, "data" => $data];
+        return ["status" => true, "data" => $data];
 
       }catch(Throwable $e){
         return Response::errorMessage(false,"Error : ".$e->getMessage());

@@ -44,7 +44,14 @@ class ReportsList extends HTMLElement {
         document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
     }
 
-    //TODO: documentar
+    /**
+     * Método que obtiene el número de páginas de los reportes anónimos.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/30
+     * @date 2026/04/30
+     * @returns {number} Número de páginas de los reportes anónimos.
+     */
     getNumberOfPages() {
         
         return this.numberOfPages;
