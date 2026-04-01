@@ -38,32 +38,60 @@ class CaseProcces{
      * @version 1.0
      * @since 2026/03/23
      */
-    public function saveCase(array $data) : array {
+   public function saveCase(array $data) : array {
 
-        if (empty($data['title']) || empty($data['description']) || empty($data['idRiskType'])) {
-            return Response::errorMessage(false,"Faltan campos obligatorios (título, descripción o riesgo)");
+        try {
+
+            if (empty($data['title']) || empty($data['description']) || empty($data['idRiskType'])) {
+                return Response::errorMessage(false,"Faltan campos obligatorios");
+            }
+
+            session_start();
+            $userId = $_SESSION["ID_USER"] ?? null;
+
+            if (!$userId) {
+                return Response::errorMessage(false, "No hay sesión iniciada");
+            }
+
+            $caseData = [
+                "title" => trim($data["title"]),
+                "description" => trim($data["description"]),
+                "idRiskType" => (int)$data["idRiskType"],
+                "idUser" => $userId,
+                "idsReports" => $data["idsReports"] ?? ""
+            ];
+
+            if (!empty($data["idRelationType"]) && !empty($data["idCaseToBeRelated"])) {
+                $caseData["relations"] = [
+                    [
+                        "caseId" => (int)$data["idCaseToBeRelated"],
+                        "relationTypeId" => (int)$data["idRelationType"]
+                    ]
+                ];
+            }
+
+            return $this->caseDAO->saveCase($caseData);
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
         }
-        /*session_start();
-        $userId = $_SESSION["userId"] ?? null; 
-
-        if (!$userId) {
-            return Response::errorMessage(false, "NO hay una sesion iniciada");
-        }
-        */
-        $caseData = [
-            "title" => trim($data["title"]),
-            "description" => trim($data["description"]),
-            "idUrgencyLevel"=> $data["idUrgencyLevel"] ?? 1,
-            "idRiskType" => (int)$data["idRiskType"],
-            "idUser"  => 1, 
-            "idsReports" => $data["idsReports"]
-        ];
-
-        return $this->caseDAO->saveCase($caseData);
     }
-
 
     public function getCases(string $title,string $idCase) : array {
         return $this->caseDAO->getCases($title,(int)$idCase);
+    }
+
+
+    public function getSuggestions(array $data) : array {
+
+        try {
+            $title = $data["title"] ?? "";
+            $description = $data["description"] ?? "";
+            $idRiskType = $data["idRiskType"] ?? null;
+            $idsReports = $data["idsReports"] ?? "";
+            return $this->caseDAO->getSuggestions($title,$description,(int)$idRiskType,$idsReports);
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
     }
 }
