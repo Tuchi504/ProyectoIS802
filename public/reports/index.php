@@ -39,10 +39,13 @@ AcccesControl::checkPermission("Revisor de reportes anónimos");
             data-report-rows-container-id = "report-rows-container"
             data-api-url-reports-get = "/api/reports/get/"
             data-api-url-report-evidences-get = "/api/report-evidences/get/"
+        ></reports-list>
+        <reports-footer
             data-pagination-ul-id="pagination-ul"
             data-prev-anchor-id="prev-anchor"
             data-next-anchor-id="next-anchor"
-        ></reports-list>
+            data-number-of-pages="0"
+        ></reports-footer>
     </main>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../assets/js/module/reports/main-reports.js"></script>

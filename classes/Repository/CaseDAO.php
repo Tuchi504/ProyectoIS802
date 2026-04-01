@@ -82,15 +82,17 @@ class CaseDAO {
         }
     }
 
+    
     /**
      * Inserta un nuevo caso llamando al Stored Procedure.
-     * @version 1.0
+     * @version 1.1
      * @since 2026/03/24
      * @param array $data Datos del caso
      * @return array Respuesta con estado 
      */
     public function saveCase(array $data) : array {
         $connection = null;
+
         try {
             $connection = $this->con->getConnection();
             $sp = "CALL db_case_tracking.SP_INSERT_CASE(?,?,?,?,?,?)";
@@ -98,26 +100,26 @@ class CaseDAO {
             $params = [
                 $data["title"],
                 $data["description"],
-                $data["idUrgencyLevel"],
                 $data["idRiskType"],
                 $data["idUser"],
-                $data["idsReports"]
+                $data["idsReports"],
+                isset($data["relations"]) ? json_encode($data["relations"]) : null
             ];
 
             $result = $connection->execute_query($sp, $params);
 
-            if ($result) {
-                $row = $result->fetch_assoc();
-                return  [
-                    "status" => "Caso creado exitosamente.",
+            if ($result && $row = $result->fetch_assoc()) {
+                return [
+                    "status" => true,
+                    "message" => "Caso creado exitosamente",
                     "caseId" => $row["id_case"]
                 ];
             }
 
-            return Response::errorMessage(false, "No se pudo ejecutar el procedimiento de inserción.");
+            return Response::errorMessage(false, "No se pudo ejecutar el procedimiento.");
 
         } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error ".$e->getCode());
+            return Response::errorMessage(false, "Error en BD: ".$e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close();
@@ -154,6 +156,38 @@ class CaseDAO {
         }
       }
       return [];
+    }
+
+    public function getSuggestions(string $title, string $description, int $idRiskType, string $idsReports) : array {
+
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_GET_CASES_SUGGESTION(?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $result = $connection->execute_query($sp, [$title,$description,$idRiskType,$idsReports]);
+
+            $data = [];
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "id" => $row["id"],
+                    "title" => $row["title"],
+                    "riskType" => $row["riskType"],
+                    "state" => $row["state"]
+                ];
+            }
+
+            return ["status" => true,"data" => $data];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
     }
 
 }

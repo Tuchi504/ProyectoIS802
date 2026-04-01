@@ -3,6 +3,9 @@ include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Repository/ReportDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Utils/S3Connection.php";
+include_once __DIR__."/../Config/Configurations.php";
+include_once __DIR__."/../Utils/GenerateNameFile.php";
+include_once __DIR__."/EvidenceFile.php";
 
 /**
  * Clase de servicio que gestiona la lógica de negocio para la creación, consulta y filtrado de reportes anónimos.
@@ -13,6 +16,8 @@ include_once __DIR__."/../Utils/S3Connection.php";
 class ReportProcces{
     private $reporteDAO;
     private $s3;
+    private $generateN;
+    private $evidenceFileService;
 
     /**
      * Constructor que inicializa el acceso a datos de reportes y el servicio de conexión con S3.
@@ -22,6 +27,9 @@ class ReportProcces{
     public function __construct() {
         $this->reporteDAO = new ReportDAO();
         $this->s3 = new S3ConnectionService();
+        $this->generateN = new GenerateNameFile();
+        $this->evidenceFileService = new EvidenceFileService();
+
     }
 
     /**
@@ -84,15 +92,15 @@ class ReportProcces{
             return Response::errorMessage(false,"Número de pagina incorrecto");
         }
         $id = (int)$id;
-        $report= $this->reporteDAO->getReportEvidence($id);
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $idUser = (int)$_SESSION["ID_USER"];
+        $report= $this->reporteDAO->getReportEvidence($id,$idUser);
         foreach ($report['evidences'] as &$evidencia) {
             
             if (!empty($evidencia["urlS3"])) {
-                $result = $this->s3->getEvidence($evidencia["urlS3"], '1 hour');
-                
-                if($result["status"]){
-                    $evidencia["url"] = $result["url"];
-                }
+                $evidencia["url"] = $this->getUrl($evidencia["urlS3"]);
             }
             
             unset($evidencia["urlS3"]);
@@ -111,7 +119,7 @@ class ReportProcces{
      * @return array Datos de los reportes, evidencias con URLs firmadas y metadatos de paginación.
      */
      public function getReports(int $page,?string $riskType,?int $stateId, ?string $start , ?string $end) : array {
-        $limitReports = 10;
+        $limitReports = Configurations::ITEMS_PER_PAGE;
         $page = Validator::clearHTML($page);
         if(!Validator::isNumber($page)){
             return Response::errorMessage(false,"Número de pagina incorrecto");
@@ -148,6 +156,76 @@ class ReportProcces{
      */
     public function getStatesReport() : array {
         return $this->reporteDAO->getStatesReport();
+    }
+
+    public function getUrl(string $path) : string {
+        $token = base64_encode($path);
+        return "/reports/ViewEvidence.php?file=".urlencode($token);
+        
+    }
+    
+
+    /**
+     * Desbloquea un reporte cuado un revisor deja de revisarlo
+     * @version 1.0
+     * @since 2026/03/30
+     * @return array contiene un estado y mensaje si se realizon con éxito o no.
+     */
+    public function unlockReport(string $idReport) : array {
+        
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $idUser = (int)$_SESSION["ID_USER"];
+
+        return $this->reporteDAO->unlockReport((int)$idReport,$idUser);
+    }
+
+    /**
+     * Gestiona el descarte de un reporte
+     * @version 1.1
+     * @param int $idEvidence Identificador único de la reporte.
+     * @param string $justification mensaje de justificación del porque se descarta
+     * @param array $files Conjuto de evidencias para justificar el descarte
+     * @since 2026/03/31
+     * @return array Confirmación del descarte o mensaje de error.
+     */
+    public function discardEvidencesOfReport(int $idEvidence, string $justification, array $files) {
+
+        try {
+            if (!isset($files) || empty($files['name'][0])) {
+                return Response::errorMessage(false, "No se recibieron archivos");
+            }
+
+            $processedFiles = $this->evidenceFileService->processFiles($files);
+            $evidencesForDB = [];
+
+            foreach ($processedFiles as $file) {
+                $evidencesForDB[] = [
+                    "filePath" => $file["filePath"],
+                    "fileName" => $file["fileName"],
+                    "fileMimeType" => $file["fileMimeType"]
+                ];
+            }
+
+            session_start();
+            $idUser = $_SESSION['ID_USER'];
+
+            $result = $this->reporteDAO->discardEvidencesOfReport($idEvidence,$idUser,$justification,$evidencesForDB);
+
+            if ($result["status"]) {
+
+                $uploaded = $this->evidenceFileService->uploadFiles($processedFiles);
+
+                if (!$uploaded) {
+                    return Response::errorMessage(false, "Error al subir archivos a S3");
+                }
+            }
+            return $result;
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
     }
 
 }

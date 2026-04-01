@@ -32,7 +32,7 @@ class EvidenceReport extends HTMLElement {
         }
 
         this.outerHTML = `
-<div class="col-12 col-sm-6 col-md-4">
+<div class="col-12 col-sm-6 col-md-6 col-lg-4">
     <div class="card h-100 border rounded shadow-sm overflow-hidden d-flex flex-column">
         <div class="evidence-card-media position-relative">
             ${this.mediaElement.outerHTML}
@@ -107,7 +107,7 @@ class EvidenceReport extends HTMLElement {
             this.stateBadge = document.createElement("span");
             this.stateBadge.classList.add("badge", "bg-danger");
             this.stateBadge.textContent = this.state;
-        } else if (this.state === "Eliminada por el reportante") {
+        } else if (this.state === "Eliminada por reportante") {
             this.stateBadge = document.createElement("span");
             this.stateBadge.classList.add("badge", "bg-secondary");
             this.stateBadge.textContent = this.state;
