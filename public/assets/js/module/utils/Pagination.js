@@ -15,6 +15,8 @@ class Pagination extends HTMLElement {
         this.numberOfPages = this.getAttribute("data-number-of-pages");
         this.currentPage = null;
 
+        this.style.display = "contents";
+
         this.innerHTML = `
 <nav>
     <ul id="${this.paginationUlId}" class="pagination pagination-reports mb-0 justify-content-center">

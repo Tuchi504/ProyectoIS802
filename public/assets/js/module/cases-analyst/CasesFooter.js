@@ -30,6 +30,8 @@ class CasesFooter extends HTMLElement {
     ></custom-pagination>
 </div>
         `;
+
+        document.dispatchEvent(new CustomEvent("cases-footer-rendered", { bubbles: true, composed: true }));
     }
 }
 

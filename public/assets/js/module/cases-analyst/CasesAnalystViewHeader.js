@@ -28,6 +28,8 @@ class CasesAnalystViewHeader extends HTMLElement {
     </div>
 </div>
         `;
+
+        document.dispatchEvent(new CustomEvent("cases-analyst-view-header-rendered", { bubbles: true, composed: true }));
     }
 }
 
