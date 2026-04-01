@@ -344,6 +344,69 @@ class UserRDAO {
             }
         }
         
-    }   
+    }  
+    
+    /**
+     * Obtiene la cantidad de usuarios activos en el sistema.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Resultado con total de usuarios activos
+     */
+    public function getCountActiveUsers(): array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COUNT_ACTIVE_USERS()";
 
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+
+            if ($result && $row = $result->fetch_assoc()) {
+                return [
+                    "status" => true,
+                    "total" => (int)$row["total_active_users"]
+                ];
+            }
+            return Response::errorMessage(false, "No se pudo obtener el conteo");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de usuarios inactivos en el sistema.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Resultado con total de usuarios inactivos
+     */
+    public function getCountInactiveUsers(): array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_COUNT_INACTIVE_USERS()";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp);
+
+            if ($result && $row = $result->fetch_assoc()) {
+                return [
+                    "status" => true,
+                    "total" => (int)$row["total_inactive_users"]
+                    ];
+            }
+
+            return Response::errorMessage(false, "No se pudo obtener el conteo");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error en BD: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+    
 }

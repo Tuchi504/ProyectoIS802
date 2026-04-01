@@ -182,4 +182,36 @@ class UserController {
 
     }
 
+    /**
+    * Obtiene la cantidad de usuarios activos.
+    * @version 1.0
+    * @since 2026/04/01
+    */
+    public function getCountActiveUsers() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->userProcces->getCountActiveUsers();
+            echo json_encode($result);
+        } else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de usuarios inactivos.
+     * @version 1.0
+     * @since 2026/04/01
+     */
+    public function getCountInactiveUsers() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->userProcces->getCountInactiveUsers();
+            echo json_encode($result);
+        } else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+
 }

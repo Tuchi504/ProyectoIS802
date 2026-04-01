@@ -201,4 +201,31 @@ class UserProcess {
         }
     }
 
+    /**
+     * Obtiene la cantidad de usuarios activos.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Total de usuarios activos
+     */
+    public function getCountActiveUsers(): array {
+        try {
+            return $this->userDao->getCountActiveUsers();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de usuarios inactivos.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Total de usuarios inactivos
+     */
+    public function getCountInactiveUsers(): array {
+        try {
+            return $this->userDao->getCountInactiveUsers();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 }
