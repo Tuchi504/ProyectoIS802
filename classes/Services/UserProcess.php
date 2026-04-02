@@ -228,6 +228,21 @@ class UserProcess {
         }
     }
 
+    public function updateUserPositions(string $id, string $position, string $membertype): array{
+        try{
+
+            $idUser = (int)$id;
+            $idPosition = (int)$position;
+            $idmemmberType = (int)$membertype;
+
+            return $this->userDao->updateUserPositions($idUser,$idPosition,$idmemmberType);
+
+
+        }catch(Throwable $e){
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
     /**
      * Obtiene la cantidad de usuarios activos.
      * @version 1.0

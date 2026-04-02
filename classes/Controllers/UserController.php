@@ -193,6 +193,11 @@ class UserController {
         if($_SERVER['REQUEST_METHOD'] == 'PUT'){
             $json = file_get_contents('php://input');
             $data = json_decode($json,true);
+
+            if($data['id_user'] && $data['position_id'] && $data['membertype_id']){
+                $result = $this->userProcces->updateUserPositions($data['id_user'],$data['position_id'],$data['membertype_id']);
+            }
+
         }
     }
 

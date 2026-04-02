@@ -166,11 +166,8 @@ class UserRDAO {
             $connection = $this->con->getConnection();
             $connection->execute_query($sp, [$id]);       
 
-            if ($connection->affected_rows > 0) {
-                return ["status" => true, "message" => "Usuario desactivado correctamente."];
-            } else {
-                return ["status" => false, "message" => "No se realizaron cambios. Verifique el ID o si ya estaba desactivado."];
-            }
+            return ["status" => true, "message" => "Usuario desactivado correctamente."];
+
         } catch (Throwable $e) {
             return Response::errorMessage(false, "Error " . $e->getMessage());
         } finally {
@@ -359,7 +356,38 @@ class UserRDAO {
             }
         }
         
-    }  
+    }
+    
+    public function updateUserPositions(int $idUser,int $idPosition, int $idmemberType): array {
+        $connection = null;
+
+        try {
+            
+        $connection = $this->con->getConnection();
+
+        $query = "CALL db_auth.SP_UPDATE_USER_COMMISSION_POSITION(?, ?, ?, @p_status, @p_message)";
+        $stmt = $connection->prepare($query);
+        $stmt->bind_param("iii", $idUser, $idPosition, $idmemberType);
+        $stmt->execute();
+        $result = $connection->query("SELECT @p_status AS status, @p_message AS message")->fetch_assoc();
+
+        return [
+            "status"  => (bool)$result['status'],
+            "message" => $result['message']
+        ];
+
+        } catch (\Throwable $e) {
+            if ($connection) {
+                $connection->rollback();
+            };
+            return Response::errorMessage(false, "Error al actualizar: " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+
+    }
     
     /**
      * Obtiene la cantidad de usuarios activos en el sistema.
