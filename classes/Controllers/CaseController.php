@@ -66,8 +66,32 @@ class CaseController{
             echo json_encode(Response::errorMethod());
         }
     }
+
+    public function getCases() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            try {
+                $page = $_GET["page"] ?? 1;
+                $startDate = $_GET["startDate"] ?? null;
+                $endDate = $_GET["endDate"] ?? null;
+                $urgencyLevel = $_GET["urgencyLevel"] ?? null;
+                $caseStatus = $_GET["caseStatus"] ?? null;
+                $riskTypes = $_GET["riskTypes"] ?? null;
+
+                if ($riskTypes) {
+                    $riskTypes = json_encode($riskTypes);
+                }
+
+                $result = $this->case->getCases($page,$startDate,$endDate,$urgencyLevel,$caseStatus,$riskTypes);
+                echo json_encode($result, JSON_UNESCAPED_SLASHES);
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        }
+    }
     
-    public function getCases(){
+    public function getCasesByIdOrTitle() {
         header("Content-Type: application/json");
         
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
@@ -75,7 +99,7 @@ class CaseController{
             $title = $_GET["title"] ?? "";
             $idCase = $_GET["idCase"] ?? "";
 
-            $result = $this->case->getCases($title,$idCase);
+            $result = $this->case->getCasesByIdOrTitle($title,$idCase);
             echo json_encode($result);
         }else{
             echo json_encode(Response::errorMethod());

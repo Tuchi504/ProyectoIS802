@@ -1,4 +1,4 @@
-import { convertHondurasTimetoUTC } from "../utils/time-helper.js";
+import { convertHondurasTimetoUTC, convertUTCToHondurasTime } from "../utils/time-helper.js";
 
 /**
  * Clase que representa a la lista de casos de riesgo ocupacional.
@@ -95,7 +95,7 @@ class CasesList extends HTMLElement {
         this.cases.forEach(caseData => {
             const caseRow = document.createElement("cases-row");
             caseRow.setAttribute("data-case-id", caseData.ID_CASE);
-            caseRow.setAttribute("data-case-date", convertHondurasTimetoUTC(caseData.CREATED_AT));
+            caseRow.setAttribute("data-case-date", convertUTCToHondurasTime(caseData.CREATED_AT));
             caseRow.setAttribute("data-case-title", caseData.TITLE);
             caseRow.setAttribute("data-case-urgency-level", caseData.URGENCY_LEVEL);
             caseRow.setAttribute("data-case-risk-type", caseData.RISK_TYPE);
