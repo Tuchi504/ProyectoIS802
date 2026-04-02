@@ -1,6 +1,8 @@
 import { renderErrorToast } from "../utils/ErrorToast.js";
 
 let listOfOriginalRoles = [];
+let listOfOriginalPositions = [];
+let listOfOriginalTypeMember = [];
 
 class ActionAdminUser {
 
@@ -22,35 +24,76 @@ class ActionAdminUser {
      * Método que se encarga de colocar en la modal de modificación de usuario, la información relacionada al mismo.
      * 
      * @author cesarmarque@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 28/03/2026
-     * @date 28/03/2026
+     * @date 1/04/2026
      * 
+     * @param {HTMLElement} modalPositions modal donde se muestra los puestos de la comision y el tipo de miembro.
      * @param {JSON} data JSON que contiene la información del usuario. Siendo esta información: id de usuario, nombre completo del usuario y los roles que posee. 
      * @param {HTMLElement} modal modal donde se va a mostrar la informacion del usuario que se esta modificando así como los roles que posee.
      * @returns {void} 
      */
-    static processUser(data,modal){
+    static processUser(data,modal,modalPositions){
 
         const titleUserModal = modal.querySelector('#titleUser');
         const idUserModal = modal.querySelector('#idUser');
         let inputBoxes = modal.querySelectorAll('.form-check');
         let inputRoles = modal.querySelectorAll('.role-checkbox');
-              
+
+        const titleUserPositionsModal = modalPositions.querySelector('#titleUser');
+        const idUserPositionsModal = modalPositions.querySelector('#idUser');
+
+        const containerPositions = modalPositions.querySelector('#change-position-comission');
+        const containerMemberTypes = modalPositions.querySelector('#change-member-type');
+
+        let inputMemberTypes = containerMemberTypes.querySelectorAll('.membertype-checkbox');
+        let inputBoxesMemberTypes = containerMemberTypes.querySelectorAll('.form-check');
+
+        let inputPositions = containerPositions.querySelectorAll('.positions-checkbox');
+        let inputBoxesPositions = containerPositions.querySelectorAll('.form-check');
+
+        inputMemberTypes.forEach(item =>{
+            item.checked = false;
+        });
+
+        inputPositions.forEach(item =>{
+            item.checked = false;
+        });    
         inputRoles.forEach(item => {
             item.checked = false;
         });
 
         titleUserModal.innerHTML = ``;
         idUserModal.innerHTML = ``;
+        
+        idUserPositionsModal.innerHTML = ``;
+        titleUserPositionsModal.innerHTML = ``;
 
         titleUserModal.innerHTML = `${data.full_name}`;
         idUserModal.innerHTML = `ID: ${data.id}`;
 
+        titleUserPositionsModal.innerHTML = `${data.full_name}`;
+        idUserPositionsModal.innerHTML = `ID: ${data.id}`;
+
+        let positionUser = data.position;
+        let positionTypeUser = data.type_user;
          // "Administrador,Revisor,gestor"
         let rolesUser = data.roles;
         //["Administrador","Revisor","gestor"]
         let roles = rolesUser.split(",");
+
+        inputBoxesPositions.forEach(item =>{
+            let matchTwo = false;
+            const inputBoxPosition = item.querySelector('.form-check-input');
+            const textPosition = item.querySelector('.positionsName');
+            const textPositionPure = textPosition.innerText;
+
+            if(positionUser == textPositionPure){
+                matchTwo = true;
+            }
+
+            inputBoxPosition.checked = matchTwo;
+        });
 
         inputBoxes.forEach(item =>{
             let match = false;
@@ -69,10 +112,36 @@ class ActionAdminUser {
 
         });
 
+        inputBoxesMemberTypes.forEach(item =>{
+
+            let matchThree = false;
+
+            const inputBoxMemberType = item.querySelector('.form-check-input');
+            const textMemberType = item.querySelector('.membertypeName');
+            const textMemberTypePure = textMemberType.innerText;
+            
+            if(positionTypeUser==textMemberTypePure){
+                matchThree = true;
+            }
+
+            inputBoxMemberType.checked = matchThree;
+
+        });
+
         listOfOriginalRoles = [];
+        listOfOriginalPositions = [];
+        listOfOriginalTypeMember = [];
 
         inputRoles.forEach(item => {
             listOfOriginalRoles.push(item.checked);
+        });
+
+        inputPositions.forEach(item => {
+            listOfOriginalPositions.push(item.checked);
+        })
+
+        inputMemberTypes.forEach(item => {
+            listOfOriginalTypeMember.push(item.checked);
         });
 
         ActionAdminUser.showModal(modal);
@@ -90,7 +159,7 @@ class ActionAdminUser {
      * @param {Event} event evento click que dio origen al llamado de la modal.
      * @returns {void}
      */
-    static async changeModal(modal,event){
+    static async changeModal(modal,modalPositions,event){
         const button = event.currentTarget;
         button.classList.add('disabled');
 
@@ -99,6 +168,7 @@ class ActionAdminUser {
         const idUser = button.querySelector('#containerIdUser');
 
         const idUserText = idUser.innerText;
+        console.log(idUserText);
         const apiURL = `/api/user-states/get/index.php/getUser/${idUserText}`;
 
         try {
@@ -113,8 +183,10 @@ class ActionAdminUser {
                 console.log(result);
 
                 const data = result.data;
+                console.log(data);
 
-                ActionAdminUser.processUser(data,modal);
+                ActionAdminUser.processUser(data,modal,modalPositions);
+
             }
 
         } catch (error) {
@@ -190,13 +262,14 @@ class ActionAdminUser {
             });
 
             const data = {
+                action: 'updateRoles',
                 id_user: idUser,
                 roles: requestRolesValues
             };
 
             try{  
                 const response = await fetch('/api/users/put/index.php', {
-                method: 'POST',
+                method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
@@ -209,10 +282,10 @@ class ActionAdminUser {
                     bootstrapRolesModal.hide();
                     bootstrapSuccessModal.show();
 
-                    const parent = UserContainer.parentElement;
-                    const apiUsers = UserContainer.getAttribute('data-api-url');
+                    let parent = UserContainer.parentElement;
+                    let apiUsers = UserContainer.getAttribute('data-api-url');
 
-                    const newUserContainer = document.createElement('user-container');
+                    let newUserContainer = document.createElement('user-container');
                     newUserContainer.id = 'user-container';
                     newUserContainer.setAttribute('data-api-url',apiUsers);
 
@@ -221,7 +294,20 @@ class ActionAdminUser {
                     setTimeout(()=>{
                         bootstrapSuccessModal.hide();
 
-                    },3000);
+                        let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+                        let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
+                        let modalRolesCycle = document.querySelector('#modifyUsers');
+
+
+                        if(listOfUsers){
+                            listOfUsers.forEach(item =>{
+                                item.addEventListener("click",(event)=>{
+                                    ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                                });
+                            });
+                        }
+
+                    },2000);
                 }else{
                     renderErrorToast(result.message);
                 }
@@ -236,7 +322,11 @@ class ActionAdminUser {
 
     }
 
-    static async deactivateUser(){
+    static async deactivateUser(UserContainer,modalSuccess,modalRoles,modalConfirmation){
+        const bootstrapConfirmationModal = bootstrap.Modal.getOrCreateInstance(modalConfirmation);
+        const bootstrapRolesModal = bootstrap.Modal.getOrCreateInstance(modalRoles);
+        const bootstrapSuccessModal = bootstrap.Modal.getOrCreateInstance(modalSuccess);
+
         const idUserBox = document.querySelector('#idUser');
 
         const idUserStr = idUserBox.innerText;
@@ -250,12 +340,162 @@ class ActionAdminUser {
 
             if(response.ok){
                 const result = await response.json();
-                console.log(result);
+                
+                if(result.status){
+
+                    bootstrapRolesModal.hide();
+                    bootstrapConfirmationModal.hide();
+                    bootstrapSuccessModal.show();
+
+                    let parent = UserContainer.parentElement;
+                    let apiUsers = UserContainer.getAttribute('data-api-url');
+
+                    let newUserContainer = document.createElement('user-container');
+                    newUserContainer.id = 'user-container';
+                    newUserContainer.setAttribute('data-api-url',apiUsers);
+                    parent.replaceChild(newUserContainer,UserContainer);
+
+                    setTimeout(()=>{
+                        bootstrapSuccessModal.hide();
+
+                        let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+                        let modalRolesCycle = document.getElementById('modifyUsers');
+                        let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
+
+                        if(listOfUsers){
+                            listOfUsers.forEach(item =>{
+                                item.addEventListener("click",(event)=>{
+                                    ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                                });
+                            });
+                        }
+
+                    },2000);
+                }else{
+                    renderErrorToast(result.message);
+                }
+
+
             }
 
         } catch (error) {
             renderErrorToast(error);
         }
+
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} modalPositions 
+     * @param {HTMLElement} modalSuccess 
+     */
+    static async sendChangeInPosition(modalPositions,modalSuccess){
+        const requestPositionValues=[];        
+    
+        const containerPositions = modalPositions.querySelector('#change-position-comission');
+        const containerMemberTypes = modalPositions.querySelector('#change-member-type');
+
+        const inputPositions = containerPositions.querySelectorAll('.position-checkbox');
+        const inputMemberTypes = containerMemberTypes.querySelectorAll('.membertype-checkbox');
+
+        const idUserHtml = modalPositions.querySelector('#idUser');
+        const idUserText = idUserHtml.innerText;
+        const idUser = idUserText.replace('ID: ','');
+
+        let listOfValues = [];
+        let listOfValuesMembers = [];
+        let flag = false;
+        let flagMember = false;
+        let countertrue = 0;
+        let countertruetwo = 0;
+        let flagcomparatorP;
+        let counter = 0;
+        let finalflag;
+
+        inputPositions.forEach(item => {
+            listOfValues.push(item.checked);
+        });
+
+        inputMemberTypes.forEach(item =>{
+            listOfValuesMembers.push(item.checked);
+        });
+        
+        //Verifica que no haya un checkbox vacio en los puestos
+        for (let index = 0; index < listOfValues.length; index++) {
+            let element = listOfValues[index];
+            if(element==true){
+                flag = true;
+                countertrue++;
+            }
+        }
+        //Verifica que no haya un checkbox vacio en los tipos de miembros
+        for (let index = 0; index < listOfValuesMembers.length; index++) {
+            let element = listOfValuesMembers[index];
+            if(element==true){
+                flagMember = true;
+                countertruetwo++;
+            }
+        }
+
+        do {
+            if(listOfValues[counter]==listOfOriginalPositions[counter]){
+                flagcomparatorP = true;
+            }else{
+                flagcomparatorP = false;
+            }
+            counter++;
+
+        } while (flagcomparatorP==true && counter<6);
+
+        if(flagcomparatorP){
+            if(listOfOriginalTypeMember[0]==listOfValuesMembers[0] && listOfOriginalTypeMember[1]==listOfValuesMembers[1]){
+                finalflag = true;
+            }else{
+                finalflag = false;
+            }
+        }else{
+            finalflag = false;
+        }
+
+        if(flag == false || flagMember == false){   
+            renderErrorToast("TIENE QUE HABER UN PUESTO Y EL TIPO DE MIEMBRO MARCADO");
+        }else if(countertrue>1 || countertruetwo>1){
+            renderErrorToast("TIENE QUE HABER SOLO UN PUESTO Y UN TIEMPO DE MIEMBRO MARCADO")
+        }else if(flagcomparatorP){
+            renderErrorToast("ESTA MANTENIENDO LOS MISMOS VALORES, DEBE CAMBIARLOS");
+        }else{
+            const checkedPositions = containerPositions.querySelectorAll('.position-checkbox:checked');
+            const checkedMemberType = containerMemberTypes.querySelectorAll('.membertype-checkbox:checked')
+
+            const position = checkedPositions[0].value;
+            const membertype = checkedMemberType[0].value;
+
+            const data = {
+                action: 'updatePositions',
+                id_user: idUser,
+                position_id: position,
+                membertype_id: membertype
+            }
+
+            try {
+                
+                const response = await fetch('/api/users/put/index.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+                });
+
+                if(response.ok){
+                    
+                }
+
+
+            } catch (error) {
+                renderErrorToast(error);
+            }
+
+        }
+
 
     }
 

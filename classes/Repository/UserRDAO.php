@@ -210,7 +210,7 @@ class UserRDAO {
                     "second_last"=> $row["SECOND_LAST_NAME"],
                     "email"     => $row["EMAIL"],
                     "roles"     => $row["ROLES"],
-                    "state"     => $row["STATE"]
+                    "state"     => $row["STATE"],
                 ];
                 
             }
@@ -305,7 +305,10 @@ class UserRDAO {
                     "data" => [
                         "id"        => $row["ID_USER"], 
                         "full_name" => $row["FULL_NAME"],
-                        "roles"     => $row["ROLES"]
+                        "roles"     => $row["ROLES"],
+                        "position"  => $row["COMMISSION_POSITION"],
+                        "type_user" => $row["MEMBER_TYPE"],
+                        "start_date" => $row["POSITION_START_DATE"]
                     ]
                 ];
             }

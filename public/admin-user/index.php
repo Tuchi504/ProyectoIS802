@@ -56,6 +56,7 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                             <h1 class="modal-title fs-5" id="titleUser"></h1>
                             <h3 class="modal-title fs-6 text-muted" id="idUser"></h3>
                         </div>
+                        <button id="changerPositionsUser" data-bs-target="#modifyUsersPosition" data-bs-toggle="modal" class="btn btn-secondary">Cambiar puesto en la comisión</button>
                         <button id="desactivateUser" data-bs-target="#exampleModalToggle2" data-bs-toggle="modal" class="btn btn-danger">Desactivar Usuario</button>
                     </div>
 
@@ -94,6 +95,26 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                     <div class="modal-body text-center py-4">
                         <i class="bi bi-check-circle text-success fs-1"></i>
                         <p class="mt-2 mb-0">¡Roles actualizados con exito!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modifyUsersPosition" tabindex="-1" aria-labelledby="exampleModifyUsersPosition" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <h1 class="modal-title fs-5" id="titleUser"></h1>
+                            <h3 class="modal-title fs-6 text-muted" id="idUser"></h3>
+                        </div>
+                    </div>
+                    <change-positions 
+                        position-data-url="../api/positions/get/index.php" membertype-data-url="../api/menbers-type/get/index.php">
+                    </change-positions>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" data-bs-target="#modifyUsers" data-bs-toggle="modal">Volver</button>
+                        <button id="confirmationChangePositionButton" class="btn btn-success">Realizar cambio de puesto</button>
                     </div>
                 </div>
             </div>

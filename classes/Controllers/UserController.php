@@ -171,7 +171,7 @@ class UserController {
      */
     public function updateUserRoles(){
         header("Content-Type: application/json");
-        if($_SERVER['REQUEST_METHOD'] == 'POST'){
+        if($_SERVER['REQUEST_METHOD'] == 'PUT'){
             $json = file_get_contents('php://input');
             $data = json_decode($json,true);
 
@@ -186,6 +186,14 @@ class UserController {
         }
 
 
+    }
+
+    public function updateUserPositions(){
+        header("Content-Type: application/json");
+        if($_SERVER['REQUEST_METHOD'] == 'PUT'){
+            $json = file_get_contents('php://input');
+            $data = json_decode($json,true);
+        }
     }
 
     /**
