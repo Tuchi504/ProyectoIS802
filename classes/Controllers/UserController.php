@@ -101,13 +101,19 @@ class UserController {
      */
     public function getUsers() {
         header("Content-Type: application/json");
-        if ($_SERVER["REQUEST_METHOD"] == 'GET') {
-            $result = $this->userProcces->getUsers();
-            echo json_encode($result);
-            
-        } else {
-           echo Response::errorMethod();
-        }  
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            try {
+                $page = $_GET["page"] ?? 1;
+                $boolActiveUsers = $_GET["boolActiveUsers"] ?? "";
+
+                $result = $this->userProcces->getUsers($page, $boolActiveUsers);
+                echo json_encode($result, JSON_UNESCAPED_UNICODE);
+
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        }
     }
     /**
      * Método para obtener los tipos de mienbros

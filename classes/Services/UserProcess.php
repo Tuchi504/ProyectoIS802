@@ -2,6 +2,7 @@
 include_once __DIR__."/../Repository/UserRDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/Validator.php";
+include_once __DIR__."/../Config/Configurations.php";
 
 /**
  * Clase encargada de la lógica de negocio y procesamiento de datos de usuarios.
@@ -106,8 +107,34 @@ class UserProcess {
      * @date 2026/03/14
      * @return array conjinto de usuarios activos
      */
-    public function getUsers() : array {
-       return $this->userDao->getActiveUsers();
+    public function getUsers(int $page, ?string $activeUsers) : array {
+
+        $limitUsers = Configurations::ITEMS_PER_PAGE;
+
+        $page = Validator::clearHTML($page);
+
+        if (!Validator::isNumber($page)) {
+            return Response::errorMessage(false, "Número de página incorrecto");
+        }
+
+        if ($page < 1) {
+            $page = 1;
+        }
+
+        $activeUsers = Validator::toBoolean($activeUsers);
+        $page = (int)$page;
+        $offset = ($page - 1) * $limitUsers;
+       
+        $users = $this->userDao->getUsers($limitUsers, $offset, $activeUsers);
+
+        $totalResults = $users["total"];
+        $numPages = ceil($totalResults / $limitUsers);
+ 
+        return [
+            "status" => true,
+            "numberOfPages" => $numPages,
+            "data" => $users["data"]
+        ];
     }
     /**
      * Obtiene los tipos de mienbros 

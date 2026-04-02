@@ -184,33 +184,45 @@ class UserRDAO {
      * @version 1.0
      * @return array Listado de usuarios o mensaje de error.
      */
-    public function getActiveUsers() : array {
-        $users = [];
+    public function getUsers(int $limit, int $offset, bool $userACtive) : array {
+
         $connection = null;
-        $data = EnviromentReader::read();
-        $seedEmail = trim($data['SEED_EMAIL']);
-        $sp = "CALL db_auth.SP_GET_ACTIVE_USERS(?)";
+        $sp = "CALL db_auth.SP_GET_USERS_FILTERED(?,?,?,?)";
 
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp,[$seedEmail])->getIterator();
+            $env = EnviromentReader::read();
+            $seedEmail = trim($env['SEED_EMAIL']);
+            $activeParam = $userACtive ? 1 : 0;
+            $data = [];
+            $totalRecords = 0;
+
+            $result = $connection->execute_query($sp, [$limit, $offset, $activeParam,$seedEmail]);
 
             foreach ($result as $row) {
-                $users[] = [
-                    "id"          => $row["id"],
-                    "first_name"  => $row["first_name"],
-                    "middle_name" => $row["middle_name"] ?? "",
-                    "last_name"   => $row["last_name"],
-                    "second_last" => $row["second_last"] ?? "",
-                    "email"       => $row["email"],
-                    "state"       => $row["state"],
-                    "roles"       => $row["roles"]
+                $totalRecords = (int)$row["TOTAL_RECORDS"];
+
+                $data[] = [
+                    "id"        => $row["ID_USER"],
+                    "first_name"=> $row["FIRST_NAME"],
+                    "middle_name"=> $row["MIDDLE_NAME"],
+                    "last_name" => $row["LAST_NAME"],
+                    "second_last"=> $row["SECOND_LAST_NAME"],
+                    "email"     => $row["EMAIL"],
+                    "roles"     => $row["ROLES"],
+                    "state"     => $row["STATE"]
                 ];
+                
             }
-            return ["status"=>true,"data"=>$users];
+         
+            return [
+                "status" => true,
+                "total"  => $totalRecords,
+                "data"   => array_values($data)
+            ];
 
         } catch (Throwable $e) {
-            return Response::errorMessage(false, "Error al obtener usuarios: ".$e->getMessage());
+            return Response::errorMessage(false,"Error en DAO: ".$e->getMessage());
         } finally {
             if ($connection instanceof mysqli) {
                 $connection->close();

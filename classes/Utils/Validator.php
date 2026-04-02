@@ -47,4 +47,24 @@ class Validator {
         $pattern = "/^[0-9]+$/";
         return (bool) preg_match($pattern, $value);
     }
+
+
+    public static function toBoolean(?string $value) : bool {
+
+        if ($value === null) {
+            return false;
+        }
+
+        $value = trim(strtolower($value));
+
+        if (preg_match('/^(true|1)$/', $value)) {
+            return true;
+        }
+
+        if (preg_match('/^(false|0)$/', $value)) {
+            return false;
+        }
+
+        return false;
+    }
 }
