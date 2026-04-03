@@ -214,6 +214,23 @@ class Pagination extends HTMLElement {
         const paginationUl = this.querySelector(`#${this.paginationUlId}`);
         paginationUl.innerHTML = this.render(this.numberOfPages);
     }
+
+    /**
+     * Método sencillo que se sirve de setCurrentPage() y render()
+     * para actualizar el HTML del elemento.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @since 2026/04/02
+     * @date 2026/04/02
+     * @param {number} page La página a convertir en activa 
+     */
+    changeActivePage(page = 1) {
+        
+        this.setCurrentPage(page);
+
+        const paginationElement = document.querySelector(`#${this.paginationUlId}`);
+        paginationElement.innerHTML = this.render(page);
+    }
 }
 
 /**
