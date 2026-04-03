@@ -67,6 +67,8 @@ class ActionListReports {
 
             reportsList.update(reports);
             pagination.update(parseInt(numberOfPages));
+        } catch (error) {
+            console.error(error);
         } finally {
             ActionListReports.isFetching = false;
         }

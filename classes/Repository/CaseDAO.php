@@ -158,7 +158,41 @@ class CaseDAO {
         }
     }
 
-    public function getCases(string $title,string $idCase) : array{
+    public function getCases(int $limit, int $offset, ?string $startDate, ?string $endDate, ?int $urgencyLevel, ?int $caseStatus, ?string $riskTypes) : array {
+        $connection = null;
+        $data = [];
+        $sp = "CALL db_case_tracking.SP_GET_CASES_FILTERED(?,?,?,?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$limit, $offset, $riskTypes, $urgencyLevel, $caseStatus, $startDate, $endDate]);
+
+            $totalRecords = 0;
+            foreach ($result as $row) {
+                $totalRecords = (int)$row["TOTAL_RECORDS"];
+
+                $data[] = [
+                    "ID_CASE" => $row["ID_CASE"],
+                    "CREATED_AT" => $row["CREATED_AT"],
+                    "TITLE" => $row["TITLE"],
+                    "URGENCY_LEVEL" => $row["URGENCY_LEVEL"],
+                    "RISK_TYPE" => $row["RISK_TYPE"],
+                    "CASE_STATE" => $row["CASE_STATE"],
+                    "REPORTS_COUNT" => (int)$row["REPORTS_COUNT"]
+                ];
+            }
+
+            return ["status" => true, "total" => $totalRecords, "data" => array_values($data)];
+        }catch(Throwable $e){
+            return Response::errorMessage(false, "Error en DAO: ".$e->getMessage());
+        }finally{
+            if($connection instanceof mysqli){
+                $connection->close();
+            }
+        }
+    }
+
+    public function getCasesByIdOrTitle(string $title,string $idCase) : array{
       $connection = null;
       $data = [];
       $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?,?)";

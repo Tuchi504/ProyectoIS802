@@ -127,8 +127,8 @@ class ReportProcces{
         if($page < 1){
             $page = 1;
         }
-        $Page = (int)$page;
-        $offset = ($Page - 1) * $limitReports;
+        $page = (int)$page;
+        $offset = ($page - 1) * $limitReports;
 
         $reports = $this->reporteDAO->getReports($limitReports,$offset,$riskType,$stateId, $start, $end);
         $totalResults = $reports["total"];

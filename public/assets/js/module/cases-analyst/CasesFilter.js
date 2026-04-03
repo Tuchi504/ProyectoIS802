@@ -82,6 +82,8 @@ class CasesFilter extends HTMLElement {
     </div>
 </div>
         `;
+
+        document.dispatchEvent(new CustomEvent("cases-filter-rendered", { bubbles: true, composed: true }));
     }
 
     /**
@@ -111,7 +113,7 @@ class CasesFilter extends HTMLElement {
 
             const riskTypes = dataResponse.data;
 
-            return riskTypes;
+            return riskTypes.sort((a, b) => a.id - b.id);
         
         } catch (error) {
 
@@ -145,7 +147,7 @@ class CasesFilter extends HTMLElement {
 
             const urgencyLevels = dataResponse.data;
 
-            return urgencyLevels;
+            return urgencyLevels.sort((a, b) => a.id - b.id);
         
         } catch (error) {
 
@@ -179,13 +181,50 @@ class CasesFilter extends HTMLElement {
 
             const caseStates = dataResponse.data;
 
-            return caseStates;
+            return caseStates.sort((a, b) => a.id - b.id);
         
         } catch (error) {
 
             console.error(error);
             return [];
         }
+    }
+
+    getStartDate() {
+        return this.querySelector(`#${this.startDateFilterId}`).value;
+    }
+
+    getEndDate() {
+        return this.querySelector(`#${this.endDateFilterId}`).value;
+    }
+
+    getSelectedRiskTypes() {
+        const selectedRiskTypes = [];
+        const riskTypes = this.querySelectorAll(`input[name="${this.riskTypesFilterName}"]`);
+
+        riskTypes.forEach(riskType => {
+            if (riskType.checked) {
+                selectedRiskTypes.push(parseInt(riskType.value));
+            }
+        });
+
+        return selectedRiskTypes;
+    }
+
+    getUrgencyLevel() {
+        const urgencyLevel = this.querySelector(`#${this.urgencyLevelFilterId}`).value;
+        if (urgencyLevel == "") {
+            return null;
+        }
+        return parseInt(urgencyLevel);
+    }
+
+    getCaseStatus() {
+        const caseStatus = this.querySelector(`#${this.caseStatusFilterId}`).value;
+        if (caseStatus == "") {
+            return null;
+        }
+        return parseInt(caseStatus);
     }
 }
 

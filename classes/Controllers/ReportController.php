@@ -67,7 +67,7 @@ class ReportController {
                 echo json_encode($result, JSON_UNESCAPED_SLASHES);
 
             } catch(Throwable $e) {
-                echo json_encode(Response::errorMessage(false, "Erro ".$e->getMessage()));
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
             }
         }
     }

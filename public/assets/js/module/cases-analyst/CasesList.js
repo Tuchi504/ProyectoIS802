@@ -1,4 +1,4 @@
-import { convertHondurasTimetoUTC } from "../utils/time-helper.js";
+import { convertHondurasTimetoUTC, convertUTCToHondurasTime } from "../utils/time-helper.js";
 
 /**
  * Clase que representa a la lista de casos de riesgo ocupacional.
@@ -12,12 +12,12 @@ class CasesList extends HTMLElement {
     /**
      * Método que se ejecuta cuando el componente se conecta al DOM.
      */
-    connectedCallback() {
+    async connectedCallback() {
 
         this.casesRowsContainerId = this.getAttribute("data-cases-rows-container-id");
         this.apiUrlCasesGet = this.getAttribute("data-api-url-cases-get");
         
-        const { numberOfPages, cases } = this.getCases(this.apiUrlCasesGet);
+        const { numberOfPages, cases } = await this.getCases(this.apiUrlCasesGet);
         this.numberOfPages = numberOfPages;
         this.cases = cases;
 
@@ -27,6 +27,8 @@ class CasesList extends HTMLElement {
 <div class="cases-list" id="${this.casesRowsContainerId}">
 </div>
         `;
+        
+        document.dispatchEvent(new CustomEvent("cases-list-rendered", { bubbles: true, composed: true }));
     }
 
     /**
@@ -48,12 +50,13 @@ class CasesList extends HTMLElement {
      * @version 1.0
      * @since 2026/04/01
      * @date 2026/04/01
+     * @param {string} apiURL URL de la API para obtener los casos.
      * @returns {Promise<{numberOfPages: number, cases: Array<Object>}>} Número de páginas y casos de riesgo ocupacional.
      */
-    async getCases() {
+    async getCases(apiURL) {
         
         try {
-            const response  = await fetch(this.apiUrlCasesGet);
+            const response  = await fetch(apiURL);
 
             if (!response.ok) {
                 throw new Error(`Error al obtener los casos: ${response.status} ${response.statusText}`);
@@ -92,7 +95,7 @@ class CasesList extends HTMLElement {
         this.cases.forEach(caseData => {
             const caseRow = document.createElement("cases-row");
             caseRow.setAttribute("data-case-id", caseData.ID_CASE);
-            caseRow.setAttribute("data-case-date", convertHondurasTimetoUTC(caseData.CREATED_AT));
+            caseRow.setAttribute("data-case-date", convertUTCToHondurasTime(caseData.CREATED_AT));
             caseRow.setAttribute("data-case-title", caseData.TITLE);
             caseRow.setAttribute("data-case-urgency-level", caseData.URGENCY_LEVEL);
             caseRow.setAttribute("data-case-risk-type", caseData.RISK_TYPE);
@@ -114,6 +117,10 @@ class CasesList extends HTMLElement {
 
         this.cases = cases;
         this.renderCases();
+    }
+
+    getApiUrlCasesGet() {
+        return this.apiUrlCasesGet;
     }
 }
 

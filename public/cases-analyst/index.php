@@ -35,6 +35,12 @@
             data-cases-rows-container-id="cases-rows-container"
             data-api-url-cases-get="/api/case/get/"
         ></cases-list>
+        <cases-footer
+            data-pagination-ul-id="pagination-ul"
+            data-prev-anchor-id="prev-anchor"
+            data-next-anchor-id="next-anchor"
+            data-number-of-pages="0"
+        ></cases-footer>
     </main>
     <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../assets/js/module/cases-analyst/main-cases-analyst.js"></script>

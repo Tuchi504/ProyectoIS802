@@ -1,6 +1,7 @@
 <?php 
 include_once __DIR__."/../Repository/CaseDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
+include_once __DIR__."/../Config/Configurations.php";
 class CaseProcces{
 
     private $caseDAO;
@@ -81,8 +82,26 @@ class CaseProcces{
         }
     }
 
-    public function getCases(string $title,string $idCase) : array {
-        return $this->caseDAO->getCases($title,(int)$idCase);
+    public function getCases(int $page, ?string $startDate, ?string $endDate, ?int $urgencyLevel, ?int $caseStatus, ?string $riskTypes) : array {
+        $limitCases = Configurations::ITEMS_PER_PAGE;
+        $page = Validator::clearHTML($page);
+        if (!Validator::isNumber($page)) {
+            return Response::errorMessage(false,"Número de pagina incorrecto");
+        }
+        $page = (int)$page;
+        if ($page < 1) {
+            $page = 1;
+        }
+        $offset = ($page - 1) * $limitCases;
+        $cases = $this->caseDAO->getCases($limitCases,$offset,$startDate,$endDate,$urgencyLevel,$caseStatus,$riskTypes);
+        $totalResults = $cases["total"];
+        $numPages = ceil($totalResults/$limitCases);
+        unset($cases["total"]);
+        return ["status"=>true,"numPages"=>$numPages,"data"=>$cases["data"]];
+    }
+
+    public function getCasesByIdOrTitle(string $title,string $idCase) : array {
+        return $this->caseDAO->getCasesByIdOrTitle($title,(int)$idCase);
     }
 
 
