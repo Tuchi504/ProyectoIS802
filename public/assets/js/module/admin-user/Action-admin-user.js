@@ -4,6 +4,13 @@ let listOfOriginalRoles = [];
 let listOfOriginalPositions = [];
 let listOfOriginalTypeMember = [];
 
+/**
+ * Clase que se encarga de manejar toda las acciones de actualización de roles, puestos de la comisión, desactivación de usuarios, etc.
+ * @author cesarmarquez@unah.hn
+ * @version 3.0
+ * @since 27/03/2026
+ * @date 1/04/2026
+ */
 class ActionAdminUser {
 
     /**
@@ -148,13 +155,14 @@ class ActionAdminUser {
     }
 
     /**
-     * Método que se encarga de hacer una peticion GET con el id del usuario para obtener el nombre, id y roles que posee el usuario
+     * Método que se encarga de hacer una peticion GET con el id del usuario para obtener el nombre, id y roles, puesto en la comision(si tiene) que posee el usuario
      * 
      * @author cesarmarquez@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 27/03/2026
      * @date 27/03/206
      * 
+     * @param {HTMLElement} modalPositions modal donde se va a mostrar los puestos de la comision existentes.
      * @param {HTMLElement} modal modal donde se va a mostrar la informacion del usuario que se esta modificando así como los roles que posee. 
      * @param {Event} event evento click que dio origen al llamado de la modal.
      * @returns {void}
@@ -322,6 +330,21 @@ class ActionAdminUser {
 
     }
 
+    /**
+     * Método que se encarga de manejar la desactivación de un usuario, no solo encargandose de esa acción, realizando
+     * también encargandose de volver a renderizar el contenedor de usuarios mostrando ahora los nuevos usuarios activos.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 30/03/2026
+     * @date 30/03/2026
+     * 
+     * @param {HTMLElement} UserContainer contenedor de la pagina "principal" donde se muestran los usuarios activos.
+     * @param {HTMLElement} modalSuccess modal que se muestra cuando la transacción fue exitosa.
+     * @param {HTMLElement} modalRoles modal donde se muestran los roles existentes para el usuario.
+     * @param {HTMLElement} modalConfirmation modal que sirve como ultimo "click" para desactivar un usuario.
+     * @returns {void}
+     */
     static async deactivateUser(UserContainer,modalSuccess,modalRoles,modalConfirmation){
         const bootstrapConfirmationModal = bootstrap.Modal.getOrCreateInstance(modalConfirmation);
         const bootstrapRolesModal = bootstrap.Modal.getOrCreateInstance(modalRoles);
@@ -385,11 +408,26 @@ class ActionAdminUser {
     }
 
     /**
+     * Método que se encarga de modificar el puesto en la comision de un usuario así como el tiempo de miembro que este tenga.
+     * Asímismo, se encarga de renderizar el contenedor de los usuarios activos, y validar que los campos que seleccione el usuario sean los adecuados.
      * 
-     * @param {HTMLElement} modalPositions 
-     * @param {HTMLElement} modalSuccess 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 30/03/2026
+     * @date 30/03/2026
+     * 
+     * @param {HTMLElement} UserContainer contenedor de la pagina "principal" donde se muestran los usuarios activos.
+     * @param {HTMLElement} modalRoles modal donde se muestran los roles existentes para el usuario.
+     * @param {HTMLElement} modalPositions modal donde se muestran los puestos de la comision existentes así como los tipos de miembros de la comisión existentes. 
+     * @param {HTMLElement} modalSuccess modal que se muestra cuando la transacción fue exitosa.
+     * @returns {void} 
      */
-    static async sendChangeInPosition(modalPositions,modalSuccess){
+    static async sendChangeInPosition(modalPositions,modalSuccess,modalRoles,UserContainer){
+
+        const bootstrapRolesModal = bootstrap.Modal.getOrCreateInstance(modalRoles);
+        const bootstrapSuccessModal = bootstrap.Modal.getOrCreateInstance(modalSuccess);
+        const bootstrapPositionsModal = bootstrap.Modal.getOrCreateInstance(modalPositions);
+
         const requestPositionValues=[];        
     
         const containerPositions = modalPositions.querySelector('#change-position-comission');
@@ -477,6 +515,9 @@ class ActionAdminUser {
                 membertype_id: membertype
             }
 
+            console.log(data);
+            console.log(JSON.stringify(data));
+
             try {
                 
                 const response = await fetch('/api/users/put/index.php', {
@@ -486,7 +527,45 @@ class ActionAdminUser {
                 });
 
                 if(response.ok){
-                    
+
+                    const result = await response.json();
+
+                    if(result.status){
+
+                        bootstrapRolesModal.hide();
+                        bootstrapPositionsModal.hide();
+                        bootstrapSuccessModal.show();
+
+                        let parent = UserContainer.parentElement;
+                        let apiUsers = UserContainer.getAttribute('data-api-url');
+
+                        let newUserContainer = document.createElement('user-container');
+                        newUserContainer.id = 'user-container';
+                        newUserContainer.setAttribute('data-api-url',apiUsers);
+                        parent.replaceChild(newUserContainer,UserContainer);
+
+                        setTimeout(()=>{
+                            bootstrapSuccessModal.hide();
+
+                            let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+                            let modalRolesCycle = document.getElementById('modifyUsers');
+                            let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
+
+                            if(listOfUsers){
+                                listOfUsers.forEach(item =>{
+                                    item.addEventListener("click",(event)=>{
+                                        ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                                    });
+                                });
+                            }
+
+                        },2000);
+
+
+                    }else{
+                        renderErrorToast(result.message);
+                    }
+
                 }
 
 

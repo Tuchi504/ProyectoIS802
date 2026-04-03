@@ -1,3 +1,14 @@
+
+/**
+ * Función que se encarga de obtener los puestos existentes.
+ * 
+ * @author ariel.teruel@unah.hn cesarmarquez@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * @param {String} url lugar donde se hará la petición.
+ * @returns {JSON}
+ */
 async function getPositions(url) {
 
     try {
@@ -14,6 +25,17 @@ async function getPositions(url) {
     }
 }
 
+/**
+ * Permite construir el codigo HTML para la selección de los tipos de puestos existentes.
+ * 
+ * @author ariel.teruel@unah.hn cesarmarquez@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * 
+ * @param {String} url lugar donde se hará la petición.
+ * @returns Código HTML para mostrar la selección múltiple 
+ */
 const positionCheckboxGeneration = async (url) => {
 
     const positions = await getPositions(url);
@@ -32,6 +54,16 @@ const positionCheckboxGeneration = async (url) => {
     return result;
 };
 
+/**
+ * Permite construir el codigo HTML para la selección de los tipos de miembros.
+ * 
+ * @author ariel.teruel@unah.hn cesarmarquez@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * @param {String} url lugar donde se hará la petición.
+ * @return Código HTML para mostrar la selección múltiple 
+ */
 const memberTypeCheckboxGeneration = async (url) => {
 
     const membertypes = await getMemberTypes(url);
@@ -53,6 +85,17 @@ const memberTypeCheckboxGeneration = async (url) => {
     return result;
 };
 
+/**
+ * Función que se encarga de obtener los tipos de miembros disponibles.
+ * 
+ * @author ariel.teruel@unah.hn cesarmarquez@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * 
+ * @param {String} url lugar donde se hará la petición.
+ * @returns {JSON}
+ */
 async function getMemberTypes(url) {
 
     try {

@@ -49,6 +49,11 @@ class UserRDAO {
         return $roles;
     }
 
+    /**
+     * Obtiene de la BD los puestos de la comisión.
+     * @version 1.0
+     * @return array puestos de la comision con su nombre e ID asociados.
+     */
     public function getPositions(): array {
         $positions = []; 
         $connection = null;
@@ -284,7 +289,7 @@ class UserRDAO {
 
     /**
      * Obtiene de la BD la información del usuario.
-     * @version 1.0
+     * @version 2.0
      * @return array informacion del usuario.
      */
     public function getUserByID(int $id,int $idUserS): array {
@@ -358,6 +363,11 @@ class UserRDAO {
         
     }
     
+    /**
+     * Se encarga de actualizar el puesto de la comisión de un usuario y manejar los errores que pueda haber por ello.
+     * @version 1.0
+     * @return array Se muestra si se hizo con exito o no la operación así como un mensaje asociado al mismo.
+     */
     public function updateUserPositions(int $idUser,int $idPosition, int $idmemberType): array {
         $connection = null;
 

@@ -82,7 +82,8 @@ const main = async () => {
 
     if(confirmationChgPosition){
         confirmationChgPosition.addEventListener("click",()=>{
-            ActionAdminUser.sendChangeInPosition(modalPositions,modalSuccess);
+            let UserContainer = document.querySelector('#user-container');
+            ActionAdminUser.sendChangeInPosition(modalPositions,modalSuccess,modalRoles,UserContainer);
         })
     }
 

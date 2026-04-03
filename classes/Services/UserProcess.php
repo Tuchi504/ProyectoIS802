@@ -228,6 +228,12 @@ class UserProcess {
         }
     }
 
+    /**
+     * Se encarga de actualizar el puesto en la comisión del usuario.
+     * @version 1.0
+     * @since 2026/03/30
+     * @return array Mensaje de éxito o fracaso junto a si fue exito o fracaso la operación.
+     */
     public function updateUserPositions(string $id, string $position, string $membertype): array{
         try{
 

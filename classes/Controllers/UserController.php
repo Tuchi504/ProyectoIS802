@@ -17,6 +17,11 @@ class UserController {
         $this->userProcces = new UserProcess();
     }
 
+    /**
+     * Endpoint para obtener el catálogo de puestos de la comisión existentes mediante una petición GET.
+     * @version 1.0
+     * @date 2026/03/29
+     */
     public function getPositions(){
         header("Content-Type: application/json");
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
@@ -188,6 +193,11 @@ class UserController {
 
     }
 
+    /**
+     * Método que se encarga de actualizar el puesto de la comisión de un usuario.
+     * @version 1.0
+     * @date 2026/03/30
+     */
     public function updateUserPositions(){
         header("Content-Type: application/json");
         if($_SERVER['REQUEST_METHOD'] == 'PUT'){
@@ -196,8 +206,13 @@ class UserController {
 
             if($data['id_user'] && $data['position_id'] && $data['membertype_id']){
                 $result = $this->userProcces->updateUserPositions($data['id_user'],$data['position_id'],$data['membertype_id']);
+                echo json_encode($result);
+            }else{
+                echo json_encode(["status"=> false, "message"=>"Datos incompletos"]);
             }
 
+        }else{
+            echo Response::errorMethod();
         }
     }
 
