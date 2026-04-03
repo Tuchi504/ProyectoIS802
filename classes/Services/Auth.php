@@ -85,6 +85,7 @@ class Auth {
             session_start(); 
         }
         $_SESSION['AUTH'] = true;
+        $_SESSION['ID_USER'] = $data["id_user"];
         $_SESSION['USER_NAME'] = $data['name_user'];
         $_SESSION['ROLES'] = $data['roles'];
         $_SESSION['PERMISSIONS'] = $data['permissions'];

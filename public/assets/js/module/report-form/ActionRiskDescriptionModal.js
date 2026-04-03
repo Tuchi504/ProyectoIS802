@@ -1,11 +1,11 @@
-import ReportValidator from "./ReportValidator.js";
+import { isDescription } from "../utils/text-validators.js";
 
 /**
  * Clase que representa las acciones que se pueden realizar con la modal de descripción del riesgo.
  * @author jesus.zepeda@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/08
- * @date 2026/03/08
+ * @date 2026/03/30
  */
 class ActionRiskDescriptionModal {
 
@@ -60,7 +60,7 @@ class ActionRiskDescriptionModal {
     static updateCharacterCount(riskDescriptionModalCharacterCount, riskDescriptionModalSaveButton, event) {
         const maxLength = 255;
         const currentLength = event.target.value.length;
-        ActionRiskDescriptionModal.validateHTMLTags(event.target, riskDescriptionModalSaveButton);
+        ActionRiskDescriptionModal.validateText(event.target, riskDescriptionModalSaveButton);
         if (currentLength > maxLength) {
             event.target.value = event.target.value.slice(0, maxLength);
             return;
@@ -73,11 +73,11 @@ class ActionRiskDescriptionModal {
      * @param {HTMLTextAreaElement} riskDescriptionModalTextarea Elemento del DOM que representa el textarea de descripción del riesgo.
      * @param {HTMLElement} riskDescriptionModalSaveButton Elemento del DOM que representa el botón de "Guardar".
      */
-    static validateHTMLTags(riskDescriptionModalTextarea, riskDescriptionModalSaveButton) {
+    static validateText(riskDescriptionModalTextarea, riskDescriptionModalSaveButton) {
 
         const description = riskDescriptionModalTextarea.value;
 
-        if (ReportValidator.html_format(description)) {
+        if (!isDescription(description)) {
             riskDescriptionModalTextarea.classList.add("is-invalid");
             riskDescriptionModalSaveButton.disabled = true;
             return;

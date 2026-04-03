@@ -328,6 +328,40 @@ reports-list {
     font-size: 2.5rem;
 }
 
+.buttons {
+    width: 50px;
+    height: 50px;
+    background-color: #e0e0e0;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.archive-item {
+    background-color: #b3b3b3;
+    border: 1px solid #333;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #222;
+}
+
+.archive-item i {
+    font-size: 1.2rem;
+}
+
+.files-wrapper {
+    min-height: 120px;
+}
+
+#files-container {
+    height: 0;
+}
+
+.buttons>label {
+    cursor: pointer;
+}
+
 @media (min-width: 768px) {
     .page-title {
         font-size: 1.5rem;

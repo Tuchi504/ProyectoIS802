@@ -75,6 +75,7 @@ class AuthDAO {
             if ($userData) {
                 return [
                     "status"      => true,
+                    "id_user"    => $userData["id"],
                     "name_user"   => $userData['name'],
                     "roles"       => $roles,
                     "permissions" => $permissions

@@ -33,7 +33,7 @@ class ReportsViewHeader extends HTMLElement {
         </div>
     </div>
     <div class="toolbar mb-2">
-        <button class="btn btn-outline-secondary btn-sm d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#${filterCollapseId}" aria-expanded="false" aria-controls="${filterCollapseId}">
+        <button class="btn btn-outline-secondary btn-sm d-xxl-none" type="button" data-bs-toggle="collapse" data-bs-target="#${filterCollapseId}" aria-expanded="false" aria-controls="${filterCollapseId}">
             <i class="bi bi-funnel me-1"></i>Filtros<i class="bi bi-chevron-down ms-1 toolbar-chevron"></i>
         </button>
         <button id="${createCaseButtonId}" class="btn btn-primary btn-sm d-flex align-items-center gap-1">

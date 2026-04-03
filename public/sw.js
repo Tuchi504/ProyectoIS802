@@ -64,9 +64,11 @@ const APP_STATIC_RESOURCES = [
   "/assets/js/module/spa/mount-report-form.js",
   "/assets/js/module/spa/SPARouter.js",
   "/assets/js/module/utils/ErrorToast.js",
+  "/assets/js/module/utils/files-validators.js",
   "/assets/js/module/utils/FileSystemManager.js",
   "/assets/js/module/utils/Navbar.js",
   "/assets/js/module/utils/SuccessModal.js",
+  "/assets/js/module/utils/text-validators.js",
   "/assets/js/module/utils/time-helper.js",
   "/assets/screenshots/desktop.png",
   "/assets/screenshots/mobile.png"

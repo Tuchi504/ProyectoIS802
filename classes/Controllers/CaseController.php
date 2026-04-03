@@ -81,4 +81,35 @@ class CaseController{
             echo json_encode(Response::errorMethod());
         }      
     }
+
+    public function getSuggestions(){
+        header("Content-Type: application/json");
+
+        try {
+
+            if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+                echo json_encode(Response::errorMethod());
+                return;
+            }
+
+            $data = json_decode(file_get_contents("php://input"),true);
+            $result = $this->case->getSuggestions($data);
+
+            echo json_encode($result);
+
+        } catch (Throwable $e) {
+            echo json_encode(Response::errorMessage(false, $e->getMessage()));
+        }
+    }
+
+    public function getUrgencyLevels() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->case->getUrgencyLevels();
+            echo json_encode($result);
+        }else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
 }

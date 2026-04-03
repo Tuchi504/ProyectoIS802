@@ -129,6 +129,9 @@ class S3ConnectionService {
     public function loadEvidence(string $path) {
 
         try {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
             
             while (ob_get_level() > 0) ob_end_clean();
 
@@ -142,8 +145,8 @@ class S3ConnectionService {
                 $params['ResponseContentType'] = 'application/pdf';
                 $params['ResponseContentDisposition'] = 'inline' ;
             }
-            $isPDF = str_contains($path,"document");
-            if ($rangeHeader && !$isPDF) {
+            $isDocumnet = str_contains($path,"document");
+            if ($rangeHeader && !$isDocumnet) {
                 $params['Range'] = $rangeHeader;
             }
 
@@ -153,33 +156,27 @@ class S3ConnectionService {
             $type = $result['ContentType'];
             $body = $result['Body'];
 
-            if ( str_contains($path, ".docx")) {
+            if ( str_contains($path, ".doc")) {
                 $fileName = basename($path);
                 header("Content-Disposition: attachment; filename=\"$fileName\"");
-            } else {
-                header("Content-Disposition: inline");
-            }
+            } 
             
-            if ($rangeHeader) {
+            if (isset($result['ContentRange'])) {
                 header('HTTP/1.1 206 Partial Content');
                 header("Content-Range: ".$result['ContentRange']);
+                header("Content-Length: ".$result['ContentLength']);
             } else {
                 header('HTTP/1.1 200 OK');
             }
-
+          
             header("Content-Type: ".$type);
-            header("Content-Length: ".$size);
             header("Accept-Ranges: bytes");
-            
-            header("X-Accel-Buffering: no"); 
-            header("Content-Encoding: none"); 
-            header("Connection: close");
 
-            $evidence = $body->detach(); 
-            if (is_resource($evidence)) {
-                fpassthru($evidence); 
-                fclose($evidence);
-            }
+            $body = $result['Body']; 
+            while (!$body->eof()) {
+                echo $body->read(262144);
+                flush(); 
+            } 
             exit;
 
         } catch (Throwable $e) {

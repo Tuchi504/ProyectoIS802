@@ -1,9 +1,9 @@
 /**
  * Clase que representa a un componente de fila de reporte anónimo.
  * @author jesus.zepeda@unah.hn
- * @version 3.0
+ * @version 5.0
  * @since 2026/03/16
- * @date 2026/03/24
+ * @date 2026/04/01
  */
 class ReportRow extends HTMLElement {
 
@@ -17,6 +17,7 @@ class ReportRow extends HTMLElement {
         this.viewReportButton = null;
         this.apiUrlReportEvidencesGet = null;
         this.caseCreatedHandler = null;
+        this.reportDiscardedHandler = null;
     }
 
     /**
@@ -78,6 +79,24 @@ class ReportRow extends HTMLElement {
         //Agrega el handler o listener para cuando se crea un caso
         document.addEventListener("case-created-successfully", this.caseCreatedHandler);
 
+        //Handler o listener para cuando se descarta un reporte
+        this.reportDiscardedHandler = (event) => {
+            //Si el reporte actual fue descartado
+            if (event.detail.reportId === this.reportId) {
+                //Actualiza el estado del reporte
+                this.reportState = "Descartado";
+                //Actualiza el badge de estado
+                const statusBadge = this.querySelector(`.badge-status`);
+                if (statusBadge) {
+                    statusBadge.className = `badge badge-status ${this.getReportStateBadge(this.reportState)}`;
+                    statusBadge.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${this.reportState}`;
+                }
+            }
+        }
+
+        //Agrega el handler o listener para cuando se descarta un reporte
+        document.addEventListener("report-discarded", this.reportDiscardedHandler);
+
         this.viewReportButton = this.querySelector(`.report-actions button`);
 
         //Listener para cuando se hace click en el boton de ver reporte
@@ -87,6 +106,7 @@ class ReportRow extends HTMLElement {
 
             viewReportModal.setAttribute("data-modal-id", "view-report-modal");
             viewReportModal.setAttribute("data-modal-title-id", "view-report-modal-title");
+            viewReportModal.setAttribute("data-report-in-review-alert-id", "report-in-review-alert");
             viewReportModal.setAttribute("data-description-textarea-id", "report-description-textarea");
             viewReportModal.setAttribute("data-evidences-container-id", "report-evidences-container");
             viewReportModal.setAttribute("data-advanced-info-accordion-id", "report-advanced-info-accordion");
@@ -98,7 +118,8 @@ class ReportRow extends HTMLElement {
             viewReportModal.setAttribute("data-attach-case-button-id", "attach-case-button-modal");
             viewReportModal.setAttribute("data-create-case-button-id", "create-case-button-modal");
             viewReportModal.setAttribute("data-create-case-modal-id", "create-case-modal");
-            viewReportModal.setAttribute("data-api-url-report-evidences-get", "/api/report-evidences/get/");
+            viewReportModal.setAttribute("data-api-url-report-evidences-get", this.apiUrlReportEvidencesGet);
+            viewReportModal.setAttribute("data-api-url-unlock-report", "/api/reports/post/unlock/");
 
             document.body.appendChild(viewReportModal);
 
@@ -110,18 +131,24 @@ class ReportRow extends HTMLElement {
             viewModalReportInstance.show();
             //Establece la información de la modal de ver reporte de acuerdo a la fila de reporte actual
             await viewReportModal.setModalInformation(this);
+            //Obtiene los botones de descartar evidencias
+            const discardEvidenceButtonsInformation = viewReportModal.getDiscardEvidenceButtonsInformation();
 
             //Banderas para saber si se está yendo a otro modal mientra se cierra la modal de ver reporte
             let isTransitioning = false;
 
             //Listener para cuando se cierra la modal de ver reporte
             viewReportModal.addEventListener("hidden.bs.modal", () => {
-                //Si no se está yendo a otra modal, se elimina la modal de ver reporte
+                //Si no se está yendo a otra modal, se elimina la modal de ver reporte y se envía petición para desbloquear el reporte
                 if (!isTransitioning) {
+                    //Envía petición para desbloquear el reporte
+                    viewReportModal.unlockReport();
+                    //Elimina la modal de ver reporte
                     viewReportModal.remove();
                 }
             });
 
+            //Obtiene el boton de crear caso
             const createCaseButton = viewReportModal.querySelector(`#${viewReportModal.createCaseButtonId}`);
 
             //Listener para cuando se hace click en el boton de crear caso en la modal de ver reporte
@@ -144,11 +171,10 @@ class ReportRow extends HTMLElement {
                 createCaseModal.setAttribute("data-case-description-textarea-id", "case-description-textarea");
                 createCaseModal.setAttribute("data-case-risk-types-select-id", "case-risk-types-select");
                 createCaseModal.setAttribute("data-register-case-relation-button-id", "register-case-relation-button");
-                createCaseModal.setAttribute("data-relation-types-select-id", "relation-types-select");
-                createCaseModal.setAttribute("data-search-case-input-id", "search-case-input");
-                createCaseModal.setAttribute("data-search-case-results-container-id", "search-case-results-container");
+                createCaseModal.setAttribute("data-case-suggestions-container-id", "case-suggestions-container");
+                createCaseModal.setAttribute("data-case-relation-inputs-name", "case-relation-inputs");
                 createCaseModal.setAttribute("data-create-case-button-id", "create-case-button-form");
-                createCaseModal.setAttribute("data-api-url-cases-get", "/api/case/get/");
+                createCaseModal.setAttribute("data-api-url-cases-suggestions-post", "/api/cases-suggestions/post/");
                 createCaseModal.setAttribute("data-api-url-risk-types-get", "/api/risk-types/get/");
                 createCaseModal.setAttribute("data-api-url-case-types-relation-get", "/api/case-types-relation/get/");
                 createCaseModal.setAttribute("data-api-url-cases-post", "/api/case/post/");
@@ -190,6 +216,120 @@ class ReportRow extends HTMLElement {
                     }
                 });
             });
+
+            //Obtiene el boton de descartar reporte
+            const discardReportButton = viewReportModal.querySelector(`#${viewReportModal.discardReportButtonId}`);
+
+            discardReportButton.addEventListener("click", () => {
+
+                //Indica que se está yendo a otra modal
+                isTransitioning = true;
+
+                viewModalReportInstance.hide();
+
+                const discardResourceModal = document.createElement("discard-resource-modal");
+
+                discardResourceModal.setAttribute("data-modal-id", "discard-resource-modal");
+                discardResourceModal.setAttribute("data-modal-title-text", `Descartar reporte #${this.getReportId()}`);
+                discardResourceModal.setAttribute("data-justification-textarea-id", "discard-resource-modal-justification-textarea");
+                discardResourceModal.setAttribute("data-evidences-container-id", "files-container");
+                discardResourceModal.setAttribute("data-file-input-id", "file-input");
+                discardResourceModal.setAttribute("data-image-input-id", "image-input");
+                discardResourceModal.setAttribute("data-video-input-id", "video-input");
+                discardResourceModal.setAttribute("data-audio-input-id", "audio-input");
+                discardResourceModal.setAttribute("data-discard-button-id", "discard-button");
+                discardResourceModal.setAttribute("data-resource-to-discard", "report");
+                discardResourceModal.setAttribute("data-resource-id", this.getReportId());
+                discardResourceModal.setAttribute("data-api-url-discard-resource", "/api/reports/post/discard/");
+
+                document.body.appendChild(discardResourceModal);
+
+                const discardResourceModalElement = discardResourceModal.querySelector(`#${discardResourceModal.modalId}`);
+                const discardResourceModalInstance = new bootstrap.Modal(discardResourceModalElement);
+
+                discardResourceModalInstance.show();
+
+                let isReportDiscarded = false;
+
+                const reportDiscardedListener = (event) => {
+                    if (event.detail.reportId === this.getReportId()) {
+                        isReportDiscarded = true;
+                    }
+                };
+
+                document.addEventListener("report-discarded", reportDiscardedListener, { once: true });
+
+                discardResourceModal.addEventListener("hidden.bs.modal", async () => {
+                    discardResourceModal.remove();
+
+                    document.removeEventListener("report-discarded", reportDiscardedListener);
+                    //Indica que ya no se está yendo a otra modal
+                    isTransitioning = false;
+
+                    viewModalReportInstance.show();
+                    //Si se descartó el reporte, se actualiza la información de la modal de ver reporte
+                    if (isReportDiscarded) {
+                        await viewReportModal.setModalInformation(this);
+                    }
+                });
+            });
+
+            //Listener para cuando se hace click en los botones de descartar evidencias
+            discardEvidenceButtonsInformation.forEach((discardEvidenceButtonInformation) => {
+                discardEvidenceButtonInformation.button.addEventListener("click", async () => {
+                    //Indica que se está yendo a otra modal
+                    isTransitioning = true;
+                    //Cierra la modal de ver reporte
+                    viewModalReportInstance.hide();
+                    const discardResourceModal = document.createElement("discard-resource-modal");
+
+                    discardResourceModal.setAttribute("data-modal-id", "discard-resource-modal");
+                    discardResourceModal.setAttribute("data-modal-title-text", `Descartar evidencia #${discardEvidenceButtonInformation.evidenceId} del reporte #${this.getReportId()}`);
+                    discardResourceModal.setAttribute("data-justification-textarea-id", "discard-resource-modal-justification-textarea");
+                    discardResourceModal.setAttribute("data-evidences-container-id", "files-container");
+                    discardResourceModal.setAttribute("data-file-input-id", "file-input");
+                    discardResourceModal.setAttribute("data-image-input-id", "image-input");
+                    discardResourceModal.setAttribute("data-video-input-id", "video-input");
+                    discardResourceModal.setAttribute("data-audio-input-id", "audio-input");
+                    discardResourceModal.setAttribute("data-discard-button-id", "discard-button");
+                    discardResourceModal.setAttribute("data-resource-to-discard", "evidence");
+                    discardResourceModal.setAttribute("data-resource-id", discardEvidenceButtonInformation.evidenceId);
+                    discardResourceModal.setAttribute("data-api-url-discard-resource", "/api/report-evidences/post/discard/");
+
+                    document.body.appendChild(discardResourceModal);
+
+                    const discardResourceModalElement = discardResourceModal.querySelector(`#${discardResourceModal.modalId}`);
+                    const discardResourceModalInstance = new bootstrap.Modal(discardResourceModalElement);
+
+                    discardResourceModalInstance.show();
+
+                    let isEvidenceDiscarded = false;
+
+                    const evidenceDiscardedListener = (event) => {
+                        if (event.detail.evidenceId == discardEvidenceButtonInformation.evidenceId) {
+                            isEvidenceDiscarded = true;
+                        }
+                    };
+
+                    document.addEventListener("evidence-discarded", evidenceDiscardedListener, { once: true });
+
+                    //Listener para cuando se cierra la modal de descartar evidencia
+                    discardResourceModal.addEventListener("hidden.bs.modal", async () => {
+                        document.removeEventListener("evidence-discarded", evidenceDiscardedListener);
+                        //Elimina la modal de descartar evidencia
+                        discardResourceModal.remove();
+                        //Indica que ya no se está yendo a otra modal
+                        isTransitioning = false;
+                        //Muestra la modal de ver reporte
+                        viewModalReportInstance.show();
+                        //Si se descartó la evidencia, se actualiza la información de la modal de ver reporte
+                        if (isEvidenceDiscarded) {
+
+                            await viewReportModal.setModalInformation(this);
+                        }
+                    });
+                });
+            });
         });
     }
 
@@ -221,7 +361,7 @@ class ReportRow extends HTMLElement {
      * @since 2026/03/21
      * @date 2026/03/21
      * @param {string} riskType Tipo de riesgo.
-     * @returns {string} Clase del badge de riesgo.
+     * @returns {string} Clase del badge según el tipo de riesgo.
      */
     getRiskTypeBadge(riskType) {
 

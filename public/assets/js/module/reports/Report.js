@@ -16,6 +16,9 @@ class Report {
         this.longitude = null;
         this.riskTypes = [];
         this.reportState = null;
+        this.lockedByUserId = null;
+        this.lockedByUserName = null;
+        this.lockedAt = null;
         this.evidences = [];
     }
 
@@ -52,6 +55,18 @@ class Report {
         this.reportState = reportState;
     }
 
+    setLockedByUserId(lockedByUserId) {
+        this.lockedByUserId = lockedByUserId;
+    }
+
+    setLockedByUserName(lockedByUserName) {
+        this.lockedByUserName = lockedByUserName;
+    }
+
+    setLockedAt(lockedAt) {
+        this.lockedAt = lockedAt;
+    }
+
     setEvidences(evidences) {
         this.evidences = evidences;
     }
@@ -86,6 +101,18 @@ class Report {
 
     getReportState() {
         return this.reportState;
+    }
+
+    getLockedByUserId() {
+        return this.lockedByUserId;
+    }
+
+    getLockedByUserName() {
+        return this.lockedByUserName;
+    }
+
+    getLockedAt() {
+        return this.lockedAt;
     }
 
     getEvidences() {
