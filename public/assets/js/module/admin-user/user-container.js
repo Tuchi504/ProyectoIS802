@@ -5,9 +5,9 @@ import { userPageGeneration } from "./user-page.js";
  * definiéndolos como un elemento HTML personalizado e invocando las funciones asíncronas
  * requeridas. También configura al elemento de paginación con el número correcto de páginas.
  * @author ariel.teruel@unah.hn
- * @version 2.0
+ * @version 3.0
  * @since 2026/03/23
- * @date 2026/03/31
+ * @date 2026/04/03
 */
 
 class UserContainer extends HTMLElement {
@@ -38,13 +38,13 @@ class UserContainer extends HTMLElement {
         document.addEventListener("pagination-rendered", assignPagingElements.bind(null, this), {once: true});
 
         this.innerHTML = `
-            <custom-pagination data-pagination-ul-id="user-pagination" data-prev-anchor-id="previous-page" data-next-anchor-id="next-page" data-number-of-pages="${userPage.numberOfPages}" current-page="${pageNumber}"></custom-pagination>
             <div id="user-container" class="container container-fluid bg-light rounded border border-2 py-2">
 
                         <div class="list-group">
                             ${userPage.userPageHtml}
                         </div>
             </div>
+            <custom-pagination data-pagination-ul-id="user-pagination" data-prev-anchor-id="previous-page" data-next-anchor-id="next-page" data-number-of-pages="${userPage.numberOfPages}" current-page="${pageNumber}"></custom-pagination>
         `;
     }
 };
@@ -69,8 +69,11 @@ async function renderUserContainer() {
 };
 
 /**
- * 
- * @param {UserContainer} container El contenedor con la lista de usuarios y paginación
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @date 2024/04/03
+ * @since 2024/04/03
+ * @param {HTMLElement} container El contenedor con la lista de usuarios y paginación
  */
 function assignPagingElements (container = document.createElement("user-container")) {
 
@@ -97,9 +100,18 @@ function assignPagingElements (container = document.createElement("user-containe
     }
 }
 
-function changeUserPage (container = document.createElement("user-container"), newPage = 1, boolActiveUsers = true) {
 
-    console.log(`Look at me! I'm changing the page to #${newPage}!`);
+/**
+ * Función que actualiza el contenedor de usuarios. 
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @date 2026/04/03
+ * @since 2024/04/03
+ * @param {HTMLElement} container El UserContainer 
+ * @param {number} newPage La página seleccionada
+ * @param {boolean} boolActiveUsers Define búsqueda de usuarios activos o inactivos
+ */
+function changeUserPage (container = document.createElement("user-container"), newPage = 1, boolActiveUsers = true) {
 
     let parent = container.parentElement;
     let newContainer = document.createElement("user-container");
@@ -108,7 +120,28 @@ function changeUserPage (container = document.createElement("user-container"), n
     newContainer.setAttribute("data-page-number", newPage);
     newContainer.setAttribute("boolean-active-users", boolActiveUsers);
 
-    parent.replaceChild(newContainer, container);
+    container.classList.add("disappear");
+    container.addEventListener("animationend", () => {
+        parent.replaceChild(newContainer, container);
+    } , {once:true})
 }
 
-export {renderUserContainer, assignPagingElements};
+/**
+ * Función que se sirve de changeUserPage para mantener el toggle de inactivos,
+ * poniéndosele un Listener nuevamente.
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @date 2026/04/03
+ * @since 2024/04/03
+ * @param {HTMLElement} container El UserContainer 
+ * @param {number} newPage La página seleccionada
+ * @param {boolean} boolActiveUsers Define búsqueda de usuarios activos o inactivos
+ * @param {HTMLElement} inputSwitch El toggle
+ */
+function inactiveToggle (container = document.createElement("user-container"), newPage = 1, boolActiveUsers = true, inputSwitch = new HTMLInputElement()) {
+
+    changeUserPage(container, newPage, boolActiveUsers);
+    inputSwitch.disabled = true;
+}
+
+export {renderUserContainer, inactiveToggle};
