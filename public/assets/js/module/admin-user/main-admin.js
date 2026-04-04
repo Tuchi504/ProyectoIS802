@@ -41,8 +41,8 @@ const main = async () => {
 
     toggleActive.addEventListener("change",
                                 inactiveToggle.bind(
-                                    null, container, 1, toggleActive.checked, toggleActive
-                                ), {once:true}
+                                    null, 1, toggleActive
+                                )
     );
 
     const inputsToValidate = [emailField, passField, fnameField, snameField];

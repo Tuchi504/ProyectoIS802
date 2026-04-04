@@ -46,6 +46,8 @@ class UserContainer extends HTMLElement {
             </div>
             <custom-pagination data-pagination-ul-id="user-pagination" data-prev-anchor-id="previous-page" data-next-anchor-id="next-page" data-number-of-pages="${userPage.numberOfPages}" current-page="${pageNumber}"></custom-pagination>
         `;
+
+        document.querySelector("input#switch-inactives").disabled = false;
     }
 };
 
@@ -132,16 +134,16 @@ function changeUserPage (container = document.createElement("user-container"), n
  * @author ariel.teruel@unah.hn
  * @version 1.0
  * @date 2026/04/03
- * @since 2024/04/03
- * @param {HTMLElement} container El UserContainer 
+ * @since 2024/04/03 
  * @param {number} newPage La página seleccionada
  * @param {boolean} boolActiveUsers Define búsqueda de usuarios activos o inactivos
  * @param {HTMLElement} inputSwitch El toggle
  */
-function inactiveToggle (container = document.createElement("user-container"), newPage = 1, boolActiveUsers = true, inputSwitch = new HTMLInputElement()) {
+function inactiveToggle (newPage = 1, inputSwitch = new HTMLInputElement()) {
 
-    changeUserPage(container, newPage, boolActiveUsers);
+    let container = document.querySelector("user-container");
     inputSwitch.disabled = true;
+    changeUserPage(container, newPage, !inputSwitch.checked);
 }
 
 export {renderUserContainer, inactiveToggle};
