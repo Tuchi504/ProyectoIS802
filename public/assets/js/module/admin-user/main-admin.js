@@ -2,7 +2,7 @@ import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData
 import { registerNavbar } from "../utils/Navbar.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessToast } from '../utils/SuccessToast.js';
-import { renderUserContainer } from './user-container.js';
+import { renderUserContainer, assignPagingElements } from './user-container.js';
 import {registerModifyUsers} from './modify-users.js';
 import { registerPagination } from '../utils/Pagination.js';
 import {registerPositionUsers} from './positions-users.js';

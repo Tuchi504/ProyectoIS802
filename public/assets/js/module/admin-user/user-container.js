@@ -15,13 +15,30 @@ class UserContainer extends HTMLElement {
     async connectedCallback() {
 
         const apiURL = this.getAttribute('data-api-url');
-        const userPage = await userPageGeneration(apiURL);
+        let pageNumber = this.getAttribute('data-page-number');
+        let activeUsers = this.getAttribute('boolean-active-users'); //=== 'true'
+        
+        if (pageNumber === null) {
+            pageNumber = 1
+            this.setAttribute('data-page-number', 1)
+        } else {
+            pageNumber = parseInt(pageNumber);
+        }
+        
+        if (activeUsers === null) {
+            activeUsers = true;
+            this.setAttribute("boolean-active-users", "true");
+        } else {
+            activeUsers = activeUsers === "true";
+        }
+        
+        const userPage = await userPageGeneration(apiURL, pageNumber, activeUsers);
         this.dispatchEvent(new CustomEvent('ready'));
 
-        if (userPage.numberOfPages === undefined) userPage.numberOfPages = 5;
+        document.addEventListener("pagination-rendered", assignPagingElements.bind(null, this), {once: true});
 
         this.innerHTML = `
-            <custom-pagination data-pagination-ul-id="user-pagination" data-prev-anchor-id="previous-page" data-next-anchor-id="next-page" data-number-of-pages="${userPage.numberOfPages}"></custom-pagination>
+            <custom-pagination data-pagination-ul-id="user-pagination" data-prev-anchor-id="previous-page" data-next-anchor-id="next-page" data-number-of-pages="${userPage.numberOfPages}" current-page="${pageNumber}"></custom-pagination>
             <div id="user-container" class="container container-fluid bg-light rounded border border-2 py-2">
 
                         <div class="list-group">
@@ -51,4 +68,47 @@ async function renderUserContainer() {
     return customElements.whenDefined("user-container");
 };
 
-export {renderUserContainer};
+/**
+ * 
+ * @param {UserContainer} container El contenedor con la lista de usuarios y paginación
+ */
+function assignPagingElements (container = document.createElement("user-container")) {
+
+    const pagination = container.querySelector("custom-pagination");
+    const pageLi = pagination.querySelectorAll("li");
+
+    for (let Elem of pageLi) {
+
+        let pageLink = Elem.querySelector("a");
+        let pageNumber = parseInt(pageLink.text);
+        let activeBool = (container.getAttribute("boolean-active-users") === 'true');
+
+        if (!isNaN(pageNumber)) {
+            Elem.addEventListener("click", changeUserPage.bind(null, container, 
+                pageNumber, activeBool));
+        } else if (Elem.id === pagination.getAttribute("data-prev-anchor-id") && !Elem.classList.contains("disabled")) {
+            Elem.addEventListener("click", changeUserPage.bind(null, container, 
+                pagination.getCurrentPage() - 1, activeBool));
+        } else if (Elem.id === pagination.getAttribute("data-next-anchor-id") && !Elem.classList.contains("disabled")) {
+            Elem.addEventListener("click", changeUserPage.bind(null, container, 
+                pagination.getCurrentPage() + 1, activeBool));
+        };
+        
+    }
+}
+
+function changeUserPage (container = document.createElement("user-container"), newPage = 1, boolActiveUsers = true) {
+
+    console.log(`Look at me! I'm changing the page to #${newPage}!`);
+
+    let parent = container.parentElement;
+    let newContainer = document.createElement("user-container");
+    newContainer.id = "user-container";
+    newContainer.setAttribute("data-api-url", container.getAttribute("data-api-url"));
+    newContainer.setAttribute("data-page-number", newPage);
+    newContainer.setAttribute("boolean-active-users", boolActiveUsers);
+
+    parent.replaceChild(newContainer, container);
+}
+
+export {renderUserContainer, assignPagingElements};
