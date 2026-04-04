@@ -69,6 +69,7 @@ async function renderUserContainer() {
 };
 
 /**
+ * Función que coloca los Listeners a los elementos de paginación.
  * @author ariel.teruel@unah.hn
  * @version 1.0
  * @date 2024/04/03
@@ -127,8 +128,7 @@ function changeUserPage (container = document.createElement("user-container"), n
 }
 
 /**
- * Función que se sirve de changeUserPage para mantener el toggle de inactivos,
- * poniéndosele un Listener nuevamente.
+ * Función que se sirve de changeUserPage para inhabilitar el switch de inactivos tras su uso.
  * @author ariel.teruel@unah.hn
  * @version 1.0
  * @date 2026/04/03
