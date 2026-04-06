@@ -51,7 +51,7 @@ const userPageGeneration = async (url, page = 1, boolActiveUsers = true) => {
                 </div>
 
                 <p class="mb-1">Tiene los roles: ${Elem.roles}</p>
-                <small>Con <b>ID</b> <b id="containerIdUser">${Elem.id}</b> y estado "${state}"</small>
+                <small>Con <b>ID</b> <b id="containerIdUser">${Elem.id}</b> y estado "<b id="userStateN">${state}</b>"</small>
 
             </button>
         `

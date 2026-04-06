@@ -1,3 +1,4 @@
+import ActionAdminUser from './Action-admin-user.js';
 import { userPageGeneration } from "./user-page.js";
 
 /** 
@@ -126,7 +127,30 @@ function changeUserPage (container = document.createElement("user-container"), n
     container.classList.add("disappear");
     container.addEventListener("animationend", () => {
         parent.replaceChild(newContainer, container);
+
+        setTimeout(()=>{
+
+            let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+            let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
+            let modalRolesCycle = document.querySelector('#modifyUsers');
+
+            if(listOfUsers){
+                listOfUsers.forEach(item =>{
+                    let state = item.querySelector("#userStateN");
+                    let textState = state.innerText;
+
+                    if(textState=="activo"){
+                        item.addEventListener("click",(event)=>{
+                            ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                        });
+                    }
+                });
+            }
+
+        },1500);
+
     } , {once:true})
+
 }
 
 /**
