@@ -31,6 +31,7 @@ AcccesControl::checkPermission("Analista de estadísticas");
         <script src="../assets/js/chart.js/chart.umd.min.js"></script>
         <script type="module" src="../assets/js/module/dashboard/main-dashboard.js"></script>
         <script src="../assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+
     </body>
 
 </html>

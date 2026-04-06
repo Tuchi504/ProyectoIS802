@@ -1,4 +1,4 @@
-import { MONTHS, PERIOD, PERIOD_FILTER } from "../utils/Constants.js"; 
+import { MONTHS, PERIOD_FILTER } from "../utils/Constants.js"; 
 import { ServerException } from "../utils/ServerException.js";
 
 /**
@@ -30,7 +30,7 @@ class DashboardDisplay extends HTMLElement {
                                 <label class="btn btn-dark" for="filter-2">Último ${PERIOD_FILTER[2].toLowerCase(PERIOD_FILTER[2])}</label>
 
                                 <input type="radio" class="btn-check" name="period" id="filter-3" autocomplete="off" disabled>
-                                <label class="btn btn-dark" for="filter-3">Último ${PERIOD_FILTER[2].toLowerCase(PERIOD[3])}</label>
+                                <label class="btn btn-dark" for="filter-3">Último ${PERIOD_FILTER[3].toLowerCase(PERIOD_FILTER[3])}</label>
                             </div>
                     </div> 
                     

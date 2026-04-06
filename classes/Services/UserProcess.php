@@ -19,6 +19,12 @@ class UserProcess {
         $this->userDao = new UserRDAO();
     }
 
+    /**
+     * Obtiene los puestos en la comisión existentes.
+     * @version 1.0
+     * @date 2026/03/29
+     * @return array Listado de los puestos en la comisión procesados.
+     */
     public function getPositions() : array{
         return $this->userDao->getPositions();
     }

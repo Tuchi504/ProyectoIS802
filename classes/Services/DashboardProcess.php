@@ -1,0 +1,56 @@
+<?php
+include_once __DIR__."/../Repository/DashboardDAO.php";
+include_once __DIR__."/../Utils/Response.php";
+include_once __DIR__."/../Utils/Validator.php";
+include_once __DIR__."/../Config/Configurations.php";
+
+
+/**
+ * Clase encargada de la lógica de negocio y obtención de los datos para el dashboard.
+ * Actúa como intermediario entre los controladores y el acceso a datos (DAO).
+ * @version 1.0
+ * @since 2026/04/06
+ * @date 2026/04/06
+ */
+class DashboardProcess {
+
+    private $dashboardDao;
+
+    public function __construct() {
+        $this->dashboardDao = new DashboardDAO();
+    }
+
+    /**
+     * Obtiene la cantidad de reportes por mes del año actual.
+     * @version 1.0
+     * @date 2026/03/31
+     * @return array meses y la cantidad respectiva de reportes por cada uno.
+     */
+    public function getReports(): array {
+        try {
+            return $this->dashboardDao->getReports();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de casos por mes del año actual.
+     * @version 1.0
+     * @date 2026/03/31
+     * @return array meses y la cantidad respectiva de casos por cada uno.
+     */
+    public function getCases(): array {
+        try {
+            return $this->dashboardDao->getCases();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+
+
+
+
+
+}

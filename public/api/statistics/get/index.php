@@ -3,10 +3,23 @@ require_once __DIR__."../../../../../classes/...";
  
 header("Content-Type:application/json");
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
-    $data = array(
+    $dashboard = new DashboardController();
+
+    $reports = $dashboard->getReports();
+    $cases = $dashboard->getCases();
+
+    echo json_encode([
+        "status" => true,
+        "data" => [
+            "reports" => $reports['data'],
+            "cases" => $cases['data']
+        ]
+    ]);
+ 
+    /*$data = array(
         $value1 => "",
         $value2 => "",
         $value3 => "",
     );
-    return $data;
+    return $data;*/
 }
