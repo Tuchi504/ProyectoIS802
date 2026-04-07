@@ -33,7 +33,9 @@
         ></cases-filter>
         <cases-list
             data-cases-rows-container-id="cases-rows-container"
-            data-api-url-cases-get="/api/case/get/"
+            data-api-url-cases-get="/api/cases/get/"
+            data-api-url-case-detail-get="/api/case-detail/get/"
+            data-view-case-modal-id="viewCaseModal"
         ></cases-list>
         <cases-footer
             data-pagination-ul-id="pagination-ul"

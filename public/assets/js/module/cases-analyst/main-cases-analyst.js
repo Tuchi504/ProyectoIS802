@@ -3,6 +3,13 @@ import { registerCasesAnalystViewHeader } from "./CasesAnalystViewHeader.js";
 import { registerCasesFilter } from "./CasesFilter.js";
 import { registerCasesList } from "./CasesList.js";
 import { registerCaseRow } from "./CaseRow.js";
+import { registerViewCaseModal } from "./ViewCaseModal.js";
+import { registerCaseGeneralInfo } from "./CaseGeneralInfo.js";
+import { registerCaseNotes } from "./CaseNotes.js";
+import { registerCaseRelationsTab } from "./CaseRelationsTab.js";
+import { registerCaseSolutionForm } from "./CaseSolutionForm.js";
+import { registerCaseReportsTab } from "./CaseReportsTab.js";
+import { registerViewReportOffcanvas } from "./ViewReportOffcanvas.js";
 import { registerPagination } from "../utils/Pagination.js";
 import { registerCasesFooter } from "./CasesFooter.js";
 import ActionListCases from "./ActionListCases.js";
@@ -42,6 +49,13 @@ registerCasesAnalystViewHeader();
 registerCasesFilter();
 registerCasesList();
 registerCaseRow();
+registerViewCaseModal();
+registerCaseGeneralInfo();
+registerCaseNotes();
+registerCaseRelationsTab();
+registerCaseSolutionForm();
+registerCaseReportsTab();
+registerViewReportOffcanvas();
 registerPagination();
 registerCasesFooter();
 
@@ -51,12 +65,9 @@ const casesFilter = document.querySelector("cases-filter");
 const casesList = document.querySelector("cases-list");
 const pagination = document.querySelector("custom-pagination");
 
-console.log(casesFilter);
-console.log(casesList);
-console.log(pagination);
-
 const numberOfPages = casesList.getNumberOfPages();
 
 pagination.update(numberOfPages);
 
 casesFilter.addEventListener("change", ActionListCases.filterCases.bind(casesFilter, casesList, pagination, false));
+pagination.addEventListener("change", ActionListCases.filterCasesByPage.bind(pagination, casesList, casesFilter));

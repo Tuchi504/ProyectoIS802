@@ -175,7 +175,7 @@ id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
 
 .case-state {
     grid-area: state;
-    justify-content: flex-end;
+    justify-content: flex-start;
 }
 
 .case-title {
@@ -188,7 +188,7 @@ id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
 
 .case-risk-type {
     grid-area: risk;
-    justify-content: flex-end;
+    justify-content: flex-start;
 }
 
 .case-reports-count {
@@ -256,7 +256,7 @@ id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
 
 .badge-new {
     background-color: rgba(16, 185, 129, 0.15);
-    color: #dc2626;
+    color: #0d997a;
 }
 
 .badge-open {
@@ -306,14 +306,14 @@ id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
     color: #fff;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 830px) {
     .page-title {
         font-size: 1.5rem;
     }
 
     .case-row {
         display: grid;
-        grid-template-columns: 0.5fr 2.2fr 1.5fr 1.5fr 1fr 0.5fr 0.5fr;
+        grid-template-columns: 0.5fr 2.2fr 0.5fr 1fr 0.5fr 0.5fr 0.5fr;
         grid-template-areas: none;
         align-items: center;
         gap: 1rem;

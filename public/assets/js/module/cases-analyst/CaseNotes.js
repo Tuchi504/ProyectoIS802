@@ -1,0 +1,56 @@
+class CaseNotes extends HTMLElement {
+
+    constructor() {
+        super();
+        this.caseNotesContainerId = null;
+        this.caseNotesAlertId = null;
+        this.newCaseNoteTextareaId = null;
+        this.submitNoteButtonId = null;
+    }
+
+    connectedCallback() {
+
+        this.caseNotesContainerId = this.getAttribute("data-case-notes-container-id");
+        this.caseNotesAlertId = this.getAttribute("data-case-notes-alert-id");
+        this.newCaseNoteTextareaId = this.getAttribute("data-new-case-note-textarea-id");
+        this.submitNoteButtonId = this.getAttribute("data-submit-note-button-id");
+
+        this.style.display = "contents";
+
+        this.innerHTML = `
+<div class="d-flex flex-column h-100">
+    <div class="flex-grow-1 overflow-auto pe-3 ms-3 ps-4 position-relative border-2 border-primary" id="${this.caseNotesContainerId}">
+        <div class="position-relative mb-4">
+            <div class="d-flex justify-content-between mb-1 align-items-center">
+                <span class="fw-bold text-dark">Juan Pérez</span>
+                <small class="text-secondary fw-medium">Hoy, 10:45 am</small>
+            </div>
+            <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
+                Hablé con el comité de vecinos, dicen que enviarán maquinaria en la tarde. Seguimos pendientes.
+            </div>
+        </div>
+    </div>
+    <div class="mt-4 pt-3 bg-white">
+        <div id="${this.caseNotesAlertId}" class="alert alert-info d-none" role="alert">
+            El caso está en revisión, no se pueden añadir notas en este momento.
+        </div>
+        <div>
+            <div class="mb-3">
+                <label for="${this.newCaseNoteTextareaId}" class="form-label fw-bold text-dark d-flex align-items-center">Añadir nueva nota al caso</label>
+                <textarea class="form-control" id="${this.newCaseNoteTextareaId}" rows="3" placeholder="Escribe un comentario, actualización o seguimiento del caso..."></textarea>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button class="btn btn-primary px-4 fw-bold shadow-sm" id="${this.submitNoteButtonId}">Enviar Nota</button>
+            </div>
+        </div>
+    </div>
+</div>
+        `;
+    }
+}
+
+const registerCaseNotes = () => {
+    customElements.define("case-notes", CaseNotes);
+}
+
+export { registerCaseNotes };
