@@ -10,4 +10,11 @@ const PERIOD_FILTER = Object.freeze({
     3: "AÑO"
 });
 
-export {MONTHS, PERIOD_FILTER};
+const PERIOD_FILTER_ENG = Object.freeze({
+    0: "default",
+    1: "MONTH",
+    2: "SEMESTER",
+    3: "YEAR"
+})
+
+export {MONTHS, PERIOD_FILTER, PERIOD_FILTER_ENG};

@@ -1,5 +1,6 @@
-import { MONTHS, PERIOD_FILTER } from "../utils/Constants.js"; 
+import { MONTHS, PERIOD_FILTER, PERIOD_FILTER_ENG } from "../utils/Constants.js"; 
 import { ServerException } from "../utils/ServerException.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
 
 /**
  * Clase que abstrae información relevante para la obtención de datos
@@ -15,6 +16,8 @@ class DashboardDisplay extends HTMLElement {
 
         this.filterSetting = null;
         this.apiURL = this.getAttribute("data-api-url");
+        this.lineChart1 = null;
+        this.lineChart2 = null;
 
         this.innerHTML = `<div class="container-fluid bg-white p-2 m-1 mt-5 d-flex flex-column flex-grow-1 h-100 w-100" id="stats-box">
                 <h1 class="text-center my-3">Estadísticas del Sistema</h1>
@@ -38,56 +41,52 @@ class DashboardDisplay extends HTMLElement {
                         <div class="row g-4 h-100">           
 
                             <div class="col-md-6">
-                                <div class="bento-item">
+                                <div class="chart-item">
                                     <canvas id="line-chart-1"></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-6">
                                 
-                                <div class="bento-item">
+                                <div class="chart-item">
                                     <canvas id="line-chart-2"></canvas>
                                 </div>
                                     
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-warning text-dark">
+                                <div class="chart-item border rounded bg-warning text-dark">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-info text-dark">
+                                <div class="chart-item border rounded bg-info text-dark">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-secondary">
+                                <div class="chart-item border rounded bg-secondary">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-warning text-dark">
+                                <div class="chart-item border rounded bg-warning text-dark">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-info text-dark">
+                                <div class="chart-item border rounded bg-info text-dark">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="bento-item bg-secondary">
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="bento-item bg-warning text-dark">
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="bento-item bg-info text-dark">
+                                <div class="chart-item border rounded bg-secondary">
+                                    <canvas id=""></canvas>
                                 </div>
                             </div>
 
@@ -96,50 +95,14 @@ class DashboardDisplay extends HTMLElement {
                 </div>
             </div> `;
 
-            const lineChart1 = this.querySelector("canvas#line-chart-1");
-            const lineChart2 = this.querySelector("canvas#line-chart-2");
-
-            // Aquí irán los dos resultados de la primera petición asíncrona
-            // const [lineChartData1, lineChartData2] =  await obtainProcessedChartData();
+            let response = await this.obtainProcessedChartData();
             
-            let lineChart1Data = {type: 'line',
-                                data: {
-                                        labels: [MONTHS[0], MONTHS[1], MONTHS[2]],
-                                        datasets: [{
-                                            label: 'Número de reportes por mes',
-                                            data: [210, 260, 250],
-                                            fill: false,
-                                            borderColor: 'rgb(190, 97, 149)',
-                                            tension: 0.1
-                                        }]
-                                        },
-                                options: {animation: {
-                                            duration: 1000,           // milliseconds
-                                            easing: 'easeInOutQuart' // animation curve}
-                                        }
-                                    }
-                                };
+            const lineChartElement1 = this.querySelector("canvas#line-chart-1");
+            const lineChartElement2 = this.querySelector("canvas#line-chart-2");
+            let [chart1Data, chart2Data] = response;
+            this.lineChart1 = new Chart(lineChartElement1, chart1Data);
+            this.lineChart2 = new Chart(lineChartElement2, chart2Data);
 
-            
-            let lineChart2Data = {type: 'line',
-                                    data: {
-                                        labels: [MONTHS[0], MONTHS[1], MONTHS[2]],
-                                        datasets: [{
-                                            label: 'Número de casos por mes',
-                                            data: [45, 70, 78],
-                                            fill: false,
-                                            borderColor: 'rgba(103, 224, 76, 0.81)',
-                                            tension: 0.1
-                                        }]
-                                    },
-                                    options: {animation: {
-                                            duration: 1000,           // milliseconds
-                                            easing: 'easeInOutQuart' // animation curve}
-                                        }
-                                    }
-                                };
-
-            
             // Otorgando funcionalidad a los botones del periodo
             let buttons = this.querySelectorAll('input[name="period"]');
             buttons.forEach(input => {
@@ -152,16 +115,66 @@ class DashboardDisplay extends HTMLElement {
     // Este método dará la forma que espera el constructor de Chart para los datos
     structureChartData (data, isDefault = true) {
 
-        // si isDefault es verdadero, da estructura a los datos por defecto (los dos gráficos de línea])
-        // si no lo es, da estructura a los demás gráficos
-        let newData = data;
-        return newData;
+        if (isDefault) {
+
+            const lineChart1RawData = data.reports;
+            const lineChart2RawData = data.cases;
+
+            let monthParameterDataChart1 = [];  
+            let dataParameterDataChart1 = [];
+            let monthParameterDataChart2 = [];
+            let dataParameterDataChart2 = [];
+
+            for (let Elem of lineChart1RawData) {
+                monthParameterDataChart1.push(Elem.mes)
+                dataParameterDataChart1.push(Elem.num_reportes)
+            }
+
+            for (let Elem of lineChart2RawData) {
+                monthParameterDataChart2.push(Elem.mes);
+                dataParameterDataChart2.push(Elem.num_casos);
+            }
+
+            const lineChart1ProcessedData = {
+                type: 'line',
+                data: {
+                    labels: monthParameterDataChart1,
+                    datasets: [{
+                        label: "Número de reportes por mes",
+                        data: dataParameterDataChart1,
+                        fill: false,
+                        borderColor: 'rgb(190, 97, 149)',
+                        tension: 0.1
+                    }]
+                }
+            }
+
+            const lineChart2ProcessedData = {
+                type: 'line',
+                data: {
+                    labels: monthParameterDataChart2,
+                    datasets: [{
+                        label: "Número de casos por mes",
+                        data: dataParameterDataChart2,
+                        fill: false,
+                        borderColor: 'rgb(190, 97, 149)',
+                        tension: 0.1
+                    }]
+                }
+            }
+
+            return [lineChart1ProcessedData, lineChart2ProcessedData];
+        
+        } else {
+
+            return "";
+        }
     }
 
     // Este  método dibuja a los elementos Chart en el DOM.
-    // Si alreadyFiltered === true, actualiza los gráficos. Si no, los dibuja por primera vez.
-    filteredChartDraw (structuredData, alreadyFiltered = true) {
-
+    // La variable de estado filterSetting, en caso de ser null, hace que se dibujen por primera vez. De otra forma, se actualizan.
+    filteredChartDraw (structuredData) {
+        
     }
 
     // Esta función permite que cada botón de filtrado realice su petición de datos
@@ -177,13 +190,31 @@ class DashboardDisplay extends HTMLElement {
     }
     
 
-    // Este método encadena fetchData con structureData para tener una sola función que devuelve los datos de los Chart
-    async obtainProcessedChartData (filter = '', isDefault = true) {
+    // Este método encadena fetchChartData con structureChartData para tener una sola función que devuelve los datos de los Chart
+    async obtainProcessedChartData (filter = '') {
         
-        return "";
+        let rawData, processedData;
+        
+        if (filter === "") {
+            rawData = await this.fetchChartData();
+            processedData = this.structureChartData(rawData.data);
+        } else {
+            rawData = await this.fetchChartData(filter);
+        }
+        
+        return processedData;
     }
 
-    // Este método ralizará la petición de datos para todos los gráficos filtrados
+    /**
+     * Este método recibe datos con los tres filtros posibles y el retorno por defecto.
+     * También maneja las excepciones relacionadas a este proceso.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @date 2026/04/06
+     * @sice 2026/04/06
+     * @param {String} filter Uno de los filtros pre-definidos como constantes en el sistema. El flujo de datos no puede permitir un filtro inesperado. 
+     * @returns {Promise} La respuesta procesada del servidor. Si no se puede obtener, ocurre un error.
+     */
     async fetchChartData (filter = '') {
         
         let urlParams;
@@ -194,14 +225,19 @@ class DashboardDisplay extends HTMLElement {
         };
 
         try {
+
             const response = await fetch(`${this.apiURL}${urlParams}`);
-            if (!response.ok || response.json.status) {
-                throw new ServerException(`Ocurrió un error de servidor`);
+            const processedResponse = await response.json();
+            if (!response.ok) {
+                console.error(response);
+                throw new ServerException(`Ocurrió un error crítico intentando acceder a los datos\n<b>(${response.statusText})</b>`);
+            } else if (processedResponse.status === false) {
+                throw new ServerException(`Ocurrió un error en el acceso a los datos:\n${response.json.message}`);
             }
-            let result = await response.json();
-            return result;
+            return processedResponse;
         } catch (error) {
-            console.error(error.message);
+
+            renderErrorToast(error.message);
         }
     }
 }
