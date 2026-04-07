@@ -47,10 +47,10 @@ class DashboardController {
     public function getDataMonth(){
         header("Content-Type: application/json");
         if($_SERVER["REQUEST_METHOD"] == "GET"){
-            $result = $this->dashboardProcces->getCases();
-            echo json_encode($result);
+            $result = $this->dashboardProcces->getDataMonth();
+            return $result;
         }else{
-            echo json_encode(Response::errorMethod());
+            return Response::errorMethod();
         }
     }
 

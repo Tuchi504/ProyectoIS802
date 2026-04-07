@@ -16,6 +16,7 @@ class DashboardDisplay extends HTMLElement {
 
         this.filterSetting = null;
         this.apiURL = this.getAttribute("data-api-url");
+        this.buttons = null;
         this.lineChart1 = null;
         this.lineChart2 = null;
 
@@ -39,22 +40,30 @@ class DashboardDisplay extends HTMLElement {
                     
                     <div class="col-sm-10 rounded" id="stats-column">
                         <div class="row g-4 h-100">           
+                            
+                            <div class="col-md-12">
+                                <h2>Datos anuales</h2>
+                            </div>
 
                             <div class="col-md-6">
-                                <div class="chart-item">
+                                <div class="chart-item d-flex border justify-content-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
                                     <canvas id="line-chart-1"></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-6">
-                                
-                                <div class="chart-item">
+                                <div class="chart-item d-flex border justify-content-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
                                     <canvas id="line-chart-2"></canvas>
                                 </div>
-                                    
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-8">
                                 <div class="chart-item border rounded bg-warning text-dark">
                                     <canvas id=""></canvas>
                                 </div>
@@ -72,19 +81,19 @@ class DashboardDisplay extends HTMLElement {
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-8">
                                 <div class="chart-item border rounded bg-warning text-dark">
                                     <canvas id=""></canvas>
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <div class="chart-item border rounded bg-info text-dark">
                                     <canvas id=""></canvas>
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <div class="chart-item border rounded bg-secondary">
                                     <canvas id=""></canvas>
                                 </div>
@@ -96,23 +105,36 @@ class DashboardDisplay extends HTMLElement {
             </div> `;
 
             let response = await this.obtainProcessedChartData();
-            
             const lineChartElement1 = this.querySelector("canvas#line-chart-1");
             const lineChartElement2 = this.querySelector("canvas#line-chart-2");
+            const canvasDiv = this.querySelectorAll(".chart-item"); 
             let [chart1Data, chart2Data] = response;
+
+            canvasDiv[0].removeChild(canvasDiv[0].querySelector(".spinner-border"));
+            canvasDiv[1].removeChild(canvasDiv[1].querySelector(".spinner-border"));
             this.lineChart1 = new Chart(lineChartElement1, chart1Data);
             this.lineChart2 = new Chart(lineChartElement2, chart2Data);
 
             // Otorgando funcionalidad a los botones del periodo
-            let buttons = this.querySelectorAll('input[name="period"]');
-            buttons.forEach(input => {
+            this.buttons = this.querySelectorAll('input[name="period"]');
+            this.buttons.forEach(input => {
                 input.disabled = false;
                 input.addEventListener('change', this.toggleButtonAction.bind(this, input));
             });
 
     }
 
-    // Este método dará la forma que espera el constructor de Chart para los datos
+    /**
+     * Este método lee datos recibidos tanto para la petición por defecto como la petición filtrada
+     * y les otorga la forma que espera el constructor de Chart.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @date 2026/04/06
+     * @since 2026/04/06
+     * @param {JSON} data Los datos recibidos de la petición para los múltiples gráficos 
+     * @param {boolean} isDefault Determina si se estructurarán los datos de los dos gráficos por defecto
+     * @returns {Array} Un arreglo con los datos en la forma requerida para construir cada Chart
+     */
     structureChartData (data, isDefault = true) {
 
         if (isDefault) {
@@ -126,13 +148,13 @@ class DashboardDisplay extends HTMLElement {
             let dataParameterDataChart2 = [];
 
             for (let Elem of lineChart1RawData) {
-                monthParameterDataChart1.push(Elem.mes)
-                dataParameterDataChart1.push(Elem.num_reportes)
+                monthParameterDataChart1.push(Elem.mes);
+                dataParameterDataChart1.push(parseInt(Elem.num_reportes));
             }
 
             for (let Elem of lineChart2RawData) {
                 monthParameterDataChart2.push(Elem.mes);
-                dataParameterDataChart2.push(Elem.num_casos);
+                dataParameterDataChart2.push(parseInt(Elem.num_casos));
             }
 
             const lineChart1ProcessedData = {
@@ -146,6 +168,19 @@ class DashboardDisplay extends HTMLElement {
                         borderColor: 'rgb(190, 97, 149)',
                         tension: 0.1
                     }]
+                }, options: {
+                    animation: {
+                        duration: 1600,
+                        easing: 'easeInOutQuart',
+                    },
+                    animations: {
+                        x: {
+                            from: 0
+                        },
+                        y: {
+                            from: 0
+                        }
+                    }
                 }
             }
 
@@ -160,47 +195,75 @@ class DashboardDisplay extends HTMLElement {
                         borderColor: 'rgb(190, 97, 149)',
                         tension: 0.1
                     }]
+                }, options: {
+                    animation: {
+                        duration: 1600,
+                        easing: 'easeInOutQuart',
+                    },
+                    animations: {
+                        x: {
+                            from: 0
+                        },
+                        y: {
+                            from: 0
+                        }
+                    }
                 }
             }
 
             return [lineChart1ProcessedData, lineChart2ProcessedData];
         
         } else {
-
-            return "";
+            
+            // Estructura los datos de los últimos seis gráficos
+            return data;
         }
-    }
-
-    // Este  método dibuja a los elementos Chart en el DOM.
-    // La variable de estado filterSetting, en caso de ser null, hace que se dibujen por primera vez. De otra forma, se actualizan.
-    filteredChartDraw (structuredData) {
-        
     }
 
     // Esta función permite que cada botón de filtrado realice su petición de datos
     async toggleButtonAction (toggleButton = new HTMLInputElement) {
         
-        const param = toggleButton.id.split("-")[1];
-        //const response = await fetchData(PERIOD_FILTER[param]);
-        //return response.json();
-        console.log(`SOY EL NÚMERO ${param}`);
-        
-        //this.filteredChartDraw(structuredData, alreadyFiltered);
+        this.buttons.forEach((input) => {
+            input.disabled = true;
+        });
+
+        const param = parseInt(toggleButton.id.split("-")[1]);
+        const structuredData = await this.obtainProcessedChartData(PERIOD_FILTER_ENG[param]);
+        console.log(structuredData);
+
+        // response son los datos ya estructurados
+        this.filteredChartDraw(structuredData);
         this.filterSetting = param;
+
+        this.buttons.forEach((input) => {
+            input.disabled = false;
+        });
+    }
+
+    // Esta función dibuja seis gráficos con datos ya estructurados
+    filteredChartDraw(structuredData) {
+        
+        if (this.filterSetting === null) {
+            // Dibuja por primera vez los gráficos
+        } else {
+            // Actualiza los gráficos existentes
+        }
     }
     
 
-    // Este método encadena fetchChartData con structureChartData para tener una sola función que devuelve los datos de los Chart
+    /**
+     * Este método no otorga funcionalidad nueva; encadena fetchChartData con structureChartData()
+     * para que el "function caller" manipule datos y peticiones lo menos posible.
+     * @param {string} filter Uno de tres filtros posibles (o el filtro vacío, que realiza la petición por defecto)
+     * @returns {Array}  Un arreglo con los datos para cada gráfico
+     */
     async obtainProcessedChartData (filter = '') {
         
         let rawData, processedData;
-        
-        if (filter === "") {
-            rawData = await this.fetchChartData();
-            processedData = this.structureChartData(rawData.data);
-        } else {
-            rawData = await this.fetchChartData(filter);
-        }
+        let defaultSetting = filter === "" ? true : false;
+
+        rawData = await this.fetchChartData(filter);
+        processedData = this.structureChartData(rawData.data, defaultSetting);
         
         return processedData;
     }

@@ -25,7 +25,7 @@ AcccesControl::checkPermission("Analista de estadísticas");
         </custom-navbar>
         
         <main>
-            <dashboard-display data-api-url="/api/statistics/get/"></dashboard-display>
+            <dashboard-display data-api-url="/api/statistics/get/index.php"></dashboard-display>
         </main>       
 
         <script src="../assets/js/chart.js/chart.umd.min.js"></script>
