@@ -48,7 +48,13 @@ class DashboardProcess {
         }
     }
 
-
+    public function getDataMonth(): array {
+        try {
+            return $this->dashboardDao->getDataMonth();
+        }catch(Throwable $e){
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 
 
 
