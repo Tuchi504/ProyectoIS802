@@ -54,4 +54,24 @@ class DashboardController {
         }
     }
 
+    public function getDataYear(){
+        header("Content-Type: application/json");
+        if($_SERVER["REQUEST_METHOD"] == "GET"){
+            $result = $this->dashboardProcces->getDataYear();
+            return $result;
+        }else{
+            return Response::errorMethod();
+        }
+    }
+
+    public function getDataSemester(){
+        header("Content-Type: application/json");
+        if($_SERVER["REQUEST_METHOD"] == "GET"){
+            $result = $this->dashboardProcces->getDataSemester();
+            return $result;
+        }else{
+            return Response::errorMethod();
+        }
+    }
+
 }

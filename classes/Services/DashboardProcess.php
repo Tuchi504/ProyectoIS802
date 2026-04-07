@@ -56,7 +56,19 @@ class DashboardProcess {
         }
     }
 
+    public function getDataYear(): array {
+        try {
+            return $this->dashboardDao->getDataYear();
+        }catch(Throwable $e){
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 
-
-
+    public function getDataSemester(): array {
+        try {
+            return $this->dashboardDao->getDataSemester();
+        }catch(Throwable $e){
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 }

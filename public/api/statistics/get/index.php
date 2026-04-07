@@ -9,7 +9,13 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     if($period === 'MONTH'){
         $dataMonth = $dashboard->getDataMonth();
         echo json_encode($dataMonth);
-    } else {
+    }else if($period ==='SEMESTER'){
+        $dataMonth = $dashboard->getDataSemester();
+        echo json_encode($dataMonth);
+    }else if($period==='YEAR'){
+        $dataMonth = $dashboard->getDataMonth();
+        echo json_encode($dataMonth);
+    }else {
         $reports = $dashboard->getReports();
         $cases   = $dashboard->getCases();
         echo json_encode([
