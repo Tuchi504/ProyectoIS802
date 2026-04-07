@@ -136,4 +136,27 @@ class CaseController{
             echo json_encode(Response::errorMethod());
         }
     }
+
+     /**
+     * Desbloquea un reporte cuando un revisor deja de revisarlo
+     * @version 1.0
+     * @since 2026/03/30
+     */
+    public function unlockCase() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $uri = $_SERVER["REQUEST_URI"] ?? "";
+                $params = explode("/",substr($uri,1));
+                $idCase = (string) end($params);
+                $result = $this->case->unlockCase($idCase);
+
+                echo json_encode($result);
+            } catch(Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
 }

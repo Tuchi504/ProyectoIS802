@@ -107,7 +107,7 @@ class ReportDAO {
      * @since 2026/03/14
      * @return array Listado estructurado de reportes y sus evidencias.
      */
-    public function getReportEvidence(int $id, int $idUser) : array {
+    public function getReportEvidence(int $id, ?int $idUser) : array {
         $connection = null;
         // agregar el iduser
         $sp = "CALL SP_GET_REPORT_DETAILS(?,?)";

@@ -117,4 +117,20 @@ class CaseProcces{
             return Response::errorMessage(false, $e->getMessage());
         }
     }
+
+    /**
+     * Desbloquea un caso cuado un revisor deja de revisarlo
+     * @version 1.0
+     * @since 2026/03/30
+     * @return array contiene un estado y mensaje si se realizon con éxito o no.
+     */
+    public function unlockCase(string $idReport) : array {
+        
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+        $idUser = (int)$_SESSION["ID_USER"];
+
+        return $this->caseDAO->unlockReport((int)$idReport,$idUser);
+    }
 }

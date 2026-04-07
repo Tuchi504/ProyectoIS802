@@ -85,7 +85,7 @@ class ReportProcces{
      * @since 2026/03/21
      * @return array Datos de los reportes y  evidencias con URLs firmadas
      */
-     public function getReportEvidence(string $id) : array {
+     public function getReportEvidence(string $id,bool $block) : array {
 
         $page = Validator::clearHTML($id);
         if(!Validator::isNumber($id)){
@@ -95,7 +95,11 @@ class ReportProcces{
         if (session_status() === PHP_SESSION_NONE) { 
             session_start(); 
         }
-        $idUser = (int)$_SESSION["ID_USER"];
+        if($block){
+            $idUser = (int)$_SESSION["ID_USER"];
+        }else{
+            $idUser = null;
+        }
         $report= $this->reporteDAO->getReportEvidence($id,$idUser);
         foreach ($report['evidences'] as &$evidencia) {
             

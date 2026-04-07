@@ -1,6 +1,7 @@
 <?php
 
 include_once __DIR__ ."/../Repository/CaseInfoDAO.php";
+include_once __DIR__ ."/../Repository/ReportDAO.php";
 include_once __DIR__ ."/../Utils/Validator.php";
 include_once __DIR__ ."/../Utils/Response.php";
 include_once __DIR__ ."/../Config/Configurations.php";
@@ -8,9 +9,11 @@ include_once __DIR__ ."/../Config/Configurations.php";
 class CaseInfoProcess {
 
     private $caseDAO;
+    private $report;
 
     public function __construct() {
         $this->caseDAO = new CaseDAO();
+        $this->report = new CaseDAO();
     }
 
     /**
@@ -40,4 +43,5 @@ class CaseInfoProcess {
             return Response::errorMessage(false, $e->getMessage());
         }
     }
+    
 }

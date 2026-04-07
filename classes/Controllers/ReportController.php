@@ -77,13 +77,13 @@ class ReportController {
      * @version 1.0
      * @since 2026/03/15
      */
-    public function getReportEvidence() {
+    public function getReportEvidence(bool $block) {
         header("Content-Type: application/json");
         
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             try {
                 $idReport = $_GET["idReport"];
-                $result = $this->reportService->getReportEvidence($idReport);
+                $result = $this->reportService->getReportEvidence($idReport,$block);
 
                 echo json_encode($result, JSON_UNESCAPED_SLASHES);
 

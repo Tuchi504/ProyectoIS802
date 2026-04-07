@@ -27,4 +27,6 @@ class CaseInfoController {
             echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
         }
     }
+
+    
 }
