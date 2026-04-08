@@ -16,9 +16,6 @@ class CaseInfoProcess {
         $this->report = new CaseDAO();
     }
 
-    /**
-     * Obtiene el detalle completo de un caso y bloquea el registro para el usuario actual.
-     */
     public function getCaseInfo(string $idCase) : array {
         try {
             if (!Validator::isNumber($idCase)) {
@@ -37,11 +34,36 @@ class CaseInfoProcess {
             $idCase = (int)$idCase;
             $idUser = (int)$idUser;
 
-            return $this->caseDAO->getCaseInfo($idCase, $idUser);
+            $result = $this->caseDAO->getCaseInfo($idCase, $idUser);
+
+            if (!$result["status"]) {
+                return $result;
+            }
+
+            $case = $result["data"];
+
+            $evidences = $case["solution"]["evidences"] ?? [];
+
+            foreach ($evidences as &$evidencia) {
+                if (!empty($evidencia["url"])) {
+                    $evidencia["url"] = $this->getUrl($evidencia["url"]);
+                }
+            }
+
+            $case["solution"]["evidences"] = $evidences;
+
+            return [
+                "status" => true,
+                "data" => $case
+            ];
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, $e->getMessage());
         }
     }
-    
+
+    public function getUrl(string $path) : string {
+        $token = base64_encode($path);
+        return "/reports/ViewEvidence.php?file=" . urlencode($token);
+    }
 }
