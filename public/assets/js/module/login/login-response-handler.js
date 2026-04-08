@@ -5,7 +5,6 @@
  * @since 2026/02/28
  * @date 2026/02/28
  * @param {Response} response La respuesta HTTP del servidor.
- * @return {Promise<void>} Una promesa que se resuelve cuando se ha manejado la respuesta.
  */
 const handleLoginResponse = async (response) => {
 
@@ -14,8 +13,9 @@ const handleLoginResponse = async (response) => {
 
     if (data.status === true) {
         const routes = {
-            "Administrador de usuarios y roles": "/admin-user/index.php",
-            "Revisor de reportes anónimos": "/reports/index.php"
+            "Administrador de usuarios y roles": "/admin-user",
+            "Revisor de reportes anónimos": "/reports",
+            "Analista de casos de riesgos ocupacionales": "/cases-analyst"
         }
         const rol = data.roles[0];
 

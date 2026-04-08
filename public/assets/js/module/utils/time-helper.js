@@ -1,5 +1,8 @@
 
 const convertUTCToHondurasTime = (dateString) => {
+    if (dateString === null) {
+        return null;
+    }
     const utcDate = new Date(dateString.replace(' ', 'T') + 'Z');
     const hondurasDate = utcDate.toLocaleString('es-HN', { timeZone: 'America/Tegucigalpa' });
     return hondurasDate;

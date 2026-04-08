@@ -7,6 +7,46 @@
  */
 class ActionHelpPage {
     
+    static getBiagrams(text){
+        const bigrams = new Set();
+        for (let i = 0; i < text.length - 1; i++) {
+            bigrams.add(text[i] + text[i + 1]);
+        }
+        return bigrams;
+    }
+
+    static normalizer(text) {
+
+        text = text.toLowerCase();
+        text = text.normalize("NFD");
+        text = text.replace(/[\u0300-\u036f]/g, "")
+        text = text.replace(/\s+/g, '');
+        console.log(text);
+
+        return text;
+    }
+
+    static searcherFuzzy(query, text) {
+        const q = ActionHelpPage.normalizer(query);
+        const t = ActionHelpPage.normalizer(text);
+
+        if (t.includes(q)) return true;
+        if (q.length < 2) return false;
+
+
+        const qBigrams = ActionHelpPage.getBiagrams(q);
+        const tBigrams = ActionHelpPage.getBiagrams(t);
+
+        let matches = 0;
+        for (const bigram of qBigrams) {
+            if (tBigrams.has(bigram)) matches++;
+        }
+
+        const ratio = matches / qBigrams.size;
+        console.log(ratio);
+        return ratio >= 0.85;
+    }
+
     /**
      * metodo que hace posible que una modal sea visible para el usuario.
      * 
@@ -27,9 +67,9 @@ class ActionHelpPage {
      * una vez encuentra las coincidencias decide sustituirlas para reincorporar el contenido con un aspecto mas llamativo para llamar la atención del usuario.
      * se encarga al mismo tiempo de ir abriendo los acordeones según las coincidencias que haya en las respuestas en las preguntas, así como también ir cerrandolas en caso contrario.
      * @author cesarmarquez@unah.hn
-     * @version 2.0
+     * @version 3.0
      * @since 15/03/2026
-     * @date 19/03/2026
+     * @date 30/03/2026
      * @param {HTMLElement} input campo de texto que utiliza el usuario para buscar palabras o frases en las preguntas y respuestas en la pagina de ayuda. 
      * @param {HTMLElement[]} acordeonItems lista que almacena todos los elementos .accordion-item de la pagina. 
      * @param {Object} textsOriginalAccordion diccionario que almacena el contenido original de los .accordion-item para poder restaurarlo antes, despues y durante la busqueda de palabras.
@@ -57,18 +97,20 @@ class ActionHelpPage {
             const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
 
             if (busqueda.length > 0) {
-                const regex = new RegExp(`(${busqueda})(?![^<]*>)`, 'gi');
-                
-                const showAnswer = body.innerHTML.match(regex);
+                const fullText = body.innerText;
 
-                if(showAnswer){
+                console.log(ActionHelpPage.searcherFuzzy(busqueda,fullText));
+
+                if(ActionHelpPage.searcherFuzzy(busqueda,fullText)){
+                    bsCollapse.show();
+
+                    const regex = new RegExp(`(${busqueda})(?![^<]*>)`, 'gi');
                     btn.innerHTML = btn.innerHTML.replace(regex, '<span class="resaltado">$1</span>');
                     body.innerHTML = body.innerHTML.replace(regex, '<span class="resaltado">$1</span>');
-                    bsCollapse.show();
                 }else{
                     bsCollapse.hide();
                 }
-
+            
             }else{
                 bsCollapse.hide();
 

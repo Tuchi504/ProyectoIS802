@@ -1,14 +1,15 @@
-import ReportValidator from "./ReportValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
 import FileSystemManager from "../utils/FileSystemManager.js";
+import { isDescription } from "../utils/text-validators.js";
+import { validateDocumentFile, validateImageFile, validateVideoFile, validateAudioFile } from "../utils/files-validators.js";
 
 /**
  * Clase que se encarga de mostrar los archivos que sube el usuario, renderizarlos y validar que sus atributos sean los correctos y requeridos para el sistema
  * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
- * @version 5.0
+ * @version 6.0
  * @since 2026/02/28
- * @date 2026/03/20
+ * @date 2026/03/30
  */
 class ActionReport {
 
@@ -146,166 +147,6 @@ class ActionReport {
     }
 
     /**
-     * Método que se encarga de renderizar cada uno de los videos que suba el usuario
-     * se llama a una promesa ya que los videos al tener que renderizarse no se hara de inmediato
-     * para que el navegador pueda renderizar el video necesitara acceder a la memoria ram  
-     * a ese acceso a la memoria lo manejaremos con una url que sera la fuente asociada a la imagen
-     * una vez renderizada el video se obtiene su duración y se descarta la url para que no siga consumiendo memoria
-     * @author cesarmarquez@unah.hn
-     * @version 1.0
-     * @since 2026/02/28
-     * @date 2026/02/28
-     * @param {File} archive archivo que subio el usuario
-     * @return {Promise<int>} promesa que contiene la duracion del video en seg
-     */
-    static getVideoDuration(archive) {
-
-        return new Promise((resolve) => {
-
-            const url = URL.createObjectURL(archive);
-
-            const video = document.createElement('video');
-            video.preload = 'metadata'; 
-            video.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(video.src);
-                resolve(video.duration); 
-            };
-            video.src = url;
-        });
-    }
-
-    /**
-     * Método que se encarga de validar que la duración del video no sea extremadamente larga
-     * recorre cada uno de los archivos subidos por el usuario en busca de videos
-     * una vez encuentra videos los renderiza
-     * @author cesarmarquez@unah.hn
-     * @version 1.0
-     * @since 2026/02/28
-     * @date 2026/02/28
-     * @return {Boolean} retorna true si el video no sobrepasa el minuto, en caso contrario retorna false
-     */
-    static async validateVideo() {
-
-        for (const archive of ActionReport.getUploadedArchives()) {
-
-            if (ReportValidator.vid_format(archive.name)) {
-
-                const duration = await ActionReport.getVideoDuration(archive);
-
-                if (duration > 60) {
-                    
-                    return false;
-                }
-            } 
-        }
-        return true;
-    }
-
-    /**
-     * Método que se encarga de validar que las dimensiones de la imagen no sean extremedamante pequeñas o grandes
-     * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
-     * @version 2.0
-     * @since 2026/02/28
-     * @date 2026/03/05
-     * @param {File} image_file archivo que subió el usuario
-     * @return {Boolean} retorna true si la imagen cumple el rango correcto, en caso contrario retorna false
-     */
-    static async validatePixels(image_file) {
-
-        const dim = await ActionReport.getDimensions(image_file);
-
-        if (dim.widthimg < 640 || dim.heightimg<480) {
-                
-            return false;
-                
-        } else if (dim.widthimg>4000 || dim.heightimg>3000) {
-                
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * metodo que se encarga de renderizar cada una de las imagenes que suba el usuario
-     * se llama a una promesa ya que las imagenes al tener que renderizarse no se hara de inmediato
-     * para que el navegador pueda renderizar la imagen necesitara acceder a la memoria ram  
-     * a ese acceso a la memoria lo manejaremos con una url que sera la fuente asociada a la imagen
-     * una vez renderizada la imagen se obtienen sus dimensiones y se descarta la url para que no siga consumiendo memoria
-     * @author cesarmarquez@unah.hn
-     * @version 1.0
-     * @since 2026/02/28
-     * @date 2026/02/28
-     * @param {File} archive archivo que subio el usuario
-     * @return {Promise<object>} promesa que contiene un objeto que tiene la anchura y altura de la imagen
-     */
-    static getDimensions(archive) { 
-
-        return new Promise((resolve) => { 
-
-            const url = URL.createObjectURL(archive);
-            const img = new Image(); 
-            img.onload = () => { 
-                const dimensions = { 
-                    widthimg: img.width, 
-                    heightimg: img.height, 
-                }; 
-                URL.revokeObjectURL(url); 
-                resolve(dimensions); 
-            };
-
-            img.src = url; 
-        }); 
-    }
-
-    /**
-     * Método que se encarga de validar que la duracion del audio no sea extremadamente larga
-     * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
-     * @version 2.0
-     * @since 2026/02/28
-     * @date 2026/03/05
-     * @param {File} audio_file archivo que subió el usuario
-     * @return {Boolean} retorna true si el audio no sobrepasa el minuto, en caso contrario retorna false
-     */
-    static async validateAudio(audio_file) {
-
-        const audio_duration = await ActionReport.getAudioDuration(audio_file);
-
-        if (audio_duration > 60) {
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * Método que se encarga de renderizar cada uno de los audios que suba el usuario
-     * se llama a una promesa ya que los audios al tener que renderizarse no se hara de inmediato
-     * para que el navegador pueda renderizar el audio necesitara acceder a la memoria ram  
-     * a ese acceso a la memoria lo manejaremos con una url que sera la fuente asociada a la imagen
-     * una vez renderizado el audio se obtiene su duracion y se descarta la url para que no siga consumiendo memoria
-     * @author cesarmarquez@unah.hn
-     * @version 1.0
-     * @since 2026/02/28
-     * @date 2026/02/28
-     * @param {File} archive archivo que subio el usuario
-     * @return {Promise<int>} promesa que contiene la duracion en seg del audio
-     */
-    static getAudioDuration(archive) {
-
-        return new Promise((resolve) => {
-
-            url = URL.createObjectURL(archive);
-
-            const audio = new Audio();
-            
-            audio.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(audio.src);
-                resolve(audio.duration); 
-            };
-            audio.src = url;
-        });
-    }
-
-    /**
      * Método que se encarga de mostrar los archivos que selecciono el usuario en el formulario
      * recorre cada archivo que haya subido el usuario, obteniendo sus atributos para asi crear un elementos html
      * @author cesarmarquez@unah.hn, jesus.zepeda@unah.hn
@@ -321,24 +162,22 @@ class ActionReport {
      */
     static showFile(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
 
-        Array.from(event.target.files).forEach(archive => {
+        const filesArray = Array.from(event.target.files);
+        for (const archive of filesArray) {
 
-            if (!ReportValidator.file_format(archive.name)) {
-                renderErrorToast(`${archive.name} no es válido!`);
-                return;
-            }
             const fileExists = ActionReport.getUploadedArchives().some(item => 
                 item.name === archive.name &&
                 item.size === archive.size
             );
             if (fileExists) {
                 renderErrorToast(`${archive.name} ya ha sido seleccionado!`);
-                return;
+                continue;
             }
 
-            if (archive.size > 20 * 1024 * 1024) {
-                renderErrorToast(`${archive.name} excede el tamaño máximo de 20MB!`);
-                return;
+            const validationResult = validateDocumentFile(archive);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
             }
 
             ActionReport.addUploadedArchive(archive);
@@ -361,11 +200,9 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
-            
-            const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
 
-            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
-        });
+            ActionReport.sendArchive(archive, containerArchives, customArchiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
+        };
         event.target.value = "";
     }
 
@@ -382,26 +219,24 @@ class ActionReport {
      * @param {Event} event Evento change del input de imagenes.
      * @return {void} no retorna un valor
      */
-    static showImage(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
+    static async showImage(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
 
-        Array.from(event.target.files).forEach(archive => {
+        const filesArray = Array.from(event.target.files);
+        for (const archive of filesArray) {
 
-            if (!ReportValidator.img_format(archive.name)) {
-                renderErrorToast(`${archive.name} no es válido!`);
-                return;
-            }
             const fileExists = ActionReport.getUploadedArchives().some(item => 
                 item.name === archive.name &&
                 item.size === archive.size
             );
             if (fileExists) {
                 renderErrorToast(`${archive.name} ya ha sido seleccionado!`);
-                return;
+                continue;
             }
 
-            if (archive.size > 20 * 1024 * 1024) {
-                renderErrorToast(`${archive.name} excede el tamaño máximo de 20MB!`);
-                return;
+            const validationResult = await validateImageFile(archive);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
             }
             
             ActionReport.addUploadedArchive(archive);
@@ -424,11 +259,9 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
-            
-            const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
 
-            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
-        });
+            ActionReport.sendArchive(archive, containerArchives, customArchiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
+        };
         event.target.value = "";
     }
 
@@ -446,14 +279,10 @@ class ActionReport {
      * @param {Event} event Evento change del input de videos.
      * @return {void} no retorna un valor
      */
-    static showVideo(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
+    static async showVideo(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
 
-        Array.from(event.target.files).forEach(archive => {
-
-            if (!ReportValidator.vid_format(archive.name)) {
-                renderErrorToast(`${archive.name} no es válido!`);
-                return;
-            }
+        const filesArray = Array.from(event.target.files);
+        for (const archive of filesArray) {
 
             const fileExists = ActionReport.getUploadedArchives().some(item => 
                 item.name === archive.name &&
@@ -461,14 +290,15 @@ class ActionReport {
             );
             if (fileExists) {
                 renderErrorToast(`${archive.name} ya ha sido seleccionado!`);
-                return;
+                continue;
             }
 
-            if (archive.size > 50 * 1024 * 1024) {
-                renderErrorToast(`${archive.name} excede el tamaño máximo de 50MB!`);
-                return;
+            const validationResult = await validateVideoFile(archive);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
             }
-
+            
             ActionReport.addUploadedArchive(archive);
 
             const fileName = archive.name;
@@ -489,11 +319,9 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
-            
-            const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
 
-            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
-        });
+            ActionReport.sendArchive(archive, containerArchives, customArchiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
+        };
         event.target.value = "";
     }
 
@@ -511,14 +339,10 @@ class ActionReport {
      * @param {Event} event Evento change del input de audios.
      * @return {void} no retorna un valor
      */
-    static showAudio(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
+    static async showAudio(riskTypesContainer, containerArchives, reportEvidencesPostApiURL, sendReportButton, event) {
 
-        Array.from(event.target.files).forEach(archive => {
-
-            if (!ReportValidator.aud_format(archive.name)) {
-                renderErrorToast(`${archive.name} no es válido!`);
-                return;
-            }
+        const filesArray = Array.from(event.target.files);
+        for (const archive of filesArray) {
 
             const fileExists = ActionReport.getUploadedArchives().some(item => 
                 item.name === archive.name &&
@@ -526,12 +350,13 @@ class ActionReport {
             );
             if (fileExists) {
                 renderErrorToast(`${archive.name} ya ha sido seleccionado!`);
-                return;
+                continue;
             }
 
-            if (archive.size > 15 * 1024 * 1024) {
-                renderErrorToast(`${archive.name} excede el tamaño máximo de 15MB!`);
-                return;
+            const validationResult = await validateAudioFile(archive);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
             }
 
             ActionReport.addUploadedArchive(archive);
@@ -554,11 +379,9 @@ class ActionReport {
             customArchiveItemElement.setAttribute("data-delete-evidence-button-id", deleteEvidenceButtonId);
 
             containerArchives.appendChild(customArchiveItemElement);
-            
-            const archiveItemElement = containerArchives.querySelector(`div#${archiveItemId}`);
 
-            ActionReport.sendArchive(archive, containerArchives, archiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
-        });
+            ActionReport.sendArchive(archive, containerArchives, customArchiveItemElement, checkId, spinnerId, savedIconId, deleteEvidenceButtonId, reportEvidencesPostApiURL, riskTypesContainer, sendReportButton);
+        };
         event.target.value = "";
     }
 
@@ -765,8 +588,12 @@ class ActionReport {
         const selectedRiskTypesValues = [];
         selectedRiskTypes.forEach(selectedRiskType => selectedRiskTypesValues.push(parseInt(selectedRiskType.value)));
 
-        //TODO: Agregar validación de descripción de riesgo
         const riskDescription = riskDescriptionTextarea.value;
+        //La descripción del riesgo es opcional, pero si se ingresa debe ser válida
+        if (riskDescription.trim() !== "" && !isDescription(riskDescription)) {
+            renderErrorToast("La descripción del riesgo es inválida.");
+            return;
+        }
 
         if (ActionReport.getUploadedArchives().length === 0) {
             renderErrorToast("Al menos debe haber una evidencia!");

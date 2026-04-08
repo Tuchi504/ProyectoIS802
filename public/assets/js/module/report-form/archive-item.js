@@ -21,12 +21,12 @@ class ArchiveItem extends HTMLElement {
         const savedIconId = this.getAttribute('data-saved-icon-id');
         const deleteEvidenceButtonId = this.getAttribute('data-delete-evidence-button-id');
 
-        this.outerHTML = `
+        this.innerHTML = `
 <div id="${archiveItemId}" class="archive-item d-flex align-items-center justify-content-between p-2 mb-2">
     <i class="bi ${iconClass} me-2"></i>
     <div class="d-flex align-items-center">
         <i id="${checkId}" class="bi bi-check-circle-fill text-success me-2 d-none"></i>
-        <span id="${spinnerId}" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        <span id="${spinnerId}" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
         <i id="${savedIconId}" class="bi bi-floppy-fill text-success me-2 d-none"></i>
         <span>${fileName.length > 25 ? fileName.substring(0, 12) + '...' + fileName.substring(fileName.length - 12) : fileName}</span>
     </div>

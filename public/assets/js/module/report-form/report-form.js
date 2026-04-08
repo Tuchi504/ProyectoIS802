@@ -32,7 +32,6 @@ class ReportForm extends HTMLElement {
         this.innerHTML = `
 <div class="w-100 form-outer-wrapper">
     <div data-api-url-reports-post="${reportsPostApiURL}" data-api-url-report-evidences-post="${reportEvidencesPostApiUrl}" id="${reportFormContainerId}" class="border rounded-3 shadow-sm p-3 bg-white">
-        <!-- PASO 1 -->
         <div id="${step1ContainerId}" class="d-flex flex-column flex-grow-1 w-100">
             <div class="text-center mb-2">
                 <h2 class="h4 fw-bold mb-0">Reporte Anónimo</h2>
