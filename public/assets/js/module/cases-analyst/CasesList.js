@@ -16,8 +16,16 @@ class CasesList extends HTMLElement {
 
         this.casesRowsContainerId = this.getAttribute("data-cases-rows-container-id");
         this.apiUrlCasesGet = this.getAttribute("data-api-url-cases-get");
+        this.apiUrlCaseDetailGet = this.getAttribute("data-api-url-case-detail-get");
+        this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
+        this.apiUrlUnlockCasePost = this.getAttribute("data-api-url-unlock-case-post");
+        this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
+        this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
+        this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
+        this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
         
         const { numberOfPages, cases } = await this.getCases(this.apiUrlCasesGet);
+
         this.numberOfPages = numberOfPages;
         this.cases = cases;
 
@@ -27,6 +35,8 @@ class CasesList extends HTMLElement {
 <div class="cases-list" id="${this.casesRowsContainerId}">
 </div>
         `;
+
+        this.renderCases();
         
         document.dispatchEvent(new CustomEvent("cases-list-rendered", { bubbles: true, composed: true }));
     }
@@ -93,7 +103,7 @@ class CasesList extends HTMLElement {
         casesRowsContainer.innerHTML = "";
 
         this.cases.forEach(caseData => {
-            const caseRow = document.createElement("cases-row");
+            const caseRow = document.createElement("case-row");
             caseRow.setAttribute("data-case-id", caseData.ID_CASE);
             caseRow.setAttribute("data-case-date", convertUTCToHondurasTime(caseData.CREATED_AT));
             caseRow.setAttribute("data-case-title", caseData.TITLE);
@@ -101,6 +111,13 @@ class CasesList extends HTMLElement {
             caseRow.setAttribute("data-case-risk-type", caseData.RISK_TYPE);
             caseRow.setAttribute("data-case-state", caseData.CASE_STATE);
             caseRow.setAttribute("data-case-reports-count", caseData.REPORTS_COUNT);
+            caseRow.setAttribute("data-api-url-case-detail-get", this.apiUrlCaseDetailGet);
+            caseRow.setAttribute("data-api-url-report-evidences-get", this.apiUrlReportEvidencesGet);
+            caseRow.setAttribute("data-api-url-unlock-case-post", this.apiUrlUnlockCasePost);
+            caseRow.setAttribute("data-api-url-assign-case-to-me-put", this.apiUrlAssignCaseToMePut);
+            caseRow.setAttribute("data-api-url-add-case-note-post", this.apiUrlAddCaseNotePost);
+            caseRow.setAttribute("data-api-url-case-solution-post", this.apiUrlCaseSolutionPost);
+            caseRow.setAttribute("data-view-case-modal-id", this.viewCaseModalId);
             casesRowsContainer.appendChild(caseRow);
         });
     }

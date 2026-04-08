@@ -255,4 +255,129 @@ class CaseDAO {
         }
     }
 
+    /**
+     * Desbloquea un Case
+     * @version 1.2
+     * @param int $idUser id del usuario 
+     * @param int $idReport id del caso
+     * @return array mensaje de confirmación si se desbloqueó el reporte.
+     */
+    public function unlockReport(int $idCase,int $idUser) : array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_UNLOCK_CASE(?,?)"; 
+        
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$idCase,$idUser]);
+            if($connection->affected_rows > 0){
+                return Response::errorMessage(true,"Caso desbloqueado");
+            }else{
+                return Response::errorMessage(false,"Este usuario no puede desbloquear el Caso");
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){ 
+                $connection->close(); 
+            }
+        }
+    }
+
+    /**
+     * Asigna un caso al usuario actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param int $idCase Id del caso a asignar.
+     * @param int $idUser Id del usuario.
+     * @return array Mensaje de confirmación si se asignó el caso.
+     */
+    public function assignCaseToMe(int $idCase, int $idUser) : array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_ASSIGN_CASE_TO_ME(?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$idCase,$idUser]);
+            if($connection->affected_rows > 0){
+                return Response::errorMessage(true,"Caso asignado");
+            }else{
+                return Response::errorMessage(false,"Este usuario no puede asignarse el caso");
+            }
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){
+                $connection->close();
+            }
+        }
+    }
+
+    /**
+     * Agrega una nota a un caso
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param int $idCase Id del caso que va a adjuntar la nota
+     * @param int $idUser Id del usuario.
+     * @return array Mensaje de confirmación si se registro la nota el caso.
+     */
+    public function saveNote(string $note, int $idCase, int $idUser): array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_ADD_NOTE(?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $result = $connection->execute_query($sp, [$note, $idCase, $idUser]);
+
+            $data = $result->fetch_assoc();
+
+            if ($data && isset($data['CREATED_AT'])) {
+                return ([
+                    "status" => true,
+                    "created_at" => $data['CREATED_AT']
+                ]);
+            } else {
+                return Response::errorMessage(false, "No se pudo guardar la nota");
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+
+    /**
+     * Guarda la solución de un caso 
+     * @version 1.1
+     * @param int $idCase Identificador único del caso.
+     * @param string $description mensaje de la solución
+     * @param array $files Conjuto de evidencias para justificar la solución
+     * @since 2026/03/31
+     * @return array Confirmación  o mensaje de error de la inserción
+     */
+    public function saveSolution(int $idCase,int $idUser,string $description,array $jsonEvidences) : array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_SAVE_SOLUTION(?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $connection->execute_query($sp, [$idCase,$idUser,$description,json_encode($jsonEvidences)]);
+
+            return Response::errorMessage(true, "Solución guardada correctamente");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }

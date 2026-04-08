@@ -206,25 +206,25 @@ class ViewReportModal extends HTMLElement {
         apiURL.searchParams.append("idReport", this.reportRow.getReportId());
         await this.setReportInformation(apiURL);
 
+        const titleElement = this.querySelector(`#${this.modalTitleId}`);
+        titleElement.innerHTML = `<span>Reporte #${this.report.getReportId()}</span> <span class="text-muted fs-6 fw-normal ms-sm-2 border-sm-start ps-sm-2 d-block d-sm-inline">${this.report.getCreatedDate()}</span> <span class="badge ${this.reportRow.getReportStateBadge(this.report.getReportState())} align-middle ms-sm-2">${this.report.getReportState()}</span>`;
+        
         const lockedByUserId = this.report.getLockedByUserId();
         const lockedByUserName = this.report.getLockedByUserName();
         const lockedAt = this.report.getLockedAt();
-
+        
         let isReportBlocked = false;
         if (lockedByUserId !== null && lockedByUserName !== null && lockedAt !== null) {
             isReportBlocked = true;
         }
-
-        const titleElement = this.querySelector(`#${this.modalTitleId}`);
-        titleElement.innerHTML = `<span>Reporte #${this.report.getReportId()}</span> <span class="text-muted fs-6 fw-normal ms-sm-2 border-sm-start ps-sm-2 d-block d-sm-inline">${this.report.getCreatedDate()}</span> <span class="badge ${this.reportRow.getReportStateBadge(this.report.getReportState())} align-middle ms-sm-2">${this.report.getReportState()}</span>`;
-
+        
         if (isReportBlocked) {
             const reportInReviewAlert = this.querySelector(`#${this.reportInReviewAlertId}`);
             reportInReviewAlert.classList.remove("d-none");
             reportInReviewAlert.innerHTML = `
 <div class="alert alert-info" role="alert">
     <h4 class="alert-heading">Reporte en revisión</h4>
-    <p>Este reporte está siendo revisado por el usuario ${this.report.getLockedByUserName()} desde ${convertUTCToHondurasTime(this.report.getLockedAt())}.</p>
+    <p class="mb-0">Este reporte está siendo revisado por el usuario <strong>#${lockedByUserId} ${lockedByUserName}</strong> desde ${convertUTCToHondurasTime(lockedAt)}.</p>
 </div>
             `;
         }
@@ -323,7 +323,13 @@ class ViewReportModal extends HTMLElement {
         });
     }
 
-    //TODO: Documentar
+    /**
+     * Método que manda a desbloquear el reporte, para que otros revisores puedan realizar acciones sobre él.
+     * @author jesus.zepeda@unah.edu.hn
+     * @version 2.0
+     * @since 2026/03/30
+     * @date 2026/03/31
+     */
     async unlockReport() {
         
         try {
@@ -343,8 +349,6 @@ class ViewReportModal extends HTMLElement {
             if (!responseData.status) {
                 throw new Error(`Error al desbloquear el reporte: ${responseData.message}`);
             }
-
-            console.log("Reporte desbloqueado exitosamente."); //TODO: Borrar
         } catch (error) {
             console.error(error);
         }

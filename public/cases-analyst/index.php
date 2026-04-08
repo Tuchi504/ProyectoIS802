@@ -1,3 +1,8 @@
+<?php 
+include_once __DIR__."/../../classes/Utils/AcccesControl.php";
+AcccesControl::checkAuth();
+AcccesControl::checkPermission("Analista de casos");
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -33,7 +38,14 @@
         ></cases-filter>
         <cases-list
             data-cases-rows-container-id="cases-rows-container"
-            data-api-url-cases-get="/api/case/get/"
+            data-api-url-cases-get="/api/cases/get/"
+            data-api-url-case-detail-get="/api/case-info/get/"
+            data-api-url-report-evidences-get="/api/case-report/get/"
+            data-api-url-unlock-case-post="/api/cases/unlock/post/"
+            data-api-url-assign-case-to-me-put="/api/cases-assignments/put/"
+            data-api-url-add-case-note-post="/api/case-notes/post/"
+            data-api-url-case-solution-post="/api/case-solution/post/"
+            data-view-case-modal-id="view-case-modal"
         ></cases-list>
         <cases-footer
             data-pagination-ul-id="pagination-ul"

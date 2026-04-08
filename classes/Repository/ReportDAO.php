@@ -107,16 +107,16 @@ class ReportDAO {
      * @since 2026/03/14
      * @return array Listado estructurado de reportes y sus evidencias.
      */
-    public function getReportEvidence(int $id, int $idUser) : array {
+    public function getReportEvidence(int $id, ?int $idUser) : array {
         $connection = null;
-        // agregar el iduser
-        $sp = "CALL SP_GET_REPORT_DETAILS(?,?)";
+
+        $sp = "CALL db_reporting.SP_GET_REPORT_DETAILS(?,?)";
         $report = []; 
 
         try {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$id,$idUser]);
-
+            
             foreach ($result as $row) {
                 
                 if (empty($report)) {
@@ -305,4 +305,5 @@ class ReportDAO {
             }
         }
     }
+    
 }

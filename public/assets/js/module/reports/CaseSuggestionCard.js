@@ -28,7 +28,7 @@ class CaseSuggestionCard extends HTMLElement {
             <span class="badge rounded-pill ${this.statusBadgeClass}">${this.caseState}</span>
         </div>
         <div class="card-body py-2">
-            <h6 class="card-title text-truncate fw-bold text-dark mb-1">${this.caseTitle}</h6>
+            <h6 class="card-title text-truncate fw-bold text-dark mb-1" title="${this.caseTitle}">${this.caseTitle}</h6>
             <p class="card-text small text-muted mb-3">
                 <i class="bi bi-exclamation-triangle text-warning me-1"></i> ${this.caseRisk}
             </p>
@@ -61,7 +61,7 @@ class CaseSuggestionCard extends HTMLElement {
 
             relationTypesRadiosHTML += `
                 <input type="radio" class="btn-check" name="${this.suggestedCaseRelationInputsName}" id="${relationType.id}-${this.caseId}" autocomplete="off" value="${relationType.id}-${this.caseId}">
-                <label class="btn ${colorClass} btn-sm text-start rounded-pill px-3 shadow-none" for="${relationType.id}-${this.caseId}">
+                <label class="btn ${colorClass} btn-sm text-center rounded-pill px-3 shadow-none" for="${relationType.id}-${this.caseId}">
                     <i class="bi ${icon} me-1"></i>${relationType.name}
                 </label>
             `;

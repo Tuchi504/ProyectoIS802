@@ -251,13 +251,15 @@ Descartando...
         const evidences = this.evidences;
 
         //Validaciones
-        if (!isDescription(justification)) {
+        //Si la justificación está vacía o no es válida
+        if (justification.trim() === "" || !isDescription(justification)) {
             renderErrorToast("La justificación es inválida");
             discardButton.disabled = false;
             discardButton.innerHTML = discardButtonText;
             return;
         }
 
+        //Si no hay evidencias
         if (evidences.length === 0) {
             renderErrorToast("Debe agregar al menos una evidencia");
             discardButton.disabled = false;

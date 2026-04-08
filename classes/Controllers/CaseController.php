@@ -136,4 +136,102 @@ class CaseController{
             echo json_encode(Response::errorMethod());
         }
     }
+
+     /**
+     * Desbloquea un reporte cuando un revisor deja de revisarlo
+     * @version 1.0
+     * @since 2026/03/30
+     */
+    public function unlockCase() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $uri = $_SERVER["REQUEST_URI"] ?? "";
+                $params = explode("/",substr($uri,1));
+                $idCase = (string) end($params);
+                $result = $this->case->unlockCase($idCase);
+
+                echo json_encode($result);
+            } catch(Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
+
+    /**
+     * Asigna el caso al analista que lo está revisando.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     */
+    public function assignCaseToMe() {
+
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "PUT") {
+            try {
+                $data = json_decode(file_get_contents("php://input"),true);
+                $result = $this->case->assignCaseToMe($data);
+                echo json_encode($result);
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
+    /**
+     * Registar una nota relacionada  a un caso 
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     */
+    public function saveNote() {
+
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $data = json_decode(file_get_contents("php://input"),true);
+                $result = $this->case->saveNote($data);
+                echo json_encode($result);
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
+    /**
+     * Registar la solucón de un caso
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     */
+    public function saveSolution() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $description = $_POST["description"] ?? "";
+                $idCase = (int)($_POST["idCase"] ?? 0);
+                $evidences = $_FILES["evidences"] ?? null;
+
+                if (!$evidences) {
+                    echo json_encode(Response::errorMessage(false, "No se recibieron evidencias"));
+                    return;
+                }
+
+                $result = $this->case->saveSolution($evidences, $description, $idCase);
+                echo json_encode($result);
+
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error " . $e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
 }
