@@ -1,3 +1,5 @@
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+import { getRiskTypeBadge } from "../utils/row-styler.js";
 class CaseReportsTab extends HTMLElement {
 
     constructor() {
@@ -36,27 +38,33 @@ class CaseReportsTab extends HTMLElement {
     createCaseReportsList(reportInformation) {
         return `
 <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-    <div>
-        <div class="d-flex w-100 justify-content-between mb-1">
-            <h6 class="mb-1 fw-bold text-dark">Reporte #${reportInformation.reportId} - <span class="text-muted fw-normal">${convertUTCToHondurasTime(reportInformation.createdAt)}</span></h6>
+    <div class="flex-grow-1 overflow-hidden me-3">
+        <div class="d-flex justify-content-between mb-1">
+            <h6 class="mb-1 fw-bold text-dark text-truncate">Reporte #${reportInformation.reportId} - <span class="text-muted fw-normal">${convertUTCToHondurasTime(reportInformation.createdAt)}</span></h6>
         </div>
-        <p class="mb-1 text-truncate text-secondary w-75">${reportInformation.description}</p>
+        <p class="mb-2 text-truncate text-secondary">${reportInformation.description}</p>
+        <div class="d-flex flex-wrap gap-1">
+            ${Array.from(reportInformation.risksTypes).map(riskType => {
+                let riskTypeSpanHTML = `<span class="badge ${getRiskTypeBadge(riskType)}">${riskType}</span>`;
+                return riskTypeSpanHTML;
+            }).join("")}
+        </div>
     </div>
-    <div>
-        <button data-report-id="${reportInformation.reportId}" data-bs-toggle="offcanvas" data-bs-target="#${this.viewReportReadonlyOffcanvasId}" class="view-report-button btn btn-outline-primary btn-sm view-report-btn shadow-sm">Ver Evidencias</button>
+    <div class="flex-shrink-0">
+        <button data-report-id="${reportInformation.reportId}" data-bs-toggle="offcanvas" data-bs-target="#report-offcanvas" class="view-report-button btn btn-outline-primary btn-sm view-report-btn shadow-sm">Ver Evidencias</button>
     </div>
 </div>
 `;
     }       
 
-    setContent(caseReportsData, caseRow) {
+    setContent(caseReportsData, viewCaseModal) {
         
         const caseReportsListContainer = this.querySelector(`#${this.caseReportsListContainerId}`);
-        const viewReportReadonlyOffcanvas = this.querySelector(`#${this.viewReportReadonlyOffcanvasId}`);
+        const viewReportReadonlyOffcanvas = viewCaseModal.querySelector(`#${this.viewReportReadonlyOffcanvasId}`);
 
         caseReportsListContainer.innerHTML = "";
         
-        caseReportsData.forEach(reportInformation => {
+        caseReportsData.caseReports.forEach(reportInformation => {
             caseReportsListContainer.innerHTML += this.createCaseReportsList(reportInformation);
         });
 
@@ -64,9 +72,14 @@ class CaseReportsTab extends HTMLElement {
         viewReportButtons.forEach(button => {
             button.addEventListener("click", () => {
                 const reportId = button.getAttribute("data-report-id");
-                viewReportReadonlyOffcanvas.setContent(reportId, caseRow);
+                viewReportReadonlyOffcanvas.setContent(reportId);
             });
         });
+    }
+
+    reset() {
+        const caseReportsListContainer = this.querySelector(`#${this.caseReportsListContainerId}`);
+        caseReportsListContainer.innerHTML = "";
     }
 }
 

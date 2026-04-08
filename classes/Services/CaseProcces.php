@@ -119,18 +119,46 @@ class CaseProcces{
     }
 
     /**
-     * Desbloquea un caso cuado un revisor deja de revisarlo
+     * Desbloquea un caso cuado un analista deja de revisarlo
      * @version 1.0
      * @since 2026/03/30
      * @return array contiene un estado y mensaje si se realizon con éxito o no.
      */
     public function unlockCase(string $idReport) : array {
-        
-        if (session_status() === PHP_SESSION_NONE) { 
+
+        if (session_status() === PHP_SESSION_NONE) {
+
             session_start(); 
         }
         $idUser = (int)$_SESSION["ID_USER"];
 
         return $this->caseDAO->unlockReport((int)$idReport,$idUser);
+    }
+
+    /**
+     * Asigna el caso al analista que lo está revisando.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param array $data Contiene el id del caso a asignar.
+     * @return array Contiene un estado y mensaje si se realizó con éxito o no.
+     */
+    public function assignCaseToMe(array $data) : array {
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start(); 
+        }
+        $userId = $_SESSION["ID_USER"] ?? null;
+
+        if (!$userId) {
+            return Response::errorMessage(false, "No hay sesión iniciada");
+        }
+
+        try {
+            $caseId = (int)$data["caseId"];
+            return $this->caseDAO->assignCaseToMe($caseId,$userId);
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
     }
 }

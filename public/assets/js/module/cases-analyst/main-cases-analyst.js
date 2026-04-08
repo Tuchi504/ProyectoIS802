@@ -10,6 +10,7 @@ import { registerCaseRelationsTab } from "./CaseRelationsTab.js";
 import { registerCaseSolutionForm } from "./CaseSolutionForm.js";
 import { registerCaseReportsTab } from "./CaseReportsTab.js";
 import { registerViewReportOffcanvas } from "./ViewReportOffcanvas.js";
+import { registerEvidenceReport } from "../reports/EvidenceReport.js";
 import { registerPagination } from "../utils/Pagination.js";
 import { registerCasesFooter } from "./CasesFooter.js";
 import ActionListCases from "./ActionListCases.js";
@@ -56,6 +57,7 @@ registerCaseRelationsTab();
 registerCaseSolutionForm();
 registerCaseReportsTab();
 registerViewReportOffcanvas();
+registerEvidenceReport();
 registerPagination();
 registerCasesFooter();
 
@@ -70,4 +72,4 @@ const numberOfPages = casesList.getNumberOfPages();
 pagination.update(numberOfPages);
 
 casesFilter.addEventListener("change", ActionListCases.filterCases.bind(casesFilter, casesList, pagination, false));
-pagination.addEventListener("change", ActionListCases.filterCasesByPage.bind(pagination, casesList, casesFilter));
+pagination.addEventListener("click", ActionListCases.filterCasesByPage.bind(pagination, casesList, casesFilter));

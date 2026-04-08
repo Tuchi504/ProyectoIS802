@@ -177,7 +177,7 @@ class ReportRow extends HTMLElement {
                 createCaseModal.setAttribute("data-api-url-cases-suggestions-post", "/api/cases-suggestions/post/");
                 createCaseModal.setAttribute("data-api-url-risk-types-get", "/api/risk-types/get/");
                 createCaseModal.setAttribute("data-api-url-case-types-relation-get", "/api/case-types-relation/get/");
-                createCaseModal.setAttribute("data-api-url-cases-post", "/api/case/post/");
+                createCaseModal.setAttribute("data-api-url-cases-post", "/api/cases/post/");
 
                 document.body.appendChild(createCaseModal);
 

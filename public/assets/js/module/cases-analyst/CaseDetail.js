@@ -11,7 +11,6 @@ class CaseDetail {
         this.assignedTo = null;
         this.isAssignedToMe = null;
         this.caseState = null;
-        this.lockedByUserId = null;
         this.lockedByUserName = null;
         this.lockedAt = null;
         this.associatedReports = null;
@@ -58,10 +57,6 @@ class CaseDetail {
 
     setCaseState(caseState) {
         this.caseState = caseState;
-    }
-
-    setLockedByUserId(lockedByUserId) {
-        this.lockedByUserId = lockedByUserId;
     }
 
     setLockedByUserName(lockedByUserName) {
@@ -126,10 +121,6 @@ class CaseDetail {
 
     getCaseState() {
         return this.caseState;
-    }
-
-    getLockedByUserId() {
-        return this.lockedByUserId;
     }
 
     getLockedByUserName() {

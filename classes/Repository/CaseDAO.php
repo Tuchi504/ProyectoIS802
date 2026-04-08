@@ -260,7 +260,7 @@ class CaseDAO {
      * @version 1.2
      * @param int $idUser id del usuario 
      * @param int $idReport id del caso
-     * @return array mensaje de confirmació si se desbloqueo el reporye.
+     * @return array mensaje de confirmación si se desbloqueó el reporte.
      */
     public function unlockReport(int $idCase,int $idUser) : array {
         $connection = null;
@@ -284,4 +284,33 @@ class CaseDAO {
         }
     }
 
+    /**
+     * Asigna un caso al usuario actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param int $idCase Id del caso a asignar.
+     * @param int $idUser Id del usuario.
+     * @return array Mensaje de confirmación si se asignó el caso.
+     */
+    public function assignCaseToMe(int $idCase, int $idUser) : array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_ASSIGN_CASE_TO_ME(?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$idCase,$idUser]);
+            if($connection->affected_rows > 0){
+                return Response::errorMessage(true,"Caso asignado");
+            }else{
+                return Response::errorMessage(false,"Este usuario no puede asignarse el caso");
+            }
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){
+                $connection->close();
+            }
+        }
+    }
 }

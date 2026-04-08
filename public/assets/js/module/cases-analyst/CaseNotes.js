@@ -1,3 +1,4 @@
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 class CaseNotes extends HTMLElement {
 
     constructor() {
@@ -46,6 +47,56 @@ class CaseNotes extends HTMLElement {
     </div>
 </div>
         `;
+    }
+
+    setContent(caseNotesData, isCaseLocked) {
+
+        //Obtener los elementos a ser llenados dinámicamente
+        const caseNotesAlert = this.querySelector(`#${this.caseNotesAlertId}`);
+        const caseNotesContainer = this.querySelector(`#${this.caseNotesContainerId}`);
+        const newCaseNoteTextarea = this.querySelector(`#${this.newCaseNoteTextareaId}`);
+        const submitNoteButton = this.querySelector(`#${this.submitNoteButtonId}`);
+
+        //Ordenar notas por fecha (la más vieja primero)
+        const sortedCaseNotesData = Array.from(caseNotesData).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+        sortedCaseNotesData.forEach(caseNote => {
+
+            const userId = caseNote.userId;
+            const userName = caseNote.userName;
+            const noteContent = caseNote.content;
+            const createdAt = convertUTCToHondurasTime(caseNote.createdAt);
+            
+            caseNotesContainer.innerHTML += `
+<div class="position-relative mb-4">
+    <div class="d-flex justify-content-between mb-1 align-items-center">
+        <span class="fw-bold text-dark">#${userId} ${userName}</span>
+        <small class="text-secondary fw-medium">${createdAt}</small>
+    </div>
+    <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
+        ${noteContent}
+    </div>
+</div>
+            `;
+        });
+
+        if (isCaseLocked) {
+            caseNotesAlert.classList.remove("d-none");
+            newCaseNoteTextarea.disabled = true;
+            submitNoteButton.disabled = true;
+        }
+    }
+
+    reset() {
+        const caseNotesContainer = this.querySelector(`#${this.caseNotesContainerId}`);
+        const caseNotesAlert = this.querySelector(`#${this.caseNotesAlertId}`);
+        const newCaseNoteTextarea = this.querySelector(`#${this.newCaseNoteTextareaId}`);
+        const submitNoteButton = this.querySelector(`#${this.submitNoteButtonId}`);
+
+        caseNotesContainer.innerHTML = "";
+        caseNotesAlert.classList.add("d-none");
+        newCaseNoteTextarea.value = "";
+        submitNoteButton.disabled = true;
     }
 }
 

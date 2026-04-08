@@ -159,4 +159,27 @@ class CaseController{
             echo Response::errorMethod();
         }
     }
+
+    /**
+     * Asigna el caso al analista que lo está revisando.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     */
+    public function assignCaseToMe() {
+
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "PUT") {
+            try {
+                $data = json_decode(file_get_contents("php://input"),true);
+                $result = $this->case->assignCaseToMe($data);
+                echo json_encode($result);
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
 }

@@ -13,8 +13,8 @@ const isTitle = (title) => {
     if (title.length < 10 || title.length > 50) {
         return false;
     }
-
-    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()]+$/;
+    
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:\(\)/]+$/;
     return regex.test(title);
 }
 

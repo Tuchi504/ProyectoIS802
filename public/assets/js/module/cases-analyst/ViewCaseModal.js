@@ -1,5 +1,6 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import CaseDetail from "./CaseDetail.js";
+import { getRiskTypeBadge, getUrgencyLevelIcon, getCaseStateBadge } from "../utils/row-styler.js";
 
 class ViewCaseModal extends HTMLElement {
 
@@ -15,7 +16,9 @@ class ViewCaseModal extends HTMLElement {
 
         this.case = null;
         this.caseRow = null;
-        this.apiUrlCaseDetail = null;
+        this.apiUrlCaseDetailGet = null;
+        this.apiUrlUnlockCasePost = null;
+        this.caseHistory = [];
     }
 
     connectedCallback() {
@@ -25,6 +28,8 @@ class ViewCaseModal extends HTMLElement {
         this.caseUrgencyBadgeId = this.getAttribute("data-case-urgency-badge-id");
         this.caseRiskTypeBadgeId = this.getAttribute("data-case-risk-type-badge-id");
         this.caseStateBadgeId = this.getAttribute("data-case-state-badge-id");
+        this.apiUrlCaseDetailGet = this.getAttribute("data-api-url-case-detail-get");
+        this.apiUrlUnlockCasePost = this.getAttribute("data-api-url-unlock-case-post");
         this.viewReportReadonlyOffcanvasId = this.getAttribute("data-view-report-readonly-offcanvas-id");
 
         //IDs para la pestaña de información general del caso
@@ -34,6 +39,7 @@ class ViewCaseModal extends HTMLElement {
         this.caseCreatedByTextId = this.getAttribute("data-case-created-by-text-id");
         this.assignmentContainerId = this.getAttribute("data-assignment-container-id");
         this.assignMeButtonId = this.getAttribute("data-assign-me-button-id");
+        this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
 
         //IDs para la pestaña de reportes asociados
         this.caseReportsTabContentId = this.getAttribute("data-case-reports-tab-content-id");
@@ -91,12 +97,15 @@ class ViewCaseModal extends HTMLElement {
             <div class="modal-header bg-light">
                 <div class="d-flex flex-column w-100">
                     <div class="d-flex justify-content-between align-items-center w-100 mb-2">
-                        <h4 class="modal-title mb-0 d-flex align-items-center gap-2 text-dark" id="${this.modalTitleId}"></h4>
+                        <div class="d-flex align-items-center gap-3">
+                            <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="${this.modalId}-back-button"><i class="bi bi-arrow-left"></i> Volver</button>
+                            <h4 class="modal-title mb-0 d-flex align-items-center gap-2 text-dark" id="${this.modalTitleId}"></h4>
+                        </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="col-12 mb-3 d-none" id="${this.caseInReviewAlertId}">
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
                         <span id="${this.caseUrgencyBadgeId}" class="badge"></span>
                         <span id="${this.caseRiskTypeBadgeId}" class="badge"></span>
                         <span id="${this.caseStateBadgeId}" class="badge"></span>
@@ -129,11 +138,13 @@ class ViewCaseModal extends HTMLElement {
                             data-case-created-by-text-id="${this.caseCreatedByTextId}"
                             data-assignment-container-id="${this.assignmentContainerId}"
                             data-assign-me-button-id="${this.assignMeButtonId}"
+                            data-api-url-assign-case-to-me-put="${this.apiUrlAssignCaseToMePut}"
                         ></case-general-info>
                     </div>
                     <div class="tab-pane fade p-4" id="reports-tab-pane" role="tabpanel" aria-labelledby="reports-tab" tabindex="0">
                         <case-reports-tab id="${this.caseReportsTabContentId}"
                             data-case-reports-list-container-id="${this.caseReportsListContainerId}"
+                            data-view-report-readonly-offcanvas-id="${this.viewReportReadonlyOffcanvasId}"
                         ></case-reports-tab>
                     </div>
                     <div class="tab-pane fade p-4" id="relations-tab-pane" role="tabpanel" aria-labelledby="relations-tab" tabindex="0">
@@ -150,7 +161,7 @@ class ViewCaseModal extends HTMLElement {
                             data-submit-note-button-id="${this.submitNoteButtonId}"
                         ></case-notes>
                     </div>
-                    <div class="tab-pane fade p-4 bg-light" id="solution-tab-pane" role="tabpanel" aria-labelledby="solution-tab" tabindex="0">
+                    <div class="tab-pane fade p-4" id="solution-tab-pane" role="tabpanel" aria-labelledby="solution-tab" tabindex="0">
                         <case-solution-form id="${this.caseSolutionTabContentId}"
                             data-solution-success-view-container-id="${this.solutionSuccessViewContainerId}"
                             data-case-solution-date-span-id="${this.caseSolutionDateSpanId}"
@@ -178,7 +189,6 @@ class ViewCaseModal extends HTMLElement {
     </div>
 </div>
 <view-report-readonly-offcanvas id="${this.viewReportReadonlyOffcanvasId}"
-    data-off-canvas-id="${this.offcavasId}"
     data-report-id-span-id="${this.reportIdSpanId}"
     data-created-at-text-id="${this.createdAtTextId}"
     data-risk-types-container-id="${this.riskTypesContainerId}"
@@ -191,6 +201,74 @@ class ViewCaseModal extends HTMLElement {
     data-api-url-report-evidences-get="${this.apiUrlReportEvidencesGet}"
 ></view-report-readonly-offcanvas>
         `;
+
+        this.addEventListener("request-case-change", async (event) => {
+
+            const caseId = event.detail.caseId;
+
+            this.caseHistory.push(this.case.getCaseId());
+
+            this.showLoadingState();
+
+            await this.unlockCase();
+            await this.setModalInformation(caseId);
+
+            this.updateBackButtonVisibility();
+        });
+
+        document.addEventListener("case-assigned-to-me", async (event) => {
+            const caseId = event.detail.caseId;
+            await this.setModalInformation(caseId);
+        });
+
+        const backButton = this.querySelector(`#${this.modalId}-back-button`);
+        backButton.addEventListener("click", async () => {
+            if (this.caseHistory.length > 0) {
+                const previousCaseId = this.caseHistory.pop();
+                this.showLoadingState();
+                await this.unlockCase();
+                await this.setModalInformation(previousCaseId);
+                this.updateBackButtonVisibility();
+            }
+        });
+
+        const modalElement = this.querySelector(`#${this.modalId}`);
+        modalElement.addEventListener("hidden.bs.modal", async () => {
+
+            this.caseHistory = [];
+            await this.unlockCase();
+            this.updateBackButtonVisibility();
+            this.remove();
+        });
+    }
+
+    updateBackButtonVisibility() {
+        const backButton = this.querySelector(`#${this.modalId}-back-button`);
+        if (backButton) {
+            if (this.caseHistory.length > 0) {
+                backButton.classList.remove('d-none');
+            } else {
+                backButton.classList.add('d-none');
+            }
+        }
+    }
+
+    showLoadingState() {
+        const modalTitle = this.querySelector(`#${this.modalTitleId}`);
+        const modalBody = this.querySelector('.modal-body');
+        if (modalTitle) {
+            modalTitle.innerHTML = `<div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div><span class="text-secondary fs-5">Cargando caso...</span>`;
+        }
+        if (modalBody) {
+            modalBody.classList.add("loading");
+        }
+    }
+
+    hideLoadingState() {
+        const modalBody = this.querySelector('.modal-body');
+        if (modalBody) {
+            modalBody.classList.remove("loading");
+        }
     }
 
     async setCaseInformation(apiURL) {
@@ -223,107 +301,12 @@ class ViewCaseModal extends HTMLElement {
             this.case.setAssignedTo(caseData.assignedTo);
             this.case.setIsAssignedToMe(caseData.isAssignedToMe);
             this.case.setCaseState(caseData.caseState);
-            this.case.setLockedByUserId(caseData.lockedByUserId);
-            this.case.setLockedByUserName(caseData.lockedByUserName);
+            this.case.setLockedByUserName(caseData.lockedBy);
             this.case.setLockedAt(convertUTCToHondurasTime(caseData.lockedAt));
             this.case.setAssociatedReports(caseData.associatedReports);
             this.case.setRelatedCases(caseData.relatedCases);
             this.case.setCaseNotes(caseData.caseNotes);
             this.case.setSolution(caseData.solution);
-
-            json_de_prueba = {
-                status: true,
-                data: {
-                    caseId: 1,
-                    createdAt: "2026-04-06T20:51:04.000Z",
-                    createdBy: "Juan Perez",
-                    title: "Caso de prueba",
-                    description: "Descripción de prueba",
-                    urgencyLevel: "Alta",
-                    riskType: "Riesgo de prueba",
-                    assignedTo: "Juan Perez",
-                    caseState: "Abierto",
-                    lockedByUserId: 8,
-                    lockedByUserName: "Juan Perez",
-                    lockedAt: "2026-04-06T20:51:04.000Z",
-                    associatedReports: [
-                        {
-                            reportId: 1,
-                            createdAt: "2026-04-06T20:51:04.000Z",
-                            description: "Descripción del reporte, null si no hay",
-                            risksTypes: [
-                                "Nombre del riesgo 1",
-                                "Nombre del riesgo 2",
-                                "Nombre del riesgo 3"
-                            ]
-                        },
-                        {
-                            reportId: 2,
-                            createdAt: "2026-04-06T20:51:04.000Z",
-                            description: "Descripción del reporte, null si no hay",
-                            risksTypes: [
-                                "Nombre del riesgo 1",
-                                "Nombre del riesgo 2",
-                                "Nombre del riesgo 3"
-                            ]
-                        }
-                    ],
-                    relatedCases: [
-                        {
-                            caseId: 3,
-                            title: "Título del caso 3",
-                            relationType: "Reincidencia o consecuencia (nombre del tipo de relación)",
-                            createdAt: "2026-04-06T20:51:04.000Z"
-                        },
-                        {
-                            caseId: 4,
-                            title: "Título del caso 4",
-                            relationType: "Reincidencia o consecuencia (nombre del tipo de relación)",
-                            createdAt: "2026-04-06T20:51:04.000Z"
-                        }
-                    ],
-                    caseNotes: [
-                        {
-                            userId: 4,
-                            content: "Contenido de la nota",
-                            createdAt: "2026-04-06T20:51:04.000Z"
-                        },
-                        {
-                            userId: 5,
-                            content: "Contenido de la nota",
-                            createdAt: "2026-04-06T20:51:04.000Z"
-                        },
-                        {
-                            userId: 6,
-                            content: "Contenido de la nota",
-                            createdAt: "2026-04-06T20:51:04.000Z"
-                        }
-                    ],
-                    solution: {
-                        userName: "Primero nombre y primer apellido del man que solucionó el caso",
-                        createdAt: "2026-04-06T20:51:04.000Z",
-                        description: "Descripción de la solución (es obligatoria va?)",
-                        evidences: [
-                            {
-                                evidenceId: 1,
-                                url: "https://example.com/evidence1",
-                                mimeType: "image/jpeg...",
-                                latitude: 14.111111,
-                                longitude: -87.222222
-                            },
-                            {
-                                evidenceId: 2,
-                                url: "https://example.com/evidence2",
-                                mimeType: "video/mp4...",
-                                latitude: 14.111111,
-                                longitude: -87.222222
-                            }
-                        ]
-                    }
-                }
-            };
-
-            console.log(json_de_prueba);
 
         } catch (error) {
 
@@ -331,14 +314,12 @@ class ViewCaseModal extends HTMLElement {
         }
     }
 
-    async setModalInformation(caseRow) {
+    async setModalInformation(caseId) {
 
-        this.caseRow = caseRow;
+        const apiURL = new URL(`${window.location.origin}${this.apiUrlCaseDetailGet}`);
+        apiURL.searchParams.append("idCase", caseId);
 
-        // const apiURL = new URL(`${window.location.origin}${this.apiUrlCaseDetail}`);
-        // apiURL.searchParams.append("caseId", caseRow.caseId);
-
-        // await this.setCaseInformation(apiURL);
+        await this.setCaseInformation(apiURL);
 
         //Obtener los elementos a ser llenados dinámicamente
         const modalTitle = this.querySelector(`#${this.modalTitleId}`);
@@ -347,30 +328,53 @@ class ViewCaseModal extends HTMLElement {
         const caseRiskTypeBadge = this.querySelector(`#${this.caseRiskTypeBadgeId}`);
         const caseStateBadge = this.querySelector(`#${this.caseStateBadgeId}`);
 
+        //Reiniciar los elementos del header de la modal
+        modalTitle.textContent = "";
+        caseInReviewAlert.classList.add("d-none");
+        caseUrgencyBadge.textContent = "";
+        caseUrgencyBadge.className = "badge";
+        caseRiskTypeBadge.textContent = "";
+        caseRiskTypeBadge.className = "badge";
+        caseStateBadge.textContent = "";
+        caseStateBadge.className = "badge";
+
         const caseGeneralInfoTabContent = this.querySelector(`#${this.caseGeneralInfoTabContentId}`);
         const caseReportsTabContent = this.querySelector(`#${this.caseReportsTabContentId}`);
         const caseRelationsTabContent = this.querySelector(`#${this.caseRelationsTabContentId}`);
         const caseNotesTabContent = this.querySelector(`#${this.caseNotesTabContentId}`);
         const caseSolutionTabContent = this.querySelector(`#${this.caseSolutionTabContentId}`);
 
+        //Reiniciar el contenido de las pestañas
+        caseGeneralInfoTabContent.reset();
+        caseReportsTabContent.reset();
+        caseRelationsTabContent.reset();
+        caseNotesTabContent.reset();
+        caseSolutionTabContent.reset();
+
+        //Esto asegura que tanto el tab como el tab-pane correspondiente se activen correctamente
+        const caseGeneralInfoTab = this.querySelector("#general-tab");
+        if (caseGeneralInfoTab) {
+            const bsTab = bootstrap.Tab.getOrCreateInstance(caseGeneralInfoTab);
+            bsTab.show();
+        }
+
         modalTitle.innerHTML = `Caso #${this.case.getCaseId()} - ${this.case.getTitle()}`;
 
-        caseUrgencyBadge.textContent = this.case.getUrgencyLevel();
-        caseUrgencyBadge.classList.add(this.caseRow.getUrgencyLevelIcon(this.case.getUrgencyLevel()));
+        caseUrgencyBadge.textContent = `Nivel de urgencia: ${this.case.getUrgencyLevel()}`;
+        caseUrgencyBadge.className = getUrgencyLevelIcon(this.case.getUrgencyLevel());
 
-        caseRiskTypeBadge.textContent = this.case.getRiskType();
-        caseRiskTypeBadge.classList.add(this.caseRow.getRiskTypeBadge(this.case.getRiskType()));
+        caseRiskTypeBadge.textContent = `Tipo de riesgo: ${this.case.getRiskType()}`;
+        caseRiskTypeBadge.classList.add(getRiskTypeBadge(this.case.getRiskType()));
         
-        caseStateBadge.textContent = this.case.getCaseState();
-        caseStateBadge.classList.add(this.caseRow.getCaseStateBadge(this.case.getCaseState()));
+        caseStateBadge.textContent = `Estado del caso: ${this.case.getCaseState()}`;
+        caseStateBadge.classList.add(getCaseStateBadge(this.case.getCaseState()));
 
         let isCaseLocked = false;
         //Obtener información de bloqueo del caso
-        const lockedByUserId = this.case.getLockedByUserId();
         const lockedByUserName = this.case.getLockedByUserName();
         const lockedAt = this.case.getLockedAt();
 
-        if (lockedByUserId !== null && lockedByUserName !== null && lockedAt !== null) {
+        if (lockedByUserName !== null && lockedAt !== null) {
             isCaseLocked = true;
         }
 
@@ -379,13 +383,14 @@ class ViewCaseModal extends HTMLElement {
             caseInReviewAlert.innerHTML = `
 <div class="alert alert-info" role="alert">
     <h4 class="alert-heading">Caso en revisión</h4>
-    <p class="mb-0">Este caso está siendo revisado por el usuario <strong>#${lockedByUserId} ${lockedByUserName}</strong> desde ${convertUTCToHondurasTime(lockedAt)}.</p>
+    <p class="mb-0">Este caso está siendo revisado por el usuario <strong>${lockedByUserName}</strong> desde ${lockedAt}.</p>
 </div>
             `;
         }
 
         //Obtener información general del caso para mostrarla en la pestaña de información general
         const caseGeneralInfoData = {
+            caseId: this.case.getCaseId(),
             caseDescription: this.case.getDescription(),
             createdAt: this.case.getCreatedAt(),
             createdBy: this.case.getCreatedBy(),
@@ -396,13 +401,13 @@ class ViewCaseModal extends HTMLElement {
 
         //Obtener información de los reportes del caso para mostrarla en la pestaña de reportes
         const caseReportsData = {
-            caseReports: this.case.getCaseReports()
+            caseReports: this.case.getAssociatedReports()
         }
-        caseReportsTabContent.setContent(caseReportsData);
+        caseReportsTabContent.setContent(caseReportsData, this);
 
         //Obtener información de las relaciones del caso para mostrarla en la pestaña de relaciones
         const caseRelationsData = {
-            caseRelations: this.case.getCaseRelations()
+            caseRelations: this.case.getRelatedCases()
         }
         caseRelationsTabContent.setContent(caseRelationsData);
 
@@ -414,10 +419,36 @@ class ViewCaseModal extends HTMLElement {
 
         //Obtener información de la solución del caso para mostrarla en la pestaña de solución
         const caseSolutionData = {
-            caseSolution: this.case.getSolution(),
+            solution: this.case.getSolution(),
             isAssignedToMe: this.case.getIsAssignedToMe()
         }
         caseSolutionTabContent.setContent(caseSolutionData, isCaseLocked);
+
+        this.hideLoadingState();
+    }
+
+    async unlockCase() {
+        
+        try {
+            const response = await fetch(
+                `${this.apiUrlUnlockCasePost}${this.case.getCaseId()}`,
+                {
+                    method: "POST"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error al desbloquear el caso: ${response.status} ${response.statusText}`);
+            }
+
+            const responseData = await response.json();
+
+            if (!responseData.status) {
+                throw new Error(`Error al desbloquear el caso: ${responseData.message}`);
+            }
+        } catch (error) {
+            console.error(error);
+        }
     }
 }
 

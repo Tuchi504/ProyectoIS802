@@ -1,12 +1,11 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import Report from "../reports/Report.js";
+import { getRiskTypeBadge } from "../utils/row-styler.js";
 
 class ViewReportOffcanvas extends HTMLElement {
 
     constructor() {
         super();
-        this.reportId = null;
-        this.offcanvasId = null;
         this.reportIdSpanId = null;
         this.createdAtTextId = null;
         this.riskTypesContainerId = null;
@@ -19,12 +18,10 @@ class ViewReportOffcanvas extends HTMLElement {
         this.apiUrlReportEvidencesGet = null;
 
         this.report = null;
-        this.caseRow = null;
     }
 
     connectedCallback() {
 
-        this.offcanvasId = this.getAttribute("data-offcanvas-id");
         this.reportIdSpanId = this.getAttribute("data-report-id-span-id");
         this.createdAtTextId = this.getAttribute("data-created-at-text-id");
         this.riskTypesContainerId = this.getAttribute("data-risk-types-container-id");
@@ -39,12 +36,14 @@ class ViewReportOffcanvas extends HTMLElement {
         this.style.display = "contents";
 
         this.innerHTML = `
-<div class="offcanvas offcanvas-end shadow-lg w-75" tabindex="-1" id="${this.offcanvasId}" aria-labelledby="${this.offcanvasId}Label">
+<div class="offcanvas offcanvas-end shadow-lg w-100" tabindex="-1" id="report-offcanvas" aria-labelledby="report-offcanvasLabel">
     <div class="offcanvas-header bg-white border-bottom py-3">
-        <h5 class="offcanvas-title fw-bold text-dark d-flex align-items-center gap-2" id="${this.offcanvasId}Label">
-            Reporte #<span id="${this.reportIdSpanId}"></span>
-        </h5>
-        <h6>Fecha y hora de creación: <span id="${this.createdAtTextId}"></span></h6>
+        <div class="d-flex flex-column gap-2">
+            <h5 class="offcanvas-title fw-bold text-dark" id="report-offcanvasLabel">
+                Reporte #<span id="${this.reportIdSpanId}"></span>
+            </h5>
+            <h6 class="fw-bold text-dark">Fecha y hora de creación: <span id="${this.createdAtTextId}"></span></h6>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body bg-light">
@@ -83,7 +82,7 @@ class ViewReportOffcanvas extends HTMLElement {
             </div>
         </div>
         <h6 class="fw-bold mb-3 d-flex align-items-center text-dark px-1">Evidencias Adjuntas</h6>
-        <div id="${this.evidencesContainerId}" class="d-flex flex-column gap-3">
+        <div id="${this.evidencesContainerId}" class="d-flex flex-row flex-wrap justify-content-center gap-3">
         </div>
     </div>
 </div>
@@ -126,12 +125,10 @@ class ViewReportOffcanvas extends HTMLElement {
         }
     }
 
-    async setContent(reportId, caseRow) {
-
-        this.caseRow = caseRow;
+    async setContent(reportId) {
 
         const apiURL = new URL(`${window.location.origin}${this.apiUrlReportEvidencesGet}`);
-        apiURL.searchParams.append("reportId", reportId);
+        apiURL.searchParams.append("idReport", reportId);
 
         await this.setReportInformation(apiURL);
 
@@ -151,7 +148,7 @@ class ViewReportOffcanvas extends HTMLElement {
         riskTypesContainer.innerHTML = "";
         this.report.getRiskTypes().forEach(riskType => {
             const riskTypeBadge = document.createElement("span");
-            riskTypeBadge.classList.add("badge", "badge-risk-type", this.caseRow.getRiskTypeBadge(riskType), "shadow-sm");
+            riskTypeBadge.classList.add("badge", "badge-risk-type", getRiskTypeBadge(riskType), "shadow-sm");
             riskTypeBadge.textContent = riskType;
             riskTypesContainer.appendChild(riskTypeBadge);
         });
@@ -167,6 +164,7 @@ class ViewReportOffcanvas extends HTMLElement {
     </a>
 </div>
 `;
+        evidencesContainer.innerHTML = "";
         this.report.getEvidences().forEach(evidence => {
             
             const evidenceReport = document.createElement("evidence-report");

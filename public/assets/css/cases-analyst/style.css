@@ -113,10 +113,6 @@ cases-list {
     background: rgba(0, 0, 0, 0.25);
 }
 
-/*
-id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
-*/
-
 .case-row {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -304,6 +300,78 @@ id,título,urgencia,tipo de riesgo,estado,cantidad de reportes,acciones
     background: #3b82f6;
     border-color: #3b82f6;
     color: #fff;
+}
+
+.modal-body {
+    transition: opacity 0.3s ease, pointer-events 0.3s ease;
+}
+
+.modal-body.loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.evidence-card-media {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    overflow: hidden;
+}
+
+.evidence-card-media img,
+.evidence-card-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.audio-evidence {
+    height: 40px;
+    margin: 0 10px;
+}
+
+.file-evidence {
+    font-size: 2.5rem;
+}
+
+.buttons {
+    width: 50px;
+    height: 50px;
+    background-color: #e0e0e0;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.archive-item {
+    background-color: #b3b3b3;
+    border: 1px solid #333;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #222;
+}
+
+.archive-item i {
+    font-size: 1.2rem;
+}
+
+.files-wrapper {
+    min-height: 120px;
+}
+
+#files-container {
+    height: 0;
+}
+
+.buttons>label {
+    cursor: pointer;
+}
+
+#report-offcanvas {
+    z-index: 1060;
 }
 
 @media (min-width: 830px) {

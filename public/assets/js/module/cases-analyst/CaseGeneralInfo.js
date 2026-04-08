@@ -1,3 +1,4 @@
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 class CaseGeneralInfo extends HTMLElement {
 
     constructor() {
@@ -7,6 +8,7 @@ class CaseGeneralInfo extends HTMLElement {
         this.caseCreatedByTextId = null;
         this.assignmentContainerId = null;
         this.assignMeButtonId = null;
+        this.apiUrlAssignCaseToMeUpdate = null;
     }
 
     connectedCallback() {
@@ -16,6 +18,7 @@ class CaseGeneralInfo extends HTMLElement {
         this.caseCreatedByTextId = this.getAttribute("data-case-created-by-text-id");
         this.assignmentContainerId = this.getAttribute("data-assignment-container-id");
         this.assignMeButtonId = this.getAttribute("data-assign-me-button-id");
+        this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
 
         this.style.display = "contents";
 
@@ -51,6 +54,64 @@ class CaseGeneralInfo extends HTMLElement {
         `;
     }
 
+    setAssignMeButtonEvent(caseId) {
+
+        const assignCaseToMeButton = this.querySelector(`#${this.assignMeButtonId}`);
+
+        const assignmentContainer = this.querySelector(`#${this.assignmentContainerId}`);
+
+        assignCaseToMeButton.addEventListener("click", async () => {
+
+            const assignCaseToMeButtonInnerHTML = assignCaseToMeButton.innerHTML;
+
+            assignCaseToMeButton.disabled = true;
+
+            assignCaseToMeButton.innerHTML = `
+<div class="spinner-border spinner-border-sm" role="status"></div> Asignando...
+            `;
+            try {
+                const response = await fetch(
+                    this.apiUrlAssignCaseToMePut,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            caseId: caseId,
+                        }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error al asignarse el caso: ${response.status} ${response.statusText}`);
+                }
+
+                const responseData = await response.json();
+
+                if (!responseData.status) {
+                    throw new Error(`Error al asignarse el caso: ${responseData.message}`);
+                }
+
+                assignmentContainer.innerHTML = `
+<div class="alert alert-info" role="alert">
+    Usted está atendiendo este caso.
+</div>
+`;
+                document.dispatchEvent(new CustomEvent("case-assigned-to-me", {
+                    detail: {
+                        caseId: caseId,
+                    },
+                    bubbles: true,
+                    composed: true,
+                }));
+            } catch (error) {
+                console.error(error);
+                assignCaseToMeButton.innerHTML = assignCaseToMeButtonInnerHTML;
+                assignCaseToMeButton.disabled = false;
+            }
+        });
+    }
+
     setContent(caseData, isCaseLocked) {
 
         //Obtener elementos a ser llenados dinámicamente
@@ -58,11 +119,10 @@ class CaseGeneralInfo extends HTMLElement {
         const caseCreatedAtText = this.querySelector(`#${this.caseCreatedAtTextId}`);
         const caseCreatedByText = this.querySelector(`#${this.caseCreatedByTextId}`);
         const assignmentContainer = this.querySelector(`#${this.assignmentContainerId}`);
-        const assignMeButton = this.querySelector(`#${this.assignMeButtonId}`);
 
         //Llenar los elementos con la información del caso
-        caseDescriptionParagraph.textContent = caseData.description;
-        caseCreatedAtText.textContent = convertUTCToHondurasTime(caseData.createdAt);
+        caseDescriptionParagraph.textContent = caseData.caseDescription;
+        caseCreatedAtText.textContent = caseData.createdAt;
         caseCreatedByText.textContent = caseData.createdBy;
 
         //Llenar el contenedor de asignación
@@ -86,7 +146,20 @@ class CaseGeneralInfo extends HTMLElement {
             assignmentContainer.innerHTML = `
 <button class="btn btn-primary w-50 py-1 shadow-sm fw-bold" id="${this.assignMeButtonId}">Asignarme este caso</button>
 `;
+            this.setAssignMeButtonEvent(caseData.caseId);
         }
+    }
+
+    reset() {
+        const caseDescriptionParagraph = this.querySelector(`#${this.caseDescriptionTextId}`);
+        const caseCreatedAtText = this.querySelector(`#${this.caseCreatedAtTextId}`);
+        const caseCreatedByText = this.querySelector(`#${this.caseCreatedByTextId}`);
+        const assignmentContainer = this.querySelector(`#${this.assignmentContainerId}`);
+
+        caseDescriptionParagraph.textContent = "";
+        caseCreatedAtText.textContent = "";
+        caseCreatedByText.textContent = "";
+        assignmentContainer.innerHTML = "";
     }
 }
 
