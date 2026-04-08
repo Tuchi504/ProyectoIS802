@@ -15,7 +15,8 @@ const handleLoginResponse = async (response) => {
         const routes = {
             "Administrador de usuarios y roles": "/admin-user",
             "Revisor de reportes anónimos": "/reports",
-            "Analista de casos de riesgos ocupacionales": "/cases-analyst"
+            "Analista de casos": "/cases-analyst",
+            "Analista de estadísticas": "/dashboard"
         }
         const rol = data.roles[0];
 
