@@ -192,7 +192,7 @@ class CaseController{
 
         header("Content-Type: application/json");
 
-        if ($_SERVER["REQUEST_METHOD"] == "PUT") {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             try {
                 $data = json_decode(file_get_contents("php://input"),true);
                 $result = $this->case->saveNote($data);
