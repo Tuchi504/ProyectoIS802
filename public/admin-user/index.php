@@ -24,8 +24,8 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
         <main class="container">
 
             <div id="view-container" class="container container-fluid rounded border bg-white p-2 m-1">
-                <h4>Bienvenido, [USER].</h4>
-                <p>Actualmente hay <b>[N]</b> usuarios activos y <b>[M]</b> usuarios inactivos.</p>
+                <h4>Bienvenido</h4>
+                <span class="badge bg-primary bg-opacity-75">Administrador de usuarios y roles</span>
                 <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="switch-inactives" disabled>
                     <label class="form-check-label" for="switchInactives"><i>Ver inactivos</i></label>

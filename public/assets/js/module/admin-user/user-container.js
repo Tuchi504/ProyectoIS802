@@ -52,9 +52,9 @@ class UserContainer extends HTMLElement {
     }
 };
 
-if (!customElements.get("user-container")) {
-    customElements.define("user-container", UserContainer);
-}
+// if (!customElements.get("user-container")) {
+//     customElements.define("user-container", UserContainer);
+// }
 
 
 /** 
