@@ -27,9 +27,9 @@ const isTitle = (title) => {
  * @param {string} description Descripción a validar.
  * @returns {boolean} True si la descripción es válida, false en caso contrario.
  */
-const isDescription = (description) => {
+const isDescription = (description, maxLength=255) => {
 
-    if (description.length < 10 || description.length > 255) {
+    if (description.length < 10 || description.length > maxLength) {
         return false;
     }
 

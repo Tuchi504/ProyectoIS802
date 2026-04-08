@@ -8,6 +8,7 @@ class CaseSolutionForm extends HTMLElement {
         this.solutionDescriptionTextId = null;
         this.solutionEvidencesCountSpanId = null;
         this.solutionEvidencesContainerId = null;
+        this.caseNotAssignedToMeAlertId = null;
         this.solutionAlertId = null;
         this.solutionFormViewId = null;
         this.solutionDescriptionTextareaId = null;
@@ -26,6 +27,7 @@ class CaseSolutionForm extends HTMLElement {
         this.solutionDescriptionTextId = this.getAttribute("data-solution-description-text-id");
         this.solutionEvidencesCountSpanId = this.getAttribute("data-solution-evidences-count-span-id");
         this.solutionEvidencesContainerId = this.getAttribute("data-solution-evidences-container-id");
+        this.caseNotAssignedToMeAlertId = this.getAttribute("data-case-not-assigned-to-me-alert-id");
         this.solutionAlertId = this.getAttribute("data-solution-alert-id");
         this.solutionFormViewId = this.getAttribute("data-solution-form-view-id");
         this.solutionDescriptionTextareaId = this.getAttribute("data-solution-description-textarea-id");
@@ -41,6 +43,14 @@ class CaseSolutionForm extends HTMLElement {
         this.innerHTML = `
 <div class="row g-4">
     <div class="col-12 col-xl-9 mx-auto">
+        <div id="${this.caseNotAssignedToMeAlertId}">
+            <div class="alert alert-danger d-flex align-items-center mb-4 shadow-sm" role="alert">
+                <div>
+                    <h5 class="alert-heading fw-bold mb-1">Caso No Solucionado</h5>
+                    <p class="mb-0 text-dark">No puedes solucionar el caso porque no lo tienes asignado.</p>
+                </div>
+            </div>
+        </div>
         <div id="${this.solutionSuccessViewContainerId}">
             <div class="alert alert-success d-flex align-items-center mb-4 shadow-sm" role="alert">
                 <div>
@@ -124,8 +134,7 @@ class CaseSolutionForm extends HTMLElement {
         let evidencesListHTML = "";
 
         evidences.forEach(evidence => {
-
-            const evidenceId = evidence.evidenceId;
+            
             const url = evidence.url;
             const mimeType = evidence.mimeType;
 
@@ -171,6 +180,7 @@ class CaseSolutionForm extends HTMLElement {
         const solutionDescriptionText = this.querySelector(`#${this.solutionDescriptionTextId}`);
         const solutionEvidencesCountSpan = this.querySelector(`#${this.solutionEvidencesCountSpanId}`);
         const solutionEvidencesContainer = this.querySelector(`#${this.solutionEvidencesContainerId}`);
+        const caseNotAssignedToMeAlert = this.querySelector(`#${this.caseNotAssignedToMeAlertId}`);
         const solutionAlert = this.querySelector(`#${this.solutionAlertId}`);
         const solutionFormView = this.querySelector(`#${this.solutionFormViewId}`);
         const solutionDescriptionTextarea = this.querySelector(`#${this.solutionDescriptionTextareaId}`);
@@ -185,10 +195,15 @@ class CaseSolutionForm extends HTMLElement {
         //Obtener la solución del caso
         const solution = caseSolutionData.solution;
 
+        //Obtener si yo lo tengo asignado
+        const isAssignedToMe = caseSolutionData.isAssignedToMe;
+
         //El caso está solucionado?
         if (solution.userName !== null && solution.createdAt !== null && solution.description !== null && solution.evidences.length !== 0) {
+            //El caso está solucionado
             solutionSuccessViewContainer.classList.remove("d-none");
             solutionFormView.classList.add("d-none");
+            caseNotAssignedToMeAlert.classList.add("d-none");
             solutionAlert.classList.remove("d-none");
             caseSolutionDateSpan.textContent = convertUTCToHondurasTime(solution.createdAt);
             caseSolutionUserSpan.textContent = solution.userName;
@@ -197,30 +212,43 @@ class CaseSolutionForm extends HTMLElement {
             solutionEvidencesContainer.innerHTML = "";
             solutionEvidencesContainer.appendChild(this.createEvidencesList(solution.evidences));
         } else {
-            solutionSuccessViewContainer.classList.add("d-none");
-            solutionFormView.classList.remove("d-none");
-            solutionAlert.classList.add("d-none");
-            solutionDescriptionTextarea.value = "";
-            uploadedSolutionEvidencesContainer.innerHTML = "";
-            fileInput.value = "";
-            imageInput.value = "";
-            videoInput.value = "";
-            audioInput.value = "";
 
-            if (isCaseLocked) {
-                solutionDescriptionTextarea.disabled = true;
-                fileInput.disabled = true;
-                imageInput.disabled = true;
-                videoInput.disabled = true;
-                audioInput.disabled = true;
-                registerCaseSolutionButton.disabled = true;
+            if (isAssignedToMe) {
+                //El caso no está solucionado y yo lo tengo asignado
+                solutionSuccessViewContainer.classList.add("d-none");
+                solutionFormView.classList.remove("d-none");
+                solutionAlert.classList.add("d-none");
+                caseNotAssignedToMeAlert.classList.add("d-none");
+                solutionDescriptionTextarea.value = "";
+                uploadedSolutionEvidencesContainer.innerHTML = "";
+                fileInput.value = "";
+                imageInput.value = "";
+                videoInput.value = "";
+                audioInput.value = "";
+
+                if (isCaseLocked) {
+                    //El caso está en revisión por otro usuario (otro analista)
+                    solutionDescriptionTextarea.disabled = true;
+                    fileInput.disabled = true;
+                    imageInput.disabled = true;
+                    videoInput.disabled = true;
+                    audioInput.disabled = true;
+                    registerCaseSolutionButton.disabled = true;
+                } else {
+                    //El caso no está en revisión por otro usuario (otro analista)
+                    solutionDescriptionTextarea.disabled = false;
+                    fileInput.disabled = false;
+                    imageInput.disabled = false;
+                    videoInput.disabled = false;
+                    audioInput.disabled = false;
+                    registerCaseSolutionButton.disabled = false;
+                }
             } else {
-                solutionDescriptionTextarea.disabled = false;
-                fileInput.disabled = false;
-                imageInput.disabled = false;
-                videoInput.disabled = false;
-                audioInput.disabled = false;
-                registerCaseSolutionButton.disabled = false;
+                //El caso no está solucionado y yo no lo tengo asignado
+                solutionSuccessViewContainer.classList.add("d-none");
+                solutionFormView.classList.add("d-none");
+                solutionAlert.classList.add("d-none");
+                caseNotAssignedToMeAlert.classList.remove("d-none");
             }
         }
     }

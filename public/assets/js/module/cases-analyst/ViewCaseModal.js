@@ -55,6 +55,7 @@ class ViewCaseModal extends HTMLElement {
         this.caseNotesContainerId = this.getAttribute("data-case-notes-container-id");
         this.caseNotesAlertId = this.getAttribute("data-case-notes-alert-id");
         this.newCaseNoteTextareaId = this.getAttribute("data-new-case-note-textarea-id");
+        this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.submitNoteButtonId = this.getAttribute("data-submit-note-button-id");
 
         //IDs para la pestaña de solución del caso
@@ -65,6 +66,7 @@ class ViewCaseModal extends HTMLElement {
         this.solutionDescriptionTextId = this.getAttribute("data-solution-description-text-id");
         this.solutionEvidencesCountSpanId = this.getAttribute("data-solution-evidences-count-span-id");
         this.solutionEvidencesContainerId = this.getAttribute("data-solution-evidences-container-id");
+        this.caseNotAssignedToMeAlertId = this.getAttribute("data-case-not-assigned-to-me-alert-id");
         this.solutionAlertId = this.getAttribute("data-solution-alert-id");
         this.solutionFormViewId = this.getAttribute("data-solution-form-view-id");
         this.solutionDescriptionTextareaId = this.getAttribute("data-solution-description-textarea-id");
@@ -158,6 +160,7 @@ class ViewCaseModal extends HTMLElement {
                             data-case-notes-container-id="${this.caseNotesContainerId}"
                             data-case-notes-alert-id="${this.caseNotesAlertId}"
                             data-new-case-note-textarea-id="${this.newCaseNoteTextareaId}"
+                            data-api-url-add-case-note-post="${this.apiUrlAddCaseNotePost}"
                             data-submit-note-button-id="${this.submitNoteButtonId}"
                         ></case-notes>
                     </div>
@@ -169,6 +172,7 @@ class ViewCaseModal extends HTMLElement {
                             data-solution-description-text-id="${this.solutionDescriptionTextId}"
                             data-solution-evidences-count-span-id="${this.solutionEvidencesCountSpanId}"
                             data-solution-evidences-container-id="${this.solutionEvidencesContainerId}"
+                            data-case-not-assigned-to-me-alert-id="${this.caseNotAssignedToMeAlertId}"
                             data-solution-alert-id="${this.solutionAlertId}"
                             data-solution-form-view="${this.solutionFormViewId}"
                             data-solution-description-textarea-id="${this.solutionDescriptionTextareaId}"

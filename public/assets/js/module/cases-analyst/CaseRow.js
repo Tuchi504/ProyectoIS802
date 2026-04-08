@@ -25,6 +25,7 @@ class CaseRow extends HTMLElement {
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
         this.apiUrlUnlockCasePost = this.getAttribute("data-api-url-unlock-case-post");
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
+        this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
 
         this.style.display = "contents";
@@ -190,6 +191,7 @@ class CaseRow extends HTMLElement {
         viewCaseModal.setAttribute("data-case-notes-container-id", "case-notes-container");
         viewCaseModal.setAttribute("data-case-notes-alert-id", "case-notes-alert");
         viewCaseModal.setAttribute("data-new-case-note-textarea-id", "new-case-note-textarea");
+        viewCaseModal.setAttribute("data-api-url-add-case-note-post", this.apiUrlAddCaseNotePost);
         viewCaseModal.setAttribute("data-submit-note-button-id", "submit-note-button");
 
         //Atributos de la pestaña de solución del caso
@@ -200,6 +202,7 @@ class CaseRow extends HTMLElement {
         viewCaseModal.setAttribute("data-solution-description-text-id", "solution-description-text");
         viewCaseModal.setAttribute("data-solution-evidences-count-span-id", "solution-evidences-count-span");
         viewCaseModal.setAttribute("data-solution-evidences-container-id", "solution-evidences-container");
+        viewCaseModal.setAttribute("data-case-not-assigned-to-me-alert-id", "case-not-assigned-to-me-alert");
         viewCaseModal.setAttribute("data-solution-alert-id", "solution-alert");
         viewCaseModal.setAttribute("data-solution-form-view-id", "solution-form-view");
         viewCaseModal.setAttribute("data-solution-description-textarea-id", "solution-description-textarea");

@@ -1,4 +1,5 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+import { isDescription } from "../utils/text-validators.js";
 class CaseNotes extends HTMLElement {
 
     constructor() {
@@ -6,6 +7,7 @@ class CaseNotes extends HTMLElement {
         this.caseNotesContainerId = null;
         this.caseNotesAlertId = null;
         this.newCaseNoteTextareaId = null;
+        this.apiUrlAddCaseNotePost = null;
         this.submitNoteButtonId = null;
     }
 
@@ -14,6 +16,7 @@ class CaseNotes extends HTMLElement {
         this.caseNotesContainerId = this.getAttribute("data-case-notes-container-id");
         this.caseNotesAlertId = this.getAttribute("data-case-notes-alert-id");
         this.newCaseNoteTextareaId = this.getAttribute("data-new-case-note-textarea-id");
+        this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.submitNoteButtonId = this.getAttribute("data-submit-note-button-id");
 
         this.style.display = "contents";
@@ -47,6 +50,87 @@ class CaseNotes extends HTMLElement {
     </div>
 </div>
         `;
+    }
+
+    addCreatedNote(userId, userName, noteCreatedAt, noteContent) {
+        const caseNotesContainer = this.querySelector(`#${this.caseNotesContainerId}`);
+        caseNotesContainer.innerHTML += `
+<div class="position-relative mb-4">
+    <div class="d-flex justify-content-between mb-1 align-items-center">
+        <span class="fw-bold text-dark">#${userId} ${userName}</span>
+        <small class="text-secondary fw-medium">${noteCreatedAt}</small>
+    </div>
+    <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
+        ${noteContent}
+    </div>
+</div>
+        `;
+    }
+
+    setListenerSubmitNoteButton(submitNoteButton) {
+        submitNoteButton.addEventListener("click", async () => {
+            
+            submitNoteButton.disabled = true;
+
+            const submitNoteButtonInnerHTML = submitNoteButton.innerHTML;
+
+            submitNoteButton.innerHTML = `
+<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+Enviando...
+            `;
+
+            const newCaseNoteTextarea = this.querySelector(`#${this.newCaseNoteTextareaId}`);
+
+            const caseNoteContent = newCaseNoteTextarea.value;
+
+            if (!isDescription(caseNoteContent)) {
+                renderErrorToast("Nota no válida!");
+                submitNoteButton.innerHTML = submitNoteButtonInnerHTML;
+                submitNoteButton.disabled = false;
+                return;
+            }
+
+            const caseNote = {
+                idCase: this.case.id,
+                note: caseNoteContent
+            };
+            try {
+                const response = await fetch(this.apiUrlAddCaseNotePost, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(caseNote),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error al agregar la nota: ${response.status} ${response.statusText}`);   
+                }
+                
+                const responseData = await response.json();
+
+                if (!responseData.status) {
+                    throw new Error(responseData.message);
+                }
+
+                const userId = responseData.userId;
+                const userName = responseData.userName;
+                const noteCreatedAt = responseData.createdAt;
+
+                this.addCreatedNote(userId, userName, noteCreatedAt, caseNoteContent);
+                
+                submitNoteButton.innerHTML = submitNoteButtonInnerHTML;
+                submitNoteButton.disabled = false;
+
+                newCaseNoteTextarea.value = "";
+                
+            } catch (error) {
+                renderErrorToast("Error al agregar la nota!");
+                submitNoteButton.innerHTML = submitNoteButtonInnerHTML;
+                submitNoteButton.disabled = false;
+                console.error(error);
+            }
+        });
     }
 
     setContent(caseNotesData, isCaseLocked) {
@@ -84,6 +168,8 @@ class CaseNotes extends HTMLElement {
             caseNotesAlert.classList.remove("d-none");
             newCaseNoteTextarea.disabled = true;
             submitNoteButton.disabled = true;
+        } else {
+            setListenerSubmitNoteButton(submitNoteButton);
         }
     }
 
