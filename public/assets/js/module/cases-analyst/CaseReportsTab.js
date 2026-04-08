@@ -20,17 +20,6 @@ class CaseReportsTab extends HTMLElement {
     <p class="text-muted">A continuación se muestran los reportes que respaldan este caso.</p>
 </div>
 <div class="list-group list-group-flush border rounded shadow-sm bg-white" id="${this.caseReportsListContainerId}">
-    <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
-        <div>
-            <div class="d-flex w-100 justify-content-between mb-1">
-                <h6 class="mb-1 fw-bold text-dark">Reporte #502 - <span class="text-muted fw-normal">01/04/2026</span></h6>
-            </div>
-            <p class="mb-1 text-truncate text-secondary w-75">Poste a punto de caer sobre vivienda...</p>
-        </div>
-        <div>
-            <button class="btn btn-outline-primary btn-sm view-report-btn shadow-sm">Ver Evidencias</button>
-        </div>
-    </div>
 </div>
         `;
     }

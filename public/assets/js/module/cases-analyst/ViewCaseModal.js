@@ -76,6 +76,7 @@ class ViewCaseModal extends HTMLElement {
         this.videoInputId = this.getAttribute("data-video-input-id");
         this.audioInputId = this.getAttribute("data-audio-input-id");
         this.registerCaseSolutionButtonId = this.getAttribute("data-register-case-solution-button-id");
+        this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
 
         //IDs para el offcanvas de ver un reporte
         this.offcavasId = this.getAttribute("data-off-canvas-id");
@@ -98,24 +99,26 @@ class ViewCaseModal extends HTMLElement {
         <div class="modal-content">
             <div class="modal-header bg-light">
                 <div class="d-flex flex-column w-100">
-                    <div class="d-flex justify-content-between align-items-center w-100 mb-2">
-                        <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex justify-content-between align-items-start w-100 mb-2">
+                        <div class="d-flex align-items-center flex-wrap gap-3">
                             <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="${this.modalId}-back-button"><i class="bi bi-arrow-left"></i> Volver</button>
-                            <h4 class="modal-title mb-0 d-flex align-items-center gap-2 text-dark" id="${this.modalTitleId}"></h4>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <h4 class="modal-title mb-0 d-flex align-items-center gap-2 text-dark" id="${this.modalTitleId}"></h4>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <span id="${this.caseUrgencyBadgeId}" class="badge"></span>
+                                    <span id="${this.caseRiskTypeBadgeId}" class="badge"></span>
+                                    <span id="${this.caseStateBadgeId}" class="badge"></span>
+                                </div>
+                            </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close mt-1" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="col-12 mb-3 d-none" id="${this.caseInReviewAlertId}">
-                    </div>
-                    <div class="d-flex justify-content-center flex-wrap gap-2">
-                        <span id="${this.caseUrgencyBadgeId}" class="badge"></span>
-                        <span id="${this.caseRiskTypeBadgeId}" class="badge"></span>
-                        <span id="${this.caseStateBadgeId}" class="badge"></span>
+                    <div class="w-100 d-none" id="${this.caseInReviewAlertId}">
                     </div>
                 </div>
             </div>
-            <div class="modal-body p-0 bg-white">
-                <ul class="nav nav-tabs nav-justified px-0 pt-0 bg-light sticky-top shadow-sm border-bottom-0" id="caseModalTabs" role="tablist">
+            <div class="modal-body p-0 bg-white d-flex flex-column overflow-hidden">
+                <ul class="nav nav-tabs nav-justified px-0 pt-0 bg-light shadow-sm border-bottom-0" id="caseModalTabs" role="tablist">
                     <li class="nav-item">
                         <button class="nav-link active fw-bold py-3 text-dark" id="general-tab" data-bs-toggle="tab" data-bs-target="#general-tab-pane" type="button" role="tab" aria-controls="general-tab-pane" aria-selected="true">General</button>
                     </li>
@@ -132,8 +135,8 @@ class ViewCaseModal extends HTMLElement {
                         <button class="nav-link fw-bold py-3 text-dark" id="solution-tab" data-bs-toggle="tab" data-bs-target="#solution-tab-pane" type="button" role="tab" aria-controls="solution-tab-pane" aria-selected="false">Solución</button>
                     </li>
                 </ul>
-                <div class="tab-content" id="caseModalTabsContent">
-                    <div class="tab-pane fade show active p-4" id="general-tab-pane" role="tabpanel" aria-labelledby="general-tab" tabindex="0">
+                <div class="tab-content flex-grow-1 overflow-hidden" id="caseModalTabsContent">
+                    <div class="tab-pane fade show active p-4 h-100 overflow-y-auto" id="general-tab-pane" role="tabpanel" aria-labelledby="general-tab" tabindex="0">
                         <case-general-info id="${this.caseGeneralInfoTabContentId}"
                             data-case-description-text-id="${this.caseDescriptionTextId}"
                             data-case-created-at-text-id="${this.caseCreatedAtTextId}"
@@ -143,19 +146,19 @@ class ViewCaseModal extends HTMLElement {
                             data-api-url-assign-case-to-me-put="${this.apiUrlAssignCaseToMePut}"
                         ></case-general-info>
                     </div>
-                    <div class="tab-pane fade p-4" id="reports-tab-pane" role="tabpanel" aria-labelledby="reports-tab" tabindex="0">
+                    <div class="tab-pane fade p-4 h-100 overflow-y-auto" id="reports-tab-pane" role="tabpanel" aria-labelledby="reports-tab" tabindex="0">
                         <case-reports-tab id="${this.caseReportsTabContentId}"
                             data-case-reports-list-container-id="${this.caseReportsListContainerId}"
                             data-view-report-readonly-offcanvas-id="${this.viewReportReadonlyOffcanvasId}"
                         ></case-reports-tab>
                     </div>
-                    <div class="tab-pane fade p-4" id="relations-tab-pane" role="tabpanel" aria-labelledby="relations-tab" tabindex="0">
+                    <div class="tab-pane fade p-4 h-100 overflow-y-auto" id="relations-tab-pane" role="tabpanel" aria-labelledby="relations-tab" tabindex="0">
                         <case-relations-tab id="${this.caseRelationsTabContentId}"
                             data-parent-case-container-id="${this.parentCaseContainerId}"
                             data-children-cases-container-id="${this.childrenCasesContainerId}"
                         ></case-relations-tab>
                     </div>
-                    <div class="tab-pane fade p-4" id="notes-tab-pane" role="tabpanel" aria-labelledby="notes-tab" tabindex="0">
+                    <div class="tab-pane fade p-4 h-100" id="notes-tab-pane" role="tabpanel" aria-labelledby="notes-tab" tabindex="0">
                         <case-notes id="${this.caseNotesTabContentId}"
                             data-case-notes-container-id="${this.caseNotesContainerId}"
                             data-case-notes-alert-id="${this.caseNotesAlertId}"
@@ -164,7 +167,7 @@ class ViewCaseModal extends HTMLElement {
                             data-submit-note-button-id="${this.submitNoteButtonId}"
                         ></case-notes>
                     </div>
-                    <div class="tab-pane fade p-4" id="solution-tab-pane" role="tabpanel" aria-labelledby="solution-tab" tabindex="0">
+                    <div class="tab-pane fade p-4 h-100" id="solution-tab-pane" role="tabpanel" aria-labelledby="solution-tab" tabindex="0">
                         <case-solution-form id="${this.caseSolutionTabContentId}"
                             data-solution-success-view-container-id="${this.solutionSuccessViewContainerId}"
                             data-case-solution-date-span-id="${this.caseSolutionDateSpanId}"
@@ -174,7 +177,7 @@ class ViewCaseModal extends HTMLElement {
                             data-solution-evidences-container-id="${this.solutionEvidencesContainerId}"
                             data-case-not-assigned-to-me-alert-id="${this.caseNotAssignedToMeAlertId}"
                             data-solution-alert-id="${this.solutionAlertId}"
-                            data-solution-form-view="${this.solutionFormViewId}"
+                            data-solution-form-view-id="${this.solutionFormViewId}"
                             data-solution-description-textarea-id="${this.solutionDescriptionTextareaId}"
                             data-uploaded-solution-evidences-container-id="${this.uploadedSolutionEvidencesContainerId}"
                             data-file-input-id="${this.fileInputId}"
@@ -182,6 +185,7 @@ class ViewCaseModal extends HTMLElement {
                             data-video-input-id="${this.videoInputId}"
                             data-audio-input-id="${this.audioInputId}"
                             data-register-case-solution-button-id="${this.registerCaseSolutionButtonId}"
+                            data-api-url-case-solution-post="${this.apiUrlCaseSolutionPost}"
                         ></case-solution-form>
                     </div>
                 </div>
@@ -221,6 +225,11 @@ class ViewCaseModal extends HTMLElement {
         });
 
         document.addEventListener("case-assigned-to-me", async (event) => {
+            const caseId = event.detail.caseId;
+            await this.setModalInformation(caseId);
+        });
+
+        document.addEventListener("case-solution-registered", async (event) => {
             const caseId = event.detail.caseId;
             await this.setModalInformation(caseId);
         });
@@ -417,12 +426,14 @@ class ViewCaseModal extends HTMLElement {
 
         //Obtener información de las notas del caso para mostrarla en la pestaña de notas
         const caseNotesData = {
+            caseId: this.case.getCaseId(),
             caseNotes: this.case.getCaseNotes()
         }
         caseNotesTabContent.setContent(caseNotesData, isCaseLocked);
 
         //Obtener información de la solución del caso para mostrarla en la pestaña de solución
         const caseSolutionData = {
+            caseId: this.case.getCaseId(),
             solution: this.case.getSolution(),
             isAssignedToMe: this.case.getIsAssignedToMe()
         }

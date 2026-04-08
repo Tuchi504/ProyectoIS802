@@ -1,5 +1,7 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import { isDescription } from "../utils/text-validators.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
+
 class CaseNotes extends HTMLElement {
 
     constructor() {
@@ -23,25 +25,16 @@ class CaseNotes extends HTMLElement {
 
         this.innerHTML = `
 <div class="d-flex flex-column h-100">
-    <div class="flex-grow-1 overflow-auto pe-3 ms-3 ps-4 position-relative border-2 border-primary" id="${this.caseNotesContainerId}">
-        <div class="position-relative mb-4">
-            <div class="d-flex justify-content-between mb-1 align-items-center">
-                <span class="fw-bold text-dark">Juan Pérez</span>
-                <small class="text-secondary fw-medium">Hoy, 10:45 am</small>
-            </div>
-            <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
-                Hablé con el comité de vecinos, dicen que enviarán maquinaria en la tarde. Seguimos pendientes.
-            </div>
-        </div>
+    <div class="flex-grow-1 overflow-y-auto pe-3 ms-3 ps-4 position-relative border-2 border-primary" id="${this.caseNotesContainerId}">
     </div>
-    <div class="mt-4 pt-3 bg-white">
+    <div class="mt-4 pt-3 bg-white flex-shrink-0">
         <div id="${this.caseNotesAlertId}" class="alert alert-info d-none" role="alert">
             El caso está en revisión, no se pueden añadir notas en este momento.
         </div>
         <div>
             <div class="mb-3">
                 <label for="${this.newCaseNoteTextareaId}" class="form-label fw-bold text-dark d-flex align-items-center">Añadir nueva nota al caso</label>
-                <textarea class="form-control" id="${this.newCaseNoteTextareaId}" rows="3" placeholder="Escribe un comentario, actualización o seguimiento del caso..."></textarea>
+                <textarea class="form-control" id="${this.newCaseNoteTextareaId}" rows="3" placeholder="Escribe un comentario, actualización o seguimiento del caso..." resizable="none"></textarea>
             </div>
             <div class="d-flex justify-content-end">
                 <button class="btn btn-primary px-4 fw-bold shadow-sm" id="${this.submitNoteButtonId}">Enviar Nota</button>
@@ -58,7 +51,7 @@ class CaseNotes extends HTMLElement {
 <div class="position-relative mb-4">
     <div class="d-flex justify-content-between mb-1 align-items-center">
         <span class="fw-bold text-dark">#${userId} ${userName}</span>
-        <small class="text-secondary fw-medium">${noteCreatedAt}</small>
+        <small class="text-secondary fw-medium">${convertUTCToHondurasTime(noteCreatedAt)}</small>
     </div>
     <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
         ${noteContent}
@@ -67,7 +60,7 @@ class CaseNotes extends HTMLElement {
         `;
     }
 
-    setListenerSubmitNoteButton(submitNoteButton) {
+    setListenerSubmitNoteButton(submitNoteButton, caseId) {
         submitNoteButton.addEventListener("click", async () => {
             
             submitNoteButton.disabled = true;
@@ -83,7 +76,7 @@ Enviando...
 
             const caseNoteContent = newCaseNoteTextarea.value;
 
-            if (!isDescription(caseNoteContent)) {
+            if (caseNoteContent === null || caseNoteContent === "" || !isDescription(caseNoteContent)) {
                 renderErrorToast("Nota no válida!");
                 submitNoteButton.innerHTML = submitNoteButtonInnerHTML;
                 submitNoteButton.disabled = false;
@@ -91,7 +84,7 @@ Enviando...
             }
 
             const caseNote = {
-                idCase: this.case.id,
+                idCase: caseId,
                 note: caseNoteContent
             };
             try {
@@ -113,9 +106,9 @@ Enviando...
                     throw new Error(responseData.message);
                 }
 
-                const userId = responseData.userId;
+                const userId = responseData.idUser;
                 const userName = responseData.userName;
-                const noteCreatedAt = responseData.createdAt;
+                const noteCreatedAt = responseData.created_at;
 
                 this.addCreatedNote(userId, userName, noteCreatedAt, caseNoteContent);
                 
@@ -142,7 +135,12 @@ Enviando...
         const submitNoteButton = this.querySelector(`#${this.submitNoteButtonId}`);
 
         //Ordenar notas por fecha (la más vieja primero)
-        const sortedCaseNotesData = Array.from(caseNotesData).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        const sortedCaseNotesData = Array.from(caseNotesData.caseNotes).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+        if (sortedCaseNotesData.length != 0) {
+
+            caseNotesContainer.innerHTML = "";
+        }
 
         sortedCaseNotesData.forEach(caseNote => {
 
@@ -169,7 +167,8 @@ Enviando...
             newCaseNoteTextarea.disabled = true;
             submitNoteButton.disabled = true;
         } else {
-            setListenerSubmitNoteButton(submitNoteButton);
+            submitNoteButton.disabled = false;
+            this.setListenerSubmitNoteButton(submitNoteButton, caseNotesData.caseId);
         }
     }
 
@@ -179,7 +178,14 @@ Enviando...
         const newCaseNoteTextarea = this.querySelector(`#${this.newCaseNoteTextareaId}`);
         const submitNoteButton = this.querySelector(`#${this.submitNoteButtonId}`);
 
-        caseNotesContainer.innerHTML = "";
+        caseNotesContainer.innerHTML = `
+<div class="alert alert-info d-flex align-items-center mb-4 shadow-sm" role="alert">
+    <div>
+        <h6 class="alert-heading fw-bold mb-1">No hay notas</h6>
+        <p class="mb-0 text-dark">No se han añadido notas al caso aún.</p>
+    </div>
+</div>
+        `;
         caseNotesAlert.classList.add("d-none");
         newCaseNoteTextarea.value = "";
         submitNoteButton.disabled = true;

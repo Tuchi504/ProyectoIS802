@@ -26,6 +26,7 @@ class CaseRow extends HTMLElement {
         this.apiUrlUnlockCasePost = this.getAttribute("data-api-url-unlock-case-post");
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
         this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
+        this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
 
         this.style.display = "contents";
@@ -67,6 +68,16 @@ class CaseRow extends HTMLElement {
             const caseId = event.detail.caseId;
             if (caseId == this.caseId) {
                 this.caseState = "En proceso";
+                const caseStateSpan = this.querySelector(".badge.badge-status");
+                caseStateSpan.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${this.caseState}`;
+                caseStateSpan.className = `badge badge-status ${getCaseStateBadge(this.caseState)}`;
+            }
+        });
+
+        document.addEventListener("case-solution-registered", (event) => {
+            const caseId = event.detail.caseId;
+            if (caseId == this.caseId) {
+                this.caseState = "Solucionado";
                 const caseStateSpan = this.querySelector(".badge.badge-status");
                 caseStateSpan.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${this.caseState}`;
                 caseStateSpan.className = `badge badge-status ${getCaseStateBadge(this.caseState)}`;
@@ -212,6 +223,7 @@ class CaseRow extends HTMLElement {
         viewCaseModal.setAttribute("data-video-input-id", "video-input");
         viewCaseModal.setAttribute("data-audio-input-id", "audio-input");
         viewCaseModal.setAttribute("data-register-case-solution-button-id", "register-case-solution-button");
+        viewCaseModal.setAttribute("data-api-url-case-solution-post", this.apiUrlCaseSolutionPost);
 
         //Atributos del offcanvas de ver un reporte
         viewCaseModal.setAttribute("data-report-id-span-id", "report-id-span");

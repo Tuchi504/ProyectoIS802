@@ -14,7 +14,7 @@ const isTitle = (title) => {
         return false;
     }
     
-    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:\(\)/]+$/;
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:\(\)#/]+$/;
     return regex.test(title);
 }
 
@@ -32,8 +32,7 @@ const isDescription = (description, maxLength=255) => {
     if (description.length < 10 || description.length > maxLength) {
         return false;
     }
-
-    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()\n\r]+$/;
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()\n\r#]+$/;
     return regex.test(description);
 }
 

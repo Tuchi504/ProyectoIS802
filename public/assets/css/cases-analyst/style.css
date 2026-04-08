@@ -311,6 +311,11 @@ cases-list {
     pointer-events: none;
 }
 
+#new-case-note-textarea {
+    resize: none;
+    overflow: auto;
+}
+
 .evidence-card-media {
     height: 200px;
     display: flex;
@@ -359,7 +364,7 @@ cases-list {
 }
 
 .files-wrapper {
-    min-height: 120px;
+    min-height: 150px;
 }
 
 #files-container {

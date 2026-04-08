@@ -1,3 +1,7 @@
+import { validateDocumentFile, validateImageFile, validateVideoFile, validateAudioFile } from "../utils/files-validators.js";
+import { isDescription } from "../utils/text-validators.js";
+import { renderErrorToast } from "../utils/ErrorToast.js";
+import { renderSuccessModal } from "../utils/SuccessModal.js";
 class CaseSolutionForm extends HTMLElement {
 
     constructor() {
@@ -18,6 +22,10 @@ class CaseSolutionForm extends HTMLElement {
         this.videoInputId = null;
         this.audioInputId = null;
         this.registerCaseSolutionButtonId = null;
+
+        this.caseId = null;
+        this.solutionEvidences = [];
+        this.apiUrlCaseSolutionPost = null;
     }
 
     connectedCallback() {
@@ -37,12 +45,15 @@ class CaseSolutionForm extends HTMLElement {
         this.videoInputId = this.getAttribute("data-video-input-id");
         this.audioInputId = this.getAttribute("data-audio-input-id");
         this.registerCaseSolutionButtonId = this.getAttribute("data-register-case-solution-button-id");
+        this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
 
         this.style.display = "contents";
 
         this.innerHTML = `
-<div class="row g-4">
-    <div class="col-12 col-xl-9 mx-auto">
+<div class="d-flex flex-column h-100 w-100">
+    <div class="flex-grow-1 overflow-y-auto pe-2">
+        <div class="row m-0 w-100">
+            <div class="col-12 col-xl-9 mx-auto">
         <div id="${this.caseNotAssignedToMeAlertId}">
             <div class="alert alert-danger d-flex align-items-center mb-4 shadow-sm" role="alert">
                 <div>
@@ -125,9 +136,16 @@ class CaseSolutionForm extends HTMLElement {
                 </div>
             </div>
         </div>
+        </div>
     </div>
 </div>
         `;
+        this.querySelector(`#${this.fileInputId}`).addEventListener("change", this.showFiles.bind(this));
+        this.querySelector(`#${this.imageInputId}`).addEventListener("change", this.showImages.bind(this));
+        this.querySelector(`#${this.videoInputId}`).addEventListener("change", this.showVideos.bind(this));
+        this.querySelector(`#${this.audioInputId}`).addEventListener("change", this.showAudios.bind(this));
+
+        this.querySelector(`#${this.registerCaseSolutionButtonId}`).addEventListener("click", this.registerCaseSolution.bind(this));
     }
 
     createEvidencesList(evidences) {
@@ -169,6 +187,8 @@ class CaseSolutionForm extends HTMLElement {
 </div>
             `;
         });
+        
+        return evidencesListHTML;
     }
 
     setContent(caseSolutionData, isCaseLocked) {
@@ -190,7 +210,9 @@ class CaseSolutionForm extends HTMLElement {
         const videoInput = this.querySelector(`#${this.videoInputId}`);
         const audioInput = this.querySelector(`#${this.audioInputId}`);
         const registerCaseSolutionButton = this.querySelector(`#${this.registerCaseSolutionButtonId}`);
-        console.log(registerCaseSolutionButton);
+
+        //Obtener el id del caso
+        this.caseId = caseSolutionData.caseId;
 
         //Obtener la solución del caso
         const solution = caseSolutionData.solution;
@@ -199,7 +221,7 @@ class CaseSolutionForm extends HTMLElement {
         const isAssignedToMe = caseSolutionData.isAssignedToMe;
 
         //El caso está solucionado?
-        if (solution.userName !== null && solution.createdAt !== null && solution.description !== null && solution.evidences.length !== 0) {
+        if (solution && solution.userName !== null && solution.createdAt !== null && solution.description !== null && solution.evidences && solution.evidences.length !== 0) {
             //El caso está solucionado
             solutionSuccessViewContainer.classList.remove("d-none");
             solutionFormView.classList.add("d-none");
@@ -209,8 +231,7 @@ class CaseSolutionForm extends HTMLElement {
             caseSolutionUserSpan.textContent = solution.userName;
             solutionDescriptionText.textContent = solution.description;
             solutionEvidencesCountSpan.textContent = solution.evidences.length;
-            solutionEvidencesContainer.innerHTML = "";
-            solutionEvidencesContainer.appendChild(this.createEvidencesList(solution.evidences));
+            solutionEvidencesContainer.innerHTML = this.createEvidencesList(solution.evidences);
         } else {
 
             if (isAssignedToMe) {
@@ -234,6 +255,7 @@ class CaseSolutionForm extends HTMLElement {
                     videoInput.disabled = true;
                     audioInput.disabled = true;
                     registerCaseSolutionButton.disabled = true;
+
                 } else {
                     //El caso no está en revisión por otro usuario (otro analista)
                     solutionDescriptionTextarea.disabled = false;
@@ -261,6 +283,7 @@ class CaseSolutionForm extends HTMLElement {
         const solutionEvidencesCountSpan = this.querySelector(`#${this.solutionEvidencesCountSpanId}`);
         const solutionEvidencesContainer = this.querySelector(`#${this.solutionEvidencesContainerId}`);
         const solutionAlert = this.querySelector(`#${this.solutionAlertId}`);
+        const caseNotAssignedToMeAlert = this.querySelector(`#${this.caseNotAssignedToMeAlertId}`);
         const solutionFormView = this.querySelector(`#${this.solutionFormViewId}`);
         const solutionDescriptionTextarea = this.querySelector(`#${this.solutionDescriptionTextareaId}`);
         const uploadedSolutionEvidencesContainer = this.querySelector(`#${this.uploadedSolutionEvidencesContainerId}`);
@@ -277,6 +300,7 @@ class CaseSolutionForm extends HTMLElement {
         solutionEvidencesCountSpan.textContent = "0";
         solutionEvidencesContainer.innerHTML = "";
         solutionAlert.classList.add("d-none");
+        caseNotAssignedToMeAlert.classList.add("d-none");
         solutionFormView.classList.remove("d-none");
         solutionDescriptionTextarea.value = "";
         uploadedSolutionEvidencesContainer.innerHTML = "";
@@ -285,6 +309,237 @@ class CaseSolutionForm extends HTMLElement {
         videoInput.value = "";
         audioInput.value = "";
         registerCaseSolutionButton.disabled = true;
+    }
+
+    showFiles() {
+        
+        //Obtener los archivos del Input de documentos
+        const fileInput = this.querySelector(`#${this.fileInputId}`);
+
+        const files = Array.from(fileInput.files);
+
+        for (const file of files) {
+
+            const fileExists = this.solutionEvidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = validateDocumentFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
+
+            //Agregar el archivo a la lista
+            this.addSolutionEvidence(file);
+
+            //Mostrar el archivo
+            this.renderArchiveElement(file, "bi-archive");
+        };
+        //Limpiar el input
+        fileInput.value = "";
+    }
+
+    async showImages() {
+        
+        //Obtener los archivos del Input de imágenes
+        const imageInput = this.querySelector(`#${this.imageInputId}`);
+
+        const files = Array.from(imageInput.files);
+
+        for (const file of files) {
+
+            const fileExists = this.solutionEvidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = await validateImageFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
+
+            //Agregar el archivo a la lista
+            this.addSolutionEvidence(file);
+
+            //Mostrar el archivo
+            this.renderArchiveElement(file, "bi-image");
+        };
+        //Limpiar el input
+        imageInput.value = "";
+    }
+
+    async showVideos() {
+        
+        //Obtener los archivos del Input de imágenes
+        const videoInput = this.querySelector(`#${this.videoInputId}`);
+
+        const files = Array.from(videoInput.files);
+
+        for (const file of files) {
+
+            const fileExists = this.solutionEvidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = await validateVideoFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
+
+            //Agregar el archivo a la lista
+            this.addSolutionEvidence(file);
+
+            //Mostrar el archivo
+            this.renderArchiveElement(file, "bi-camera-video");
+        };
+        //Limpiar el input
+        videoInput.value = "";
+    }
+
+    async showAudios() {
+        
+        //Obtener los archivos del Input de imágenes
+        const audioInput = this.querySelector(`#${this.audioInputId}`);
+
+        const files = Array.from(audioInput.files);
+
+        for (const file of files) {
+
+            const fileExists = this.solutionEvidences.some(evidence => evidence.name === file.name);
+            if (fileExists) {
+                renderErrorToast(`El archivo ${file.name} ya existe en la lista.`);
+                continue;
+            }
+
+            const validationResult = await validateAudioFile(file);
+            if (!validationResult.isValid) {
+                renderErrorToast(validationResult.message);
+                continue;
+            }
+
+            //Agregar el archivo a la lista
+            this.addSolutionEvidence(file);
+
+            //Mostrar el archivo
+            this.renderArchiveElement(file, "bi-file-earmark-music");
+        };
+        //Limpiar el input
+        audioInput.value = "";
+    }
+
+    renderArchiveElement(file, iconClass) {
+        const archiveElement = document.createElement("archive-item");
+        archiveElement.setAttribute("data-file-name", file.name);
+        archiveElement.setAttribute("data-archive-item-id", `archive-item-${this.solutionEvidences.length}`);
+        archiveElement.setAttribute("data-icon-class", iconClass);
+        archiveElement.setAttribute("data-delete-evidence-button-id", `delete-evidence-button-${this.solutionEvidences.length}`);
+
+        const evidencesContainer = this.querySelector(`#${this.uploadedSolutionEvidencesContainerId}`);
+        evidencesContainer.appendChild(archiveElement);
+
+        const deleteEvidenceButton = this.querySelector(`#delete-evidence-button-${this.solutionEvidences.length}`);
+        deleteEvidenceButton.disabled = false;
+        deleteEvidenceButton.addEventListener("click", () => {
+            this.removeSolutionEvidence(file);
+            archiveElement.remove();
+        });
+    }
+
+    addSolutionEvidence(file) {
+        this.solutionEvidences.push(file);
+    }
+
+    removeSolutionEvidence(file) {
+        this.solutionEvidences.splice(this.solutionEvidences.indexOf(file), 1);
+    }
+
+    async registerCaseSolution() {
+        const registerCaseSolutionButton = this.querySelector(`#${this.registerCaseSolutionButtonId}`);
+
+        registerCaseSolutionButton.disabled = true;
+
+        const registerCaseSolutionButtonInnerHTML = registerCaseSolutionButton.innerHTML;
+
+        registerCaseSolutionButton.innerHTML = `
+<span class="spinner-border spinner-border-sm"></span>
+Registrando solución...
+            `;
+
+        const solutionDescription = this.querySelector(`#${this.solutionDescriptionTextareaId}`).value;
+        const solutionEvidences = this.solutionEvidences;
+
+        //Validaciones
+        if (solutionDescription.trim() === "" || !isDescription(solutionDescription)) {
+            renderErrorToast("La descripción de la solución es inválida");
+            registerCaseSolutionButton.disabled = false;
+            registerCaseSolutionButton.innerHTML = registerCaseSolutionButtonInnerHTML;
+            return;
+        }
+
+        if (solutionEvidences.length === 0) {
+            renderErrorToast("Debe agregar al menos una evidencia");
+            registerCaseSolutionButton.disabled = false;
+            registerCaseSolutionButton.innerHTML = registerCaseSolutionButtonInnerHTML;
+            return;
+        }
+
+        //Preparación de los datos
+        const formData = new FormData();
+        formData.append("idCase", this.caseId);
+        formData.append("description", solutionDescription);
+        solutionEvidences.forEach(evidence => {
+            formData.append("evidences[]", evidence);
+        });
+
+        //Envío de datos
+        try {
+
+            const response = await fetch(
+                this.apiUrlCaseSolutionPost,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error al registrar la solución del caso: ${response.status} ${response.statusText}`);
+            }
+
+            const responseData = await response.json();
+
+            if (!responseData.status) {
+                throw new Error(`Error al registrar la solución del caso: ${responseData.message}`);
+            }
+
+            renderSuccessModal("Solución registrada exitosamente!");
+            registerCaseSolutionButton.disabled = false;
+            registerCaseSolutionButton.innerHTML = registerCaseSolutionButtonInnerHTML;
+
+            document.dispatchEvent(
+                new CustomEvent("case-solution-registered",
+                    {
+                        bubbles: true,
+                        composed: true,
+                        detail: {
+                            caseId: this.caseId
+                        }
+                    }
+                )
+            );
+        } catch (error) {
+            renderErrorToast(error.message);
+            registerCaseSolutionButton.disabled = false;
+            registerCaseSolutionButton.innerHTML = registerCaseSolutionButtonInnerHTML;
+        }
     }
 }
 

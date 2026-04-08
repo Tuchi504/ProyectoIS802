@@ -21,6 +21,7 @@ class CasesList extends HTMLElement {
         this.apiUrlUnlockCasePost = this.getAttribute("data-api-url-unlock-case-post");
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
         this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
+        this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
         
         const { numberOfPages, cases } = await this.getCases(this.apiUrlCasesGet);
@@ -115,6 +116,7 @@ class CasesList extends HTMLElement {
             caseRow.setAttribute("data-api-url-unlock-case-post", this.apiUrlUnlockCasePost);
             caseRow.setAttribute("data-api-url-assign-case-to-me-put", this.apiUrlAssignCaseToMePut);
             caseRow.setAttribute("data-api-url-add-case-note-post", this.apiUrlAddCaseNotePost);
+            caseRow.setAttribute("data-api-url-case-solution-post", this.apiUrlCaseSolutionPost);
             caseRow.setAttribute("data-view-case-modal-id", this.viewCaseModalId);
             casesRowsContainer.appendChild(caseRow);
         });

@@ -13,6 +13,9 @@ import { registerViewReportOffcanvas } from "./ViewReportOffcanvas.js";
 import { registerEvidenceReport } from "../reports/EvidenceReport.js";
 import { registerPagination } from "../utils/Pagination.js";
 import { registerCasesFooter } from "./CasesFooter.js";
+import { registerErrorToast } from "../utils/ErrorToast.js";
+import { registerSuccessModal } from "../utils/SuccessModal.js";
+import { registerArchiveItem } from "../report-form/archive-item.js";
 import ActionListCases from "./ActionListCases.js";
 
 const waitCasesAnalystViewHeader = new Promise((resolve) => {
@@ -59,6 +62,9 @@ registerCaseReportsTab();
 registerViewReportOffcanvas();
 registerEvidenceReport();
 registerPagination();
+registerErrorToast();
+registerSuccessModal();
+registerArchiveItem();
 registerCasesFooter();
 
 await Promise.all([waitCasesAnalystViewHeader, waitCasesFilter, waitCasesList, waitCasesFooter, waitPagination]);
