@@ -1,7 +1,3 @@
-// Nombres usados para mostrar estadísticas de mes
-const MONTHS = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
-                'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
-
 // En esencia un tipo enum que contiene las configuraciones posibles para la obtención de estadísticas
 const PERIOD_FILTER = Object.freeze({
     0: "default",
@@ -17,4 +13,70 @@ const PERIOD_FILTER_ENG = Object.freeze({
     3: "YEAR"
 })
 
-export {MONTHS, PERIOD_FILTER, PERIOD_FILTER_ENG};
+// Estos objetos contienen las configuraciones usadas en los gráficos
+const PIE_CHART_OPTIONS = {
+    animations: {
+        radius: {
+            duration: 800,
+            easing: 'easeInOutCubic',
+            from: 0
+        }
+    }
+}
+
+const LINE_CHART_OPTIONS = {
+    animation: {
+        duration: 1600,
+        easing: 'easeInOutQuart',
+    },
+    animations: {
+        x: {
+            from: 0
+        },
+        y: {
+            from: 0
+        }
+    }
+}
+
+
+const BAR_CHART_OPTIONS = {
+    scales: {
+        y: {
+            beginAtZero: true
+        }
+    }
+}
+
+
+// Nombres para cada gráfico
+const CHART_NAMES = Object.freeze({
+    reportChart: "Número de reportes por mes",
+    caseChart: "Número de casos por mes",
+    riskTypeChart: "Tipos de riesgo más frecuentes en el periodo",
+    dataTypeChart: "Tipos de dato más registrados en el periodo",
+    caseStateChart: "Estados de caso más comunes en el periodo",
+    reportStateChart: "Estados de reporte más frecuentes en el periodo",
+    simpleChart: "Conteo de eventos de casos en el periodo",
+    discardedChart: "Descartes en el periodo"
+})
+
+// Colores pre-determinados
+const RISK_TYPE_COLOR = [
+                            'rgb(152, 22, 50)',
+                            'rgb(220, 143, 43)',
+                            'rgba(251, 213, 0, 0.98)',
+                            'rgba(93, 152, 255, 0.71)',
+                            'rgb(173, 86, 255)',
+                            'rgb(168, 168, 168)',
+                            'rgba(148, 215, 226, 0.78)'
+                        ];
+
+const DATA_TYPE_PALETTE = [
+                                'rgb(255, 0, 0)', 'rgb(0, 128, 255)', 'rgb(0, 255, 0)', 'rgb(128, 0, 255)'
+                        ];
+
+
+export {PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, RISK_TYPE_COLOR, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, CHART_NAMES,
+    DATA_TYPE_PALETTE
+};

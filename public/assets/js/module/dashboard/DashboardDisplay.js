@@ -1,4 +1,5 @@
-import { MONTHS, PERIOD_FILTER, PERIOD_FILTER_ENG } from "../utils/Constants.js"; 
+import { PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, RISK_TYPE_COLOR, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, CHART_NAMES, DATA_TYPE_PALETTE
+ } from "../utils/Constants.js"; 
 import { ServerException } from "../utils/ServerException.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 
@@ -17,8 +18,7 @@ class DashboardDisplay extends HTMLElement {
         this.filterSetting = null;
         this.apiURL = this.getAttribute("data-api-url");
         this.buttons = null;
-        this.lineChart1 = null;
-        this.lineChart2 = null;
+
 
         this.innerHTML = `<div class="container-fluid bg-white p-2 m-1 mt-5 d-flex flex-column flex-grow-1 h-100 w-100" id="stats-box">
                 <h1 class="text-center my-3">Estadísticas del Sistema</h1>
@@ -42,7 +42,7 @@ class DashboardDisplay extends HTMLElement {
                         <div class="row g-4 h-100">           
                             
                             <div class="col-md-12">
-                                <h2>Datos anuales</h2>
+                                <h2 id="annual-header">Datos anuales</h2>
                             </div>
 
                             <div class="col-md-6">
@@ -63,57 +63,65 @@ class DashboardDisplay extends HTMLElement {
                                 </div>
                             </div>
 
-                            <div class="col-md-8">
-                                <div class="chart-item border rounded bg-warning text-dark">
-                                    <canvas id=""></canvas>
+                            <div class="col-md-12">
+                                <h2 id="period-header"></h2>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="chart-item border rounded">
+                                    <canvas id="pie-chart-1"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="chart-item border rounded">
+                                    <canvas id="bar-chart-2"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <div class="chart-item border rounded">
+                                    <canvas id="bar-chart-1"></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="chart-item border rounded bg-info text-dark">
-                                    <canvas id=""></canvas>
+                                <div class="chart-item border rounded">
+                                    <canvas id="pie-chart-2"></canvas>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
-                                <div class="chart-item border rounded bg-secondary">
-                                    <canvas id=""></canvas>
+                                <div class="chart-item border rounded">
+                                    <canvas id="pie-chart-3"></canvas>
                                 </div>
                             </div>
 
-                            <div class="col-md-8">
-                                <div class="chart-item border rounded bg-warning text-dark">
-                                    <canvas id=""></canvas>
+                            <div class="col-md-4">
+                                <div class="chart-item border rounded">
+                                    <canvas id="pie-chart-4"></canvas>
                                 </div>
                             </div>
 
-                            <div class="col-md-6">
-                                <div class="chart-item border rounded bg-info text-dark">
-                                    <canvas id=""></canvas>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="chart-item border rounded bg-secondary">
-                                    <canvas id=""></canvas>
-                                </div>
-                            </div>
 
                         </div>
                     </div>
                 </div>
             </div> `;
 
-            let response = await this.obtainProcessedChartData();
+            const response = await this.obtainProcessedChartData();
             const lineChartElement1 = this.querySelector("canvas#line-chart-1");
             const lineChartElement2 = this.querySelector("canvas#line-chart-2");
             const canvasDiv = this.querySelectorAll(".chart-item"); 
-            let [chart1Data, chart2Data] = response;
 
-            canvasDiv[0].removeChild(canvasDiv[0].querySelector(".spinner-border"));
-            canvasDiv[1].removeChild(canvasDiv[1].querySelector(".spinner-border"));
-            this.lineChart1 = new Chart(lineChartElement1, chart1Data);
-            this.lineChart2 = new Chart(lineChartElement2, chart2Data);
+            if (response !== null) {
+                let [chart1Data, chart2Data] = response;
+    
+                canvasDiv[0].removeChild(canvasDiv[0].querySelector(".spinner-border"));
+                canvasDiv[1].removeChild(canvasDiv[1].querySelector(".spinner-border"));
+                this.lineChart1 = new Chart(lineChartElement1, chart1Data);
+                this.lineChart2 = new Chart(lineChartElement2, chart2Data);
+            }
 
             // Otorgando funcionalidad a los botones del periodo
             this.buttons = this.querySelectorAll('input[name="period"]');
@@ -127,17 +135,17 @@ class DashboardDisplay extends HTMLElement {
     /**
      * Este método lee datos recibidos tanto para la petición por defecto como la petición filtrada
      * y les otorga la forma que espera el constructor de Chart.
-     * @author ariel.teruel@unah.hn
-     * @version 1.0
-     * @date 2026/04/06
+     * @author ariel.teruel@unah.hn, @Chart.js 
+     * @version 2.0
+     * @date 2026/04/07
      * @since 2026/04/06
      * @param {JSON} data Los datos recibidos de la petición para los múltiples gráficos 
-     * @param {boolean} isDefault Determina si se estructurarán los datos de los dos gráficos por defecto
+     * @param {number} filterNumber Si va vacío, estructura los datos de los dos gráficos de línea. Si no, cambia el texto mostrado en los Chart
      * @returns {Array} Un arreglo con los datos en la forma requerida para construir cada Chart
      */
-    structureChartData (data, isDefault = true) {
+    structureChartData (data, filterNumber = 0) {
 
-        if (isDefault) {
+        if (filterNumber === 0) {
 
             const lineChart1RawData = data.reports;
             const lineChart2RawData = data.cases;
@@ -162,26 +170,13 @@ class DashboardDisplay extends HTMLElement {
                 data: {
                     labels: monthParameterDataChart1,
                     datasets: [{
-                        label: "Número de reportes por mes",
+                        label: CHART_NAMES.reportChart,
                         data: dataParameterDataChart1,
                         fill: false,
                         borderColor: 'rgb(190, 97, 149)',
                         tension: 0.1
                     }]
-                }, options: {
-                    animation: {
-                        duration: 1600,
-                        easing: 'easeInOutQuart',
-                    },
-                    animations: {
-                        x: {
-                            from: 0
-                        },
-                        y: {
-                            from: 0
-                        }
-                    }
-                }
+                }, options: LINE_CHART_OPTIONS
             }
 
             const lineChart2ProcessedData = {
@@ -189,38 +184,154 @@ class DashboardDisplay extends HTMLElement {
                 data: {
                     labels: monthParameterDataChart2,
                     datasets: [{
-                        label: "Número de casos por mes",
+                        label: CHART_NAMES.caseChart,
                         data: dataParameterDataChart2,
                         fill: false,
                         borderColor: 'rgb(190, 97, 149)',
                         tension: 0.1
                     }]
-                }, options: {
-                    animation: {
-                        duration: 1600,
-                        easing: 'easeInOutQuart',
-                    },
-                    animations: {
-                        x: {
-                            from: 0
-                        },
-                        y: {
-                            from: 0
-                        }
-                    }
-                }
+                }, options: LINE_CHART_OPTIONS
             }
 
             return [lineChart1ProcessedData, lineChart2ProcessedData];
         
         } else {
+                        
+            // DATOS PARA TIPOS DE RIESGO
+            const riskTypeRawData = data.tipos_riesgo;
+            let labelParameterRiskTypeRawData = [];
+            let dataParameterRiskTypeRawData = [];
+            for (let Elem of riskTypeRawData) {
+                labelParameterRiskTypeRawData.push(Elem.tipo_riesgo);
+                dataParameterRiskTypeRawData.push(parseInt(Elem.num_reportes));
+            }
+
+            const riskTypeStructuredData = {
+                type: 'pie', data: {
+                    labels: labelParameterRiskTypeRawData,
+                    datasets: [{
+                        label: CHART_NAMES.riskTypeChart,
+                        data: dataParameterRiskTypeRawData,
+                        backgroundColor: RISK_TYPE_COLOR,
+                        hoverOffset: 4
+                    }]
+                }, options: PIE_CHART_OPTIONS
+            };
+
+            // DATOS PARA TIPOS DE DATO
+            const dataTypeRawData = data.tipos_archivo;
+            let labelParameterDataTypeRawData = [];
+            let dataParameterDataTypeRawData = [];
+            for (let Elem of dataTypeRawData) {
+                labelParameterDataTypeRawData.push(Elem.tipo_archivo);
+                dataParameterDataTypeRawData.push(parseInt(Elem.num_evidencias));
+            }
+
+            const dataTypeStructuredData = {
+                type: 'pie', data: {
+                    labels: labelParameterDataTypeRawData,
+                    datasets: [{
+                        label: CHART_NAMES.dataTypeChart,
+                        data: dataParameterDataTypeRawData,
+                        backgroundColor: DATA_TYPE_PALETTE,
+                        hoverOffset: 4
+                    }],
+                }, options: PIE_CHART_OPTIONS
+            };
+
+            // DATOS PARA ESTADOS DE CASO
+            const caseStateRawData = data.estados_casos;
+            let labelParameterCaseStateRawData = [];
+            let dataParameterCaseStateRawData = [];
+            for (let Elem of caseStateRawData) {
+                labelParameterCaseStateRawData.push(Elem.estado);
+                dataParameterCaseStateRawData.push(parseInt(Elem.num_casos));
+            }
+
+            const caseStateStructuredData = {
+                type: 'pie', data: {
+                    labels: labelParameterCaseStateRawData,
+                    datasets: [{
+                        label: CHART_NAMES.caseStateChart,
+                        data: dataParameterCaseStateRawData,
+                        hoverOffset: 4
+                    }]
+                }, options: PIE_CHART_OPTIONS
+            };
+
+            // DATOS PARA ESTADOS DE REPORTE
+            const reportStateRawData = data.estados_reportes;
+            let labelParameterReportStateRawData = [];
+            let dataParameterReportStateRawData = [];
+            for (let Elem of reportStateRawData) {
+                labelParameterReportStateRawData.push(Elem.estado);
+                dataParameterReportStateRawData.push(parseInt(Elem.num_reportes));
+            }
             
-            // Estructura los datos de los últimos seis gráficos
-            return data;
+            const reportStateStructuredData = {
+                type: 'pie', data: {
+                    labels: labelParameterReportStateRawData,
+                    datasets: [{
+                        label: CHART_NAMES.reportStateChart,
+                        data: dataParameterReportStateRawData,
+                        hoverOffset: 4
+                    }]
+                }, options: PIE_CHART_OPTIONS
+            };
+
+            // DE BARRAS
+            const simpleRawData = data.simples;
+            let labelParameterSimpleRawData = [];
+            let dataParameterSimpleRawData = [];
+            for (let key of Object.keys(simpleRawData)) {
+              labelParameterSimpleRawData.push(key);
+              dataParameterSimpleRawData.push(parseInt(simpleRawData[key]));
+            }
+
+            const simpleStructuredData = {
+                type: 'bar', data: {
+                    labels: labelParameterSimpleRawData,
+                    datasets: [{
+                        label: CHART_NAMES.simpleChart,
+                        data: dataParameterSimpleRawData,
+                        borderWidth: 1
+                    }]
+                },
+                options: BAR_CHART_OPTIONS
+            };
+
+            const discardedRawData = data.descartadas;
+            let labelParameterDiscardedRawData = ["num_descartadas"];
+            let dataParameterDiscardedRawData = [parseInt(discardedRawData[0].num_descartadas)];
+
+            const discardedStructuredData = {
+                type: 'bar', data: {
+                    labels: labelParameterDiscardedRawData,
+                    datasets: [
+                        {
+                            label: CHART_NAMES.discardedChart,
+                            data: dataParameterDiscardedRawData,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: BAR_CHART_OPTIONS
+            };
+
+            return [riskTypeStructuredData, dataTypeStructuredData, caseStateStructuredData, 
+                reportStateStructuredData, simpleStructuredData, discardedStructuredData];
         }
     }
 
-    // Esta función permite que cada botón de filtrado realice su petición de datos
+    /**
+     * Función que contiene al flujo superficial de acciones cuando se cambia el filtro de estadísticas.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @date 2026/04/07
+     * @since 2026/04/07
+     * @param {HTMLInputElement} toggleButton El botón con sus propiedades
+     * @return {void} Sólamente altera las propiedades del objeto 
+     */
     async toggleButtonAction (toggleButton = new HTMLInputElement) {
         
         this.buttons.forEach((input) => {
@@ -228,10 +339,7 @@ class DashboardDisplay extends HTMLElement {
         });
 
         const param = parseInt(toggleButton.id.split("-")[1]);
-        const structuredData = await this.obtainProcessedChartData(PERIOD_FILTER_ENG[param]);
-        console.log(structuredData);
-
-        // response son los datos ya estructurados
+        const structuredData = await this.obtainProcessedChartData(param);
         this.filteredChartDraw(structuredData);
         this.filterSetting = param;
 
@@ -240,13 +348,43 @@ class DashboardDisplay extends HTMLElement {
         });
     }
 
-    // Esta función dibuja seis gráficos con datos ya estructurados
-    filteredChartDraw(structuredData) {
+    /**
+     * Esencialmente su función es la de escoger entre dibujar por primera vez los gráficos o actualizarlos.
+     * Actualiza las propiedades referentes a los gráficos de filtro.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @date 2026/04/07
+     * @since 2026/04/07
+     * @param {Array} structuredData Contiene el valor "data" esperado por un constructor de un Chart
+     * @return {void} Sólamente altera las propiedades del objeto
+     */
+    filteredChartDraw(structuredData = []) {
         
         if (this.filterSetting === null) {
             // Dibuja por primera vez los gráficos
+            console.log(this.querySelector("#pie-chart-1"));
+            this.pieChart1 = new Chart(this.querySelector("#pie-chart-1"), structuredData[0]);
+            this.pieChart2 = new Chart(this.querySelector("#pie-chart-2"), structuredData[1]);
+            this.pieChart3 = new Chart(this.querySelector("#pie-chart-3"), structuredData[2]);
+            this.pieChart4 = new Chart(this.querySelector("#pie-chart-4"), structuredData[3]);
+            this.barChart1 = new Chart(this.querySelector("#bar-chart-1"), structuredData[4]);
+            this.barChart2 = new Chart(this.querySelector("#bar-chart-2"), structuredData[5]);
+            this.querySelector("#period-header").textContent = "Datos del periodo";
         } else {
-            // Actualiza los gráficos existentes
+            
+            // Actualiza los gráficos 
+            this.pieChart1.data = structuredData[0].data;
+            this.pieChart2.data = structuredData[1].data;
+            this.pieChart3.data = structuredData[2].data;
+            this.pieChart4.data = structuredData[3].data;
+            this.barChart1.data = structuredData[4].data;
+            this.barChart2.data = structuredData[5].data;
+            this.pieChart1.update();
+            this.pieChart2.update();
+            this.pieChart3.update();
+            this.pieChart4.update();
+            this.barChart1.update();
+            this.barChart2.update();
         }
     }
     
@@ -254,16 +392,20 @@ class DashboardDisplay extends HTMLElement {
     /**
      * Este método no otorga funcionalidad nueva; encadena fetchChartData con structureChartData()
      * para que el "function caller" manipule datos y peticiones lo menos posible.
-     * @param {string} filter Uno de tres filtros posibles (o el filtro vacío, que realiza la petición por defecto)
+     * @author ariel.teruel@unah.hn
+     * @version 2.0
+     * @date 2026/04/07
+     * @since 2026/04/06
+     * @param {number} filterNumber Uno de tres filtros posibles (o el filtro vacío, que realiza la petición por defecto), con uno de los valores de LLAVE establecidos en PERIOD_FILTER_ENG
      * @returns {Array}  Un arreglo con los datos para cada gráfico
      */
-    async obtainProcessedChartData (filter = '') {
+    async obtainProcessedChartData (filterNumber = 0) {
         
-        let rawData, processedData;
-        let defaultSetting = filter === "" ? true : false;
+        const fetchParam = PERIOD_FILTER_ENG[filterNumber];
 
-        rawData = await this.fetchChartData(filter);
-        processedData = this.structureChartData(rawData.data, defaultSetting);
+        let rawData, processedData;
+        rawData = await this.fetchChartData(fetchParam);
+        processedData = rawData !== null ? this.structureChartData(rawData.data, filterNumber) : null;
         
         return processedData;
     }
@@ -278,11 +420,11 @@ class DashboardDisplay extends HTMLElement {
      * @param {String} filter Uno de los filtros pre-definidos como constantes en el sistema. El flujo de datos no puede permitir un filtro inesperado. 
      * @returns {Promise} La respuesta procesada del servidor. Si no se puede obtener, ocurre un error.
      */
-    async fetchChartData (filter = '') {
+    async fetchChartData (filter = 'default') {
         
         let urlParams;
-        if (filter === '') {
-            urlParams = filter;
+        if (filter === 'default') {
+            urlParams = '';
         } else {
             urlParams = `?period=${filter}`;
         };
@@ -295,12 +437,13 @@ class DashboardDisplay extends HTMLElement {
                 console.error(response);
                 throw new ServerException(`Ocurrió un error crítico intentando acceder a los datos\n<b>(${response.statusText})</b>`);
             } else if (processedResponse.status === false) {
-                throw new ServerException(`Ocurrió un error en el acceso a los datos:\n${response.json.message}`);
+                throw new ServerException(`Ocurrió un error en el acceso a los datos:\n${processedResponse.message}`);
             }
             return processedResponse;
         } catch (error) {
 
             renderErrorToast(error.message);
+            return null;
         }
     }
 }
