@@ -2,7 +2,7 @@ import { renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData
 import { registerNavbar } from "../utils/Navbar.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessToast } from '../utils/SuccessToast.js';
-import { renderUserContainer } from './user-container.js';
+import { renderUserContainer, inactiveToggle } from './user-container.js';
 import {registerModifyUsers} from './modify-users.js';
 import { registerPagination } from '../utils/Pagination.js';
 import {registerPositionUsers} from './positions-users.js';
@@ -15,9 +15,11 @@ registerPositionUsers();
 const main = async () => {
 
     await renderUserContainer();
+    const container = document.querySelector("user-container");
     await renderRegisterUserForm();
     const confirmationButton = document.getElementById('confirmationButton');
     const sendChangesButton = document.getElementById('applyEdit');
+    const toggleActive = document.querySelector("input#switch-inactives");
     let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
     let modalRoles = document.getElementById('modifyUsers');
     let modalPositions = document.getElementById('modifyUsersPosition');
@@ -34,6 +36,12 @@ const main = async () => {
                                 fnameField, mnameField, 
                                 snameField, ssnameField, 
                                 roles
+                                )
+    );
+
+    toggleActive.addEventListener("change",
+                                inactiveToggle.bind(
+                                    null, 1, toggleActive
                                 )
     );
 

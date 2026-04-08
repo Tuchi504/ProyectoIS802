@@ -1,9 +1,9 @@
 /**
  * Clase que representa un elemento customizado que se encarga del manejo y navegación entre los recursos paginados.
- * @author jesus.zepeda@unah.hn
- * @version 2.0
+ * @author jesus.zepeda@unah.hn, ariel.teruel@unah.hn
+ * @version 3.0
  * @since 2026/03/29
- * @date 2026/03/30
+ * @date 2026/04/04
  */
 class Pagination extends HTMLElement {
 
@@ -12,8 +12,14 @@ class Pagination extends HTMLElement {
         this.paginationUlId = this.getAttribute("data-pagination-ul-id");
         this.prevAnchorId = this.getAttribute("data-prev-anchor-id");
         this.nextAnchorId = this.getAttribute("data-next-anchor-id");
-        this.numberOfPages = this.getAttribute("data-number-of-pages");
-        this.currentPage = null;
+        this.numberOfPages = parseInt(this.getAttribute("data-number-of-pages"));
+        
+        let definedPage = this.getAttribute("current-page");
+        if (definedPage) {
+            this.currentPage = parseInt(this.getAttribute("current-page"));
+        } else {
+            this.currentPage = null;
+        }        
 
         this.style.display = "contents";
 
@@ -215,6 +221,49 @@ class Pagination extends HTMLElement {
 
         const paginationUl = this.querySelector(`#${this.paginationUlId}`);
         paginationUl.innerHTML = this.render(this.numberOfPages);
+    }
+
+    /**
+     * Método sencillo que actualiza el HTML del elemento tras cambiar
+     * la página activa.
+     * 
+     * Este método solo es adecuado si el número de páginas es menor o igual a 10;
+     * puede considerarlo auxiliar, pero no es universal.
+     * @author ariel.teruel@unah.hn
+     * @version 1.0
+     * @since 2026/04/03
+     * @date 2026/04/03
+     * @param {number} newPage La página a convertir en activa 
+     */
+    changeActivePage(newPage = 1) {
+        
+        this.setCurrentPage(newPage);
+        const paginationElement = document.querySelector(`#${this.paginationUlId}`);        
+        const pageItems = paginationElement.querySelectorAll("li");
+        let [prevButton, nextButton] = [pageItems[0], pageItems[this.numberOfPages + 1]];
+
+        if (parseInt(newPage) === 1) {
+            prevButton.classList.add("disabled");
+            nextButton.classList.remove("disabled");
+        } 
+
+        if (parseInt(newPage) === this.numberOfPages) {
+            prevButton.classList.remove("disabled");
+            nextButton.classList.add("disabled");
+        }
+
+        for (let Elem of pageItems) {
+
+            let pageLink = Elem.querySelector("a").textContent;
+            if (Elem.id === this.prevAnchorId || Elem.id === this.nextAnchorId) {
+                continue;
+            } else if (Elem.classList.contains("active")) {
+                Elem.classList.remove("active");
+            } else if (newPage === parseInt(pageLink)) {
+                Elem.classList.add("active");
+            }            
+
+        }
     }
 }
 
