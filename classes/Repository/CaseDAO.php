@@ -351,4 +351,33 @@ class CaseDAO {
             }
         }
     }
+
+    /**
+     * Guarda la solución de un caso 
+     * @version 1.1
+     * @param int $idCase Identificador único del caso.
+     * @param string $description mensaje de la solución
+     * @param array $files Conjuto de evidencias para justificar la solución
+     * @since 2026/03/31
+     * @return array Confirmación  o mensaje de error de la inserción
+     */
+    public function saveSolution(int $idCase,int $idUser,string $description,array $jsonEvidences) : array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_SAVE_SOLUTION(?,?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $connection->execute_query($sp, [$idCase,$idUser,$description,json_encode($jsonEvidences)]);
+
+            return Response::errorMessage(true, "Solución guardada correctamente");
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }

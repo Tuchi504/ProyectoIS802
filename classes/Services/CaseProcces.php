@@ -2,9 +2,11 @@
 include_once __DIR__."/../Repository/CaseDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Config/Configurations.php";
+include_once __DIR__."/EvidenceFile.php";
 class CaseProcces{
 
     private $caseDAO;
+    private $evidenceFileService;
     /**
      * Constructor que inicializa instancia del caseDAO
      * @version 1.0
@@ -12,6 +14,7 @@ class CaseProcces{
      */
     public function __construct(){
        $this->caseDAO = new CaseDAO();
+       $this->evidenceFileService = new EvidenceFileService();
     }
 
     /**
@@ -193,6 +196,54 @@ class CaseProcces{
             } else {
                 return $result;
             }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+    /**
+     * Guarda una solución de un caso
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param array $evidences Contiene el conjunto de evidencias.
+     * @param string $description Descripción asociada a la solución
+     * @param int $idCase identificador del caso
+     * @return array Contiene un estado y mensaje si se realizó con éxito o no.
+     */
+    public function saveSolution(array $evidences, ?string $description, int $idCase): array {
+
+        try {
+            if (empty($evidences['name'][0])) {
+                return Response::errorMessage(false, "No se recibieron archivos");
+            }
+
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+
+            $idUser = $_SESSION['ID_USER'] ?? null;
+            if (!$idUser) {
+                return Response::errorMessage(false, "No hay sesión iniciada");
+            }
+
+            $processedFiles = $this->evidenceFileService->processFiles($evidences);
+
+            $evidencesForDB = [];
+            foreach ($processedFiles as $file) {
+                $evidencesForDB[] = [
+                    "filePath" => $file["filePath"],
+                    "fileName" => $file["fileName"],
+                    "fileMimeType" => $file["fileMimeType"]
+                ];
+            }
+             
+            $uploaded = $this->evidenceFileService->uploadFiles($processedFiles);
+            if (!$uploaded) {
+                return Response::errorMessage(false, "Error al subir archivos a S3");
+            }
+
+            return $this->caseDAO->saveSolution($idCase, $idUser, $description, $evidencesForDB);
 
         } catch (Throwable $e) {
             return Response::errorMessage(false, $e->getMessage());

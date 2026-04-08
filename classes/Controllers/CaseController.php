@@ -204,4 +204,34 @@ class CaseController{
             echo Response::errorMethod();
         }
     }
+    /**
+     * Registar la solucón de un caso
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     */
+    public function saveSolution() {
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $description = $_POST["description"] ?? "";
+                $idCase = (int)($_POST["idCase"] ?? 0);
+                $evidences = $_FILES["evidences"] ?? null;
+
+                if (!$evidences) {
+                    echo json_encode(Response::errorMessage(false, "No se recibieron evidencias"));
+                    return;
+                }
+
+                $result = $this->case->saveSolution($evidences, $description, $idCase);
+                echo json_encode($result);
+
+            } catch (Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error " . $e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
 }

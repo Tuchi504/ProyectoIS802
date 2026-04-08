@@ -109,14 +109,14 @@ class ReportDAO {
      */
     public function getReportEvidence(int $id, ?int $idUser) : array {
         $connection = null;
-        
+
         $sp = "CALL db_reporting.SP_GET_REPORT_DETAILS(?,?)";
         $report = []; 
 
         try {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$id,$idUser]);
-
+            
             foreach ($result as $row) {
                 
                 if (empty($report)) {
@@ -305,4 +305,5 @@ class ReportDAO {
             }
         }
     }
+    
 }
