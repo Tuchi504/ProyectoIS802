@@ -62,9 +62,9 @@ class Navbar extends HTMLElement {
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav me-auto">
-                <a class="nav-link text-white" href="#">Dashboard</a>
+                <a class="nav-link text-white" href="/dashboard">Dashboard</a>
                 <a class="nav-link text-white" href="/reports">Reportes anónimos</a>
-                <a class="nav-link text-white" href="#">Casos de riesgos ocupacionales</a>
+                <a class="nav-link text-white" href="/cases-analyst">Casos de riesgos ocupacionales</a>
                 <a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
@@ -140,7 +140,7 @@ class Navbar extends HTMLElement {
 
             if (responseData.status) {
 
-                window.location.href = "/login/index.php"
+                window.location.href = "/login"
             }
         } catch (error) {
             console.error(error);

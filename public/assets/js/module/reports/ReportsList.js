@@ -19,9 +19,6 @@ class ReportsList extends HTMLElement {
         this.apiUrlReportEvidencesGet = null;
         this.numberOfPages = 0;
         this.reports = [];
-        this.paginationUlId = null;
-        this.prevAnchorId = null;
-        this.nextAnchorId = null;
     }
 
     /**
@@ -36,25 +33,28 @@ class ReportsList extends HTMLElement {
         const { numberOfPages, reports } = await this.getReports(this.apiUrlReportsGet);
         this.numberOfPages = numberOfPages;
         this.reports = reports;
-        
-        this.paginationUlId = this.getAttribute("data-pagination-ul-id");
-        this.prevAnchorId = this.getAttribute("data-prev-anchor-id");
-        this.nextAnchorId = this.getAttribute("data-next-anchor-id");
 
         this.innerHTML = `
 <div data-api-url-reports-get="${this.apiUrlReportsGet}" class="reports-list" id="${this.reportRowsContainerId}">
     ${this.renderReports(this.reports)}
 </div>
-<reports-footer
-    data-pagination-ul-id="${this.paginationUlId}"
-    data-prev-anchor-id="${this.prevAnchorId}"
-    data-next-anchor-id="${this.nextAnchorId}"
-    data-number-of-pages="${this.numberOfPages}"
-></reports-footer>
         `;
 
         //Se dispara un evento para notificar que el componente de lista de reportes ha sido renderizado
         document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
+    }
+
+    /**
+     * Método que obtiene el número de páginas de los reportes anónimos.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/30
+     * @date 2026/04/30
+     * @returns {number} Número de páginas de los reportes anónimos.
+     */
+    getNumberOfPages() {
+        
+        return this.numberOfPages;
     }
 
     /**
@@ -120,7 +120,7 @@ class ReportsList extends HTMLElement {
      * @since 2026/03/21
      * @date 2026/03/21
      */
-    updateReports(reports) {
+    update(reports) {
         this.reports = reports;
         const reportsContainer = this.querySelector(`#${this.reportRowsContainerId}`);
         reportsContainer.innerHTML = this.renderReports(this.reports);

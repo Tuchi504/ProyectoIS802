@@ -1,5 +1,3 @@
-import { convertUTCToHondurasTime } from "../utils/time-helper.js";
-
 /**
  * Clase que representa al conjunto de filtros para los reportes anónimos.
  * @author jesus.zepeda@unah.hn
@@ -36,10 +34,10 @@ class ReportsFilter extends HTMLElement {
         const reportStates = await this.getReportStates(this.apiUrlReportStatesGet);
 
         this.innerHTML = `
-<div class="collapse d-md-block" id="${this.filterCollapseId}">
+<div class="collapse d-xxl-block" id="${this.filterCollapseId}">
     <div class="filters-card p-2 p-md-3 mb-2">
         <div class="row g-2">
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-lg-6 col-xxl-6">
                 <div class="input-group input-group-sm">
                     <label class="input-group-text" for="${this.startDateFilterId}">Inicio</label>
                     <input class="form-control" type="date" name="${this.startDateFilterId}" id="${this.startDateFilterId}">
@@ -47,7 +45,7 @@ class ReportsFilter extends HTMLElement {
                     <input class="form-control" type="date" name="${this.endDateFilterId}" id="${this.endDateFilterId}" value="${new Date().toLocaleDateString("en-CA", {timeZone: "America/Tegucigalpa"})}">
                 </div>
             </div>
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-lg-6 col-xxl-6">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Estado</span>
                     <select class="form-select" name="${this.reportStatusFilterId}" id="${this.reportStatusFilterId}">
@@ -56,7 +54,7 @@ class ReportsFilter extends HTMLElement {
                     </select>
                 </div>
             </div>
-            <div class="col-12 col-md-12">
+            <div class="col-12 col-lg-12 col-xxl-12">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Tipos de riesgo</span>
                     <div class="form-control d-flex flex-wrap gap-2 justify-content-between align-items-center">

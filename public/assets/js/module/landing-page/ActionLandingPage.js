@@ -1,6 +1,7 @@
 import FileSystemManager from "../utils/FileSystemManager.js";
 import risks from "./data/RisksData.js"
 import techs from "./data/TechsData.js"
+import { renderErrorToast } from "../utils/ErrorToast.js";
 
 const directory = "members";
 const fileName = "commisionMembers.json"
@@ -149,8 +150,8 @@ class ActionLandingPage {
      * 
      * @author cesarmarquez@unah.hn
      * @since 17/03/2026
-     * @date 17/03/2026
-     * @version 1.0
+     * @date 29/03/2026
+     * @version 2.0
      * @param {Number} position la posición en donde se encuentra la data de los tipos de medidas preventivas.
      * @param {HTMLElement} imgTech imagen que se le muestra al usuario que representa el tipo de medida mostrado.
      * @param {HTMLElement} titleTech título respectivo al tipo de medida que se esté mostrando. 
@@ -204,34 +205,31 @@ class ActionLandingPage {
 
         data.forEach(item => {
 
-            const div1 = document.createElement("div");
-            div1.classList.add("col-12", "col-md-6", "mb-3");
+            const div = document.createElement("div");
+            div.classList.add("col-12", "col-md-6", "mb-3");
 
-            const div2 = document.createElement("div");
-            div2.classList.add("border", "border-2", "border-secondary", "rounded-3", "p-3", "text-white", "d-flex", "align-items-center");
+            div.innerHTML = `
+            <div class="border border-2 border-secondary rounded-3 p-3 text-white d-flex align-items-center">
+                <i class="bi bi-person-badge-fill me-3"></i>
+                <div>
+                    <div class="fw-bold">
+                        ${item.full_name}
+                    </div>
+                    <div class="text-secondary small">
+                        Rol: ${item.roles}
+                    </div>
+                    <div class="text-secondary small">
+                        Correo electrónico: ${item.email}
+                    </div>
+                    <div class="text-secondary small">
+                        Puesto en la comisión: ${item.position}<br>
+                        Tipo de miembro en la comisión: ${item.type_user}
+                    </div>
+                </div>
+            </div>
+            `;
 
-            const i = document.createElement("i")
-            i.classList.add("bi", "bi-person-badge-fill", "me-3");
-
-            const div3 = document.createElement("div");
-
-            const div4 = document.createElement("div");
-            div4.classList.add("fw-bold");
-            div4.innerHTML=`${item.name} ${item.name} ${item.name} ${item.name}`;
-
-            const div5 = document.createElement("div");
-            div5.classList.add("text-secondary", "small");
-            div5.innerHTML = `Rol: ${item.id}`;
-
-            div3.appendChild(div4);
-            div3.appendChild(div5);
-
-            div2.appendChild(i);
-            div2.appendChild(div3);
-
-            div1.appendChild(div2);
-
-            containerMembers.appendChild(div1);
+            containerMembers.appendChild(div);
         });
     }
 
@@ -240,19 +238,18 @@ class ActionLandingPage {
      * Método encargado de inicializar las acciones para que el navegador pueda acceder a la información de los usuarios  cuando este tiene conexión o carece de esta.
      * @author cesarmarquez@unah.hn
      * @since 23/03/2026
-     * @date    23/03/2026
-     * @version 1.0
+     * @date    29/03/2026
+     * @version 2.0
      * 
      * @param {HTMLElement} containerMembers
      * @returns {void} 
      */
     static async start(containerMembers) {
-        // 1. Intentar cargar desde OPFS inmediatamente
-        await ActionLandingPage.loadLocal(containerMembers);
 
-        // 2. Si hay internet, buscar actualizaciones en el servidor
         if (navigator.onLine) {
             await ActionLandingPage.syncWithServer(containerMembers);
+        }else{
+            await ActionLandingPage.loadLocal(containerMembers);
         }
     }
 
@@ -268,28 +265,33 @@ class ActionLandingPage {
                 ActionLandingPage.processData(containerMembers, data);
             }
         } catch (error) {
-            console.warn("No hay datos locales de la comisión aún.");
+            renderErrorToast("No hay datos locales de la comisión aún.");
         }
     }
 
     static async syncWithServer(containerMembers){
 
         try {
-            const response = await fetch('api/user-states/get/index.php',{
+            const response = await fetch('api/users/get/user_position/index.php',{
                 method: 'GET'
             });
 
             if(response.ok){
                 const result = await response.json();
 
-                await FileSystemManager.saveFile(directory,fileName, JSON.stringify(result));
-                
-                ActionLandingPage.processData(containerMembers, result);
+                if(result.status){
+
+                    await FileSystemManager.saveFile(directory,fileName, JSON.stringify(result));
+
+                    ActionLandingPage.processData(containerMembers, result.data);
+                }else{
+                    renderErrorToast("No se pudo comunicar con la base de datos.");
+                }
 
             }
 
         } catch (error) {
-            console.error("Error en el backend", error);
+            renderErrorToast(error);
         }
     }
 

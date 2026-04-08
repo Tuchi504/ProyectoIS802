@@ -125,4 +125,65 @@ class S3ConnectionService {
             return Response::errorMessage(false, "Error al generar acceso: ".$e->getMessage());
         }
     }
+
+    public function loadEvidence(string $path) {
+
+        try {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+            
+            while (ob_get_level() > 0) ob_end_clean();
+
+            $rangeHeader = $_SERVER['HTTP_RANGE'] ?? null;
+            $params = [
+                'Bucket' => $this->bucketName,
+                'Key'    => $path
+            ];
+            
+            if(str_contains($path,"pdf")){
+                $params['ResponseContentType'] = 'application/pdf';
+                $params['ResponseContentDisposition'] = 'inline' ;
+            }
+            $isDocumnet = str_contains($path,"document");
+            if ($rangeHeader && !$isDocumnet) {
+                $params['Range'] = $rangeHeader;
+            }
+
+            $result = $this->s3Client->getObject($params);
+
+            $size = $result['ContentLength'];
+            $type = $result['ContentType'];
+            $body = $result['Body'];
+
+            if ( str_contains($path, ".doc")) {
+                $fileName = basename($path);
+                header("Content-Disposition: attachment; filename=\"$fileName\"");
+            } 
+            
+            if (isset($result['ContentRange'])) {
+                header('HTTP/1.1 206 Partial Content');
+                header("Content-Range: ".$result['ContentRange']);
+                header("Content-Length: ".$result['ContentLength']);
+            } else {
+                header('HTTP/1.1 200 OK');
+            }
+          
+            header("Content-Type: ".$type);
+            header("Accept-Ranges: bytes");
+
+            $body = $result['Body']; 
+            while (!$body->eof()) {
+                echo $body->read(262144);
+                flush(); 
+            } 
+            exit;
+
+        } catch (Throwable $e) {
+                header("HTTP/1.1 500 Internal Server Error");
+                echo($e->getMessage());
+
+            exit();
+        }
+    }
 }

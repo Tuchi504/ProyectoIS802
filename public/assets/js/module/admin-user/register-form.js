@@ -1,6 +1,8 @@
-import { LoginValidator } from "../login/LoginValidator.js";
+import { RegisterValidator } from "./RegisterValidator.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { roleCheckboxGeneration } from "./role-form.js";
+import { renderSuccessToast } from "../utils/SuccessToast.js";
+import { ServerException } from "../utils/ServerException.js";
 // import { handleLoginResponse } from "../login-response-handler.js";
 
 
@@ -35,24 +37,24 @@ class RegisterForm extends HTMLElement {
                             <div id="new-user-data">
                                 <div class="input-group" id="nameInput">
                                     <span class="input-group-text">Nombres</span>
-                                    <input type="text" aria-label="Primer nombre" class="form-control" maxlength="50" id="${firstNameInputID}">
-                                    <input type="text" aria-label="Segundo nombre" class="form-control" maxlength="50" id="${middleNameInputID}">
+                                    <input type="text" aria-label="Primer nombre" class="form-control" placeholder="Primer nombre" maxlength="50" id="${firstNameInputID}">
+                                    <input type="text" aria-label="Segundo nombre" class="form-control" placeholder="Segundo nombre (opcional)" maxlength="50" id="${middleNameInputID}">
                                 </div>
 
                                 <div class="input-group my-1" id="surnameInput">
                                     <span class="input-group-text">Apellidos</span>
-                                    <input type="text" aria-label="Primer apellido" class="form-control" maxlength="50" id="${surnameInputID}">
-                                    <input type="text" aria-label="Segundo apellido" class="form-control" maxlength="50" id=${secondSurnameInputID}>
+                                    <input type="text" aria-label="Primer apellido" class="form-control" placeholder="Primer apellido" maxlength="50" id="${surnameInputID}">
+                                    <input type="text" aria-label="Segundo apellido" class="form-control" placeholder="Segundo apellido (opcional)" maxlength="50" id=${secondSurnameInputID}>
                                 </div>
 
                                 <div class="input-group my-1" id="${emailInputID}">
                                     <span class="input-group-text">Correo</span>
-                                    <input type="email" class="form-control" aria-label="Correo">
+                                    <input type="email" aria-label="Correo" class="form-control" placeholder="mail@example.com">
                                 </div>
 
                                 <div class="input-group mt-1 mb-2" id="${passwordInputID}">
                                     <span class="input-group-text">Contraseña</span>
-                                    <input type="password" class="form-control" aria-label="Contraseña">
+                                    <input type="password" aria-label="Contraseña" placeholder="Escriba su contraseña" class="form-control" >
                                 </div>
                             </div>
 
@@ -123,51 +125,21 @@ const getRegistrationFormData = () => {
 /**
  * Realiza el envío de datos de registro del usuario, así como las validaciones. 
  * @author ariel.teruel@unah.hn
- * @version 1.0
+ * @version 2.0
  * @since 2026/03/18
- * @date 2026/03/18
- * @param {string} apiURL  
- * @returns {void}
+ * @date 2026/03/30
+ * @param {String} apiURL 
+ * @param {HTMLInputElement} emailInput 
+ * @param {HTMLInputElement} passwordInput 
+ * @param {HTMLInputElement} fname 
+ * @param {HTMLInputElement} mname 
+ * @param {HTMLInputElement} sname 
+ * @param {HTMLInputElement} ssname 
+ * @param {Array} roles
  */
 const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, mname, sname, ssname, roles) => {
     
-    // Pendiente: validaciones de nombres y apellidos (recuerde que mname y ssname pueden ser nulos)
-    // Considerar cambiar nombre de clase "LoginValidator"
-    LoginValidator.sanitizeInput(emailInput);
-    LoginValidator.sanitizeInput(fname);
-    LoginValidator.sanitizeInput(mname);
-    LoginValidator.sanitizeInput(sname);
-    LoginValidator.sanitizeInput(ssname);
-    
-    // Bastante de este código se comparte con "PushLoginButton". ¿Será adecuado unir eso en una sola función?
-    const errores = [];
-
-    if (!LoginValidator.isEmail(emailInput.value)) {
-        errores.push("El correo electrónico no es válido.");
-        emailInput.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(passwordInput.value)) {
-        errores.push("La contraseña no puede estar vacía.");
-        passwordInput.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(fname.value)) {
-        errores.push("El primer nombre no puede estar vacío.");
-        fname.classList.add("is-invalid");
-    }
-
-    if (!LoginValidator.isNotEmpty(sname.value)) {
-        errores.push("El primer apellido no puede estar vacío.");
-        sname.classList.add("is-invalid");
-    }
-
-    if (errores.length > 0) {
-
-        renderErrorToast(errores.join("<br>"));
-        return;
-    }
-
+    // Recuperar los ID de los roles escogidos y validar
     let chosenRoles = [];
     for (let elem of roles) {
         if (elem.checked === true) {
@@ -176,6 +148,26 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         }
     }
     chosenRoles = chosenRoles.join(",");
+    let errores = [];
+
+    if (chosenRoles.length === 0) {
+        errores.push("Necesita seleccionar al menos un rol para el usuario.");
+    }
+
+    // Validar demás campos
+    const validation = RegisterValidator.validateData(emailInput, passwordInput, fname, mname, sname, ssname);
+    let [validationResult, validationErrors] = [validation.data, validation.errors];
+    errores.push(...validationErrors);
+
+    // Generar error de validación
+    if (errores.length > 0) {
+
+        renderErrorToast(errores.join("<br>"));
+        return;
+    }
+
+    // Designar datos de envío 
+    [emailInput, passwordInput, fname, mname, sname, ssname] = validationResult;
 
     const data = {
         email: emailInput.value,
@@ -187,6 +179,7 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
         roles: chosenRoles
     };
 
+    // Realización de petición y manejo de respuesta
     try {
          const response = await fetch(
             apiURL,
@@ -198,16 +191,53 @@ const pushRegisterUserButton = async (apiURL, emailInput, passwordInput, fname, 
                 body: JSON.stringify(data)
             }
         );
-        console.log(response);
-        // Crear clase para respuestas de registro, o fusionarlas
-        //handleLoginResponse(response);
 
-    } catch (error) {
-        
-        renderErrorToast("Error en el registro.");
-        return;
+        const processedResponse = await response.json();
+
+        if (!response.ok || processedResponse.status === false) {
+            throw new ServerException("Ocurrió un error de servidor.");
+        } else {
+            renderSuccessToast(`El usuario ha sido creado con ID "${processedResponse.ID_USER}".`);
+            wipeFields(emailInput, passwordInput, fname, mname, sname, ssname, roles);
+        }
+
+    } catch (e) {
+
+        if (e instanceof ServerException) {
+            renderErrorToast(e.message);
+        } else {
+            renderErrorToast("Ocurrió un error desconocido.");
+        }
+
     }
             
 };
+
+/**
+ * Función para limpiar el formulario de registro cuando se realizó con éxito.
+ * @author ariel.teruel@unah.hn
+ * @version 1.0
+ * @date 2026/03/30
+ * @since 2026/03/30
+ * @param {HTMLInputElement} emailInput Correo 
+ * @param {HTMLInputElement} passwordInput Contraseña 
+ * @param {HTMLInputElement} fname Primer nombre
+ * @param {HTMLInputElement} mname Segundo nombre
+ * @param {HTMLInputElement} sname Primer apellido
+ * @param {HTMLInputElement} ssname Segundo apellido
+ * @param {Array} roles Arreglo con los roleCheckbox (que también son HTMLInputElement)
+ */
+function wipeFields (emailInput, passwordInput, fname, mname, sname, ssname, roles) {
+    
+    let Array = [emailInput, passwordInput, fname, mname, sname, ssname];
+    
+    for (let Elem of Array) {
+        Elem.value = "";
+    }
+
+    for (let role of roles) {
+        role.checked = false;
+    }
+}
 
 export {renderRegisterUserForm, pushRegisterUserButton, getRegistrationFormData};

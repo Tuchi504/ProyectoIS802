@@ -13,8 +13,8 @@ const isTitle = (title) => {
     if (title.length < 10 || title.length > 50) {
         return false;
     }
-
-    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()]+$/;
+    
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:\(\)#/]+$/;
     return regex.test(title);
 }
 
@@ -27,13 +27,12 @@ const isTitle = (title) => {
  * @param {string} description Descripción a validar.
  * @returns {boolean} True si la descripción es válida, false en caso contrario.
  */
-const isDescription = (description) => {
+const isDescription = (description, maxLength=255) => {
 
-    if (description.length < 10 || description.length > 255) {
+    if (description.length < 10 || description.length > maxLength) {
         return false;
     }
-
-    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()\n\r]+$/;
+    const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,\-:()\n\r#]+$/;
     return regex.test(description);
 }
 

@@ -15,16 +15,16 @@ class ActionListReports {
     /**
      * Método que se encarga de filtrar los reportes
      * @author jesus.zepeda@unah.hn
-     * @version 2.0
+     * @version 3.0
      * @since 2026/03/21
-     * @date 2026/03/23
+     * @date 2026/03/30
      * @param {ReportsList} reportsList Elemento customizado que contiene filas de reportes.
-     * @param {ReportsFooter} reportsFooter Elemento customizado que contiene la paginación.
+     * @param {Pagination} pagination Elemento customizado que contiene la paginación.
      * @param {Boolean} isFilterByPage Bandera para indicar si se está filtrando por página.
      * @param {Event} event Evento que desencadena el filtrado.
      * @returns {void} No retorna nada.
      */
-    static async filterReports(reportsList, reportsFooter, isFilterByPage, event) {
+    static async filterReports(reportsList, pagination, isFilterByPage, event) {
 
         if (ActionListReports.isFetching) return;
         ActionListReports.isFetching = true;
@@ -39,11 +39,11 @@ class ActionListReports {
             let currentPage = null;
 
             if (isFilterByPage) {
-                currentPage = reportsFooter.getCurrentPage();
+                currentPage = pagination.getCurrentPage();
             } else {
                 //Reiniciar la paginación a la primera página si no se está filtrando por página
-                reportsFooter.setCurrentPage(1);
-                currentPage = reportsFooter.getCurrentPage();
+                pagination.setCurrentPage(1);
+                currentPage = pagination.getCurrentPage();
             }
 
             const startDate = startDateInput.value;
@@ -65,8 +65,10 @@ class ActionListReports {
 
             const { numberOfPages, reports } = await reportsList.getReports(apiURL.toString());
 
-            reportsList.updateReports(reports);
-            reportsFooter.updatePagination(parseInt(numberOfPages));
+            reportsList.update(reports);
+            pagination.update(parseInt(numberOfPages));
+        } catch (error) {
+            console.error(error);
         } finally {
             ActionListReports.isFetching = false;
         }
@@ -75,9 +77,9 @@ class ActionListReports {
     /**
      * Método que se encarga de filtrar los reportes por página
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 2026/03/23
-     * @date 2026/03/23
+     * @date 2026/03/30
      * @param {ReportsList} reportsList Elemento customizado que contiene filas de reportes.
      * @param {ReportsFilter} reportsFilter Elemento customizado que contiene la paginación.
      * @param {Event} event Evento que desencadena el filtrado.
@@ -85,7 +87,10 @@ class ActionListReports {
      */
     static async filterReportsByPage(reportsList, reportsFilter, event) {
 
-        const reportsFooter = this;
+        if (ActionListReports.isFetching) return;
+
+        const pagination = this;
+
         let newPage = null;
 
         //Identificar el elemento de la paginación al que se le dió clic
@@ -102,12 +107,12 @@ class ActionListReports {
             return;
         }
 
-        const currentPage = reportsFooter.getCurrentPage();
+        const currentPage = pagination.getCurrentPage();
 
         //Determinar si fue "Anterior", "Siguiente" o un número de página específico
-        if (clickedElement.id === reportsFooter.prevAnchorId) {
+        if (clickedElement.id === pagination.prevAnchorId) {
             newPage = currentPage - 1;
-        } else if (clickedElement.id === reportsFooter.nextAnchorId) {
+        } else if (clickedElement.id === pagination.nextAnchorId) {
             newPage = currentPage + 1;
         } else {
             newPage = parseInt(clickedElement.textContent.trim());
@@ -115,10 +120,10 @@ class ActionListReports {
         }
 
         //Establecer la nueva página
-        reportsFooter.setCurrentPage(newPage);
+        pagination.setCurrentPage(newPage);
 
         //Filtrar de nuevo con la página nueva, con call para setear a reportsFilter como el this
-        ActionListReports.filterReports.call(reportsFilter, reportsList, reportsFooter, true, event);
+        ActionListReports.filterReports.call(reportsFilter, reportsList, pagination, true, event);
     }
 }
 
