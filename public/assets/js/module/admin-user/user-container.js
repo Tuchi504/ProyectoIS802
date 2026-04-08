@@ -68,6 +68,7 @@ if (!customElements.get("user-container")) {
 
 async function renderUserContainer() {
 
+    customElements.define("user-container", UserContainer);
     return customElements.whenDefined("user-container");
 };
 
