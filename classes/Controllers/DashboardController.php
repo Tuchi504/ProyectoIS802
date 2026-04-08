@@ -44,6 +44,11 @@ class DashboardController {
         }
     }
 
+    /**
+     * Método para obtener las metricas del mes actual
+     * @version 1.0
+     * @date 2026/04/06
+     */
     public function getDataMonth(){
         header("Content-Type: application/json");
         if($_SERVER["REQUEST_METHOD"] == "GET"){
@@ -54,6 +59,11 @@ class DashboardController {
         }
     }
 
+    /**
+     * Método para obtener las metricas del año actual
+     * @version 1.0
+     * @date 2026/04/07
+     */
     public function getDataYear(){
         header("Content-Type: application/json");
         if($_SERVER["REQUEST_METHOD"] == "GET"){
@@ -64,6 +74,11 @@ class DashboardController {
         }
     }
 
+    /**
+     * Método para obtener las metricas del semestre actual
+     * @version 1.0
+     * @date 2026/04/07
+     */
     public function getDataSemester(){
         header("Content-Type: application/json");
         if($_SERVER["REQUEST_METHOD"] == "GET"){

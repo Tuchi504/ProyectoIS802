@@ -82,6 +82,11 @@ class DashboardDAO {
         }
     }
 
+    /**
+     * Obtiene una lista con todas las metricas de interes del mes actual.
+     * @version 1.0
+     * @return array estadisticas simples, número de casos por estado, número de reportes por estado, número de reportes por tipo de riesgo, número de evidencias por tipo de archivo, cantidad  
+     */
     public function getDataMonth(): array {
         $connection = null;
         try {
@@ -159,6 +164,11 @@ class DashboardDAO {
         }
     }
 
+    /**
+     * Obtiene una lista con todas las metricas de interes del año actual.
+     * @version 1.0
+     * @return array estadisticas simples, número de casos por estado, número de reportes por estado, número de reportes por tipo de riesgo, número de evidencias por tipo de archivo, cantidad  
+     */
     public function getDataYear(): array {
         $connection = null;
         try {
@@ -236,6 +246,11 @@ class DashboardDAO {
         }
     }
 
+    /**
+     * Obtiene una lista con todas las metricas de interes del semestre actual.
+     * @version 1.0
+     * @return array estadisticas simples, número de casos por estado, número de reportes por estado, número de reportes por tipo de riesgo, número de evidencias por tipo de archivo, cantidad  
+     */
     public function getDataSemester(): array {
         $connection = null;
         try {

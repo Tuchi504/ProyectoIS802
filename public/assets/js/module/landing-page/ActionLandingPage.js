@@ -213,13 +213,17 @@ class ActionLandingPage {
                 <i class="bi bi-person-badge-fill me-3"></i>
                 <div>
                     <div class="fw-bold">
-                        ${item.first_name} ${item.middle_name} ${item.last_name} ${item.second_last}
+                        ${item.full_name}
                     </div>
                     <div class="text-secondary small">
                         Rol: ${item.roles}
                     </div>
                     <div class="text-secondary small">
                         Correo electrónico: ${item.email}
+                    </div>
+                    <div class="text-secondary small">
+                        Puesto en la comisión: ${item.position}<br>
+                        Tipo de miembro en la comisión: ${item.type_user}
                     </div>
                 </div>
             </div>
@@ -268,7 +272,7 @@ class ActionLandingPage {
     static async syncWithServer(containerMembers){
 
         try {
-            const response = await fetch('api/users/get/users/index.php',{
+            const response = await fetch('api/users/get/user_position/index.php',{
                 method: 'GET'
             });
 

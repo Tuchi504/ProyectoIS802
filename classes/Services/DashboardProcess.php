@@ -48,6 +48,12 @@ class DashboardProcess {
         }
     }
 
+    /**
+     * Obtiene las métricas del mes actual.
+     * @version 1.0
+     * @date 2026/04/06
+     * @return array nombre de estadisticas junto a su valor númerico.
+     */
     public function getDataMonth(): array {
         try {
             return $this->dashboardDao->getDataMonth();
@@ -56,6 +62,12 @@ class DashboardProcess {
         }
     }
 
+    /**
+     * Obtiene las métricas del año actual.
+     * @version 1.0
+     * @date 2026/04/07
+     * @return array nombre de estadisticas junto a su valor númerico.
+     */
     public function getDataYear(): array {
         try {
             return $this->dashboardDao->getDataYear();
@@ -64,6 +76,12 @@ class DashboardProcess {
         }
     }
 
+    /**
+     * Obtiene las métricas del semestre actual.
+     * @version 1.0
+     * @date 2026/04/07
+     * @return array nombre de estadisticas junto a su valor númerico.
+     */
     public function getDataSemester(): array {
         try {
             return $this->dashboardDao->getDataSemester();

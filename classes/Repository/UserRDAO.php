@@ -461,5 +461,42 @@ class UserRDAO {
             }
         }
     }
+
+    public function getUsersWithPositions(): array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_GET_ACTIVE_COMMISSION_USERS(?)";
+        $data = [];
+
+        try {
+            $connection = $this->con->getConnection();
+            $env = EnviromentReader::read();
+            $seedEmail = trim($env['SEED_EMAIL']);
+
+            $result = $connection->execute_query($sp,[$seedEmail]);  
+
+            foreach ($result as $row) {
+                $data[] = [
+                    "full_name" => $row['full_name'],
+                    "roles"     => $row['roles'],
+                    "position"  => $row['position'],
+                    "type_user" => $row['type_user'],
+                    "email"     => $row['email']
+                ];
+            }
+
+            return [
+                "status" => true,
+                "data"   => $data
+            ];
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error: " .$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
+
     
 }

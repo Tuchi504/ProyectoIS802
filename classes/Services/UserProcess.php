@@ -282,4 +282,12 @@ class UserProcess {
             return Response::errorMessage(false, $e->getMessage());
         }
     }
+
+    public function getUsersWithPositions(): array {
+        try {
+            return $this->userDao->getUsersWithPositions();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 }
