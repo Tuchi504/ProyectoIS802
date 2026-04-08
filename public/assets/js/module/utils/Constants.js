@@ -15,6 +15,8 @@ const PERIOD_FILTER_ENG = Object.freeze({
 
 // Estos objetos contienen las configuraciones usadas en los gráficos
 const PIE_CHART_OPTIONS = {
+    responsive: true,
+    maintainAspectRatio: false,
     animations: {
         radius: {
             duration: 800,
@@ -25,6 +27,8 @@ const PIE_CHART_OPTIONS = {
 }
 
 const LINE_CHART_OPTIONS = {
+    responsive: true,
+    maintainAspectRatio: false,
     animation: {
         duration: 1600,
         easing: 'easeInOutQuart',
@@ -41,6 +45,8 @@ const LINE_CHART_OPTIONS = {
 
 
 const BAR_CHART_OPTIONS = {
+    responsive: true,
+    maintainAspectRatio: false,
     scales: {
         y: {
             beginAtZero: true

@@ -3,6 +3,7 @@ import { PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, RISK_TYPE_COLOR, L
 import { ServerException } from "../utils/ServerException.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 
+let reportData = {};
 /**
  * Clase que abstrae información relevante para la obtención de datos
  * y métodos para obtenerla, estructurarla, y actualizarla.
@@ -35,6 +36,11 @@ class DashboardDisplay extends HTMLElement {
 
                                 <input type="radio" class="btn-check" name="period" id="filter-3" autocomplete="off" disabled>
                                 <label class="btn btn-dark" for="filter-3">Último ${PERIOD_FILTER[3].toLowerCase(PERIOD_FILTER[3])}</label>
+                            </div>
+                            <div class="mt-auto pt-4">
+                                <p class="text-muted small text-uppercase fw-bold mb-3">Exportar</p>
+                                <button type="button" class="btn btn-outline-info w-100 mb-2 btn-sm" id="buttonExportEjec">Reporte Ejecutivo</button>
+                                <button type="button" class="btn btn-outline-warning w-100 btn-sm" id="buttonExportClient">Reporte Cliente</button>
                             </div>
                     </div> 
                     
@@ -164,6 +170,17 @@ class DashboardDisplay extends HTMLElement {
                 monthParameterDataChart2.push(Elem.mes);
                 dataParameterDataChart2.push(parseInt(Elem.num_casos));
             }
+
+            reportData = {
+                reports: {
+                    months: monthParameterDataChart1,
+                    values: dataParameterDataChart1
+                },
+                cases: {
+                    months: monthParameterDataChart2,
+                    values: dataParameterDataChart2
+                }
+            };
 
             const lineChart1ProcessedData = {
                 type: 'line',
@@ -317,6 +334,34 @@ class DashboardDisplay extends HTMLElement {
                 },
                 options: BAR_CHART_OPTIONS
             };
+            
+            reportData = {
+                reports: reportData.reports,
+                cases: reportData.cases,
+                riskTypes: {
+                    labels: labelParameterRiskTypeRawData,
+                    values: dataParameterRiskTypeRawData
+                },
+                dataTypes: {
+                    labels: labelParameterDataTypeRawData,
+                    values: dataParameterDataTypeRawData
+                },
+                caseStates: {
+                    labels: labelParameterCaseStateRawData,
+                    values: dataParameterCaseStateRawData
+                },
+                reportStates: {
+                    labels: labelParameterReportStateRawData,
+                    values: dataParameterReportStateRawData
+                },
+                simples: {
+                    labels: labelParameterSimpleRawData,
+                    values: dataParameterSimpleRawData
+                },
+                discarded: {
+                    value: parseInt(discardedRawData[0].num_descartadas)
+                }
+            };
 
             return [riskTypeStructuredData, dataTypeStructuredData, caseStateStructuredData, 
                 reportStateStructuredData, simpleStructuredData, discardedStructuredData];
@@ -410,6 +455,80 @@ class DashboardDisplay extends HTMLElement {
         return processedData;
     }
 
+    static showEjecReport(){
+        if (!reportData.riskTypes) {
+            renderErrorToast("Seleccioná un período primero para generar el reporte completo.");
+            return;
+        }else{
+            window.print();
+        }
+    }
+
+
+    static buildReportClient(){
+
+        if (!reportData.riskTypes) {
+            renderErrorToast("Seleccioná un período primero para generar el reporte completo.");
+            return;
+        }
+
+        const reportHTML = `
+            <div id="client-report">
+                <h2>Reporte Cliente</h2>
+                <hr>
+                <h5>Reportes</h5>
+                ${reportData.reports.months.map((month, i) => 
+                    `<p>${month}: <strong>${reportData.reports.values[i]}</strong></p>`
+                ).join('')}
+                <hr>
+                <h5>Casos de riesgo ocupacional</h5>
+                ${reportData.cases.months.map((month, i) => 
+                    `<p>${month}: <strong>${reportData.cases.values[i]}</strong></p>`
+                ).join('')}
+                <hr>
+                <h5>Tipos de riesgo</h5>
+                ${reportData.riskTypes.labels.map((label, i) =>
+                    `<p>${label}: <strong>${reportData.riskTypes.values[i]}</strong></p>`
+                ).join('')}
+
+                <h5>Tipos de dato (evidencias)</h5>
+                ${reportData.dataTypes.labels.map((label, i) =>
+                    `<p>${label}: <strong>${reportData.dataTypes.values[i]}</strong></p>`
+                ).join('')}
+
+                <h5>Estados de casos</h5>
+                ${reportData.caseStates.labels.map((label, i) =>
+                    `<p>${label}: <strong>${reportData.caseStates.values[i]}</strong></p>`
+                ).join('')}
+
+                <h5>Estados de reportes</h5>
+                ${reportData.reportStates.labels.map((label, i) =>
+                    `<p>${label}: <strong>${reportData.reportStates.values[i]}</strong></p>`
+                ).join('')}
+
+                <h5>Estadisticas simples</h5>
+                ${reportData.simples.labels.map((label, i) =>
+                    `<p>${label}: <strong>${reportData.simples.values[i]}</strong></p>`
+                ).join('')}
+
+                <hr>
+                <h5>Evidencias descartadas</h5>
+                <p>Total: <strong>${reportData.discarded.value}</strong></p>
+            </div>
+        `;
+        
+        const div = document.createElement('div');
+        div.innerHTML = reportHTML;
+        document.body.appendChild(div);
+
+        window.print();
+
+        document.body.removeChild(div);
+
+    }
+
+
+
     /**
      * Este método recibe datos con los tres filtros posibles y el retorno por defecto.
      * También maneja las excepciones relacionadas a este proceso.
@@ -455,4 +574,4 @@ const registerDashboard = () => {
     customElements.define("dashboard-display", DashboardDisplay);
 };
 
-export {registerDashboard};
+export {registerDashboard,DashboardDisplay};

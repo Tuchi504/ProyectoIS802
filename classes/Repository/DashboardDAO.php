@@ -96,7 +96,6 @@ class DashboardDAO {
             $simples = [
                 "num_reincidencias" => $row['num_reincidencias'],
                 "num_consecuencias" => $row['num_consecuencias'],
-                "promedio_dias"     => $row['promedio_dias'],
                 "num_pendientes"    => $row['num_pendientes']
             ];
 
@@ -178,7 +177,6 @@ class DashboardDAO {
             $simples = [
                 "num_reincidencias" => $row['num_reincidencias'],
                 "num_consecuencias" => $row['num_consecuencias'],
-                "promedio_dias"     => $row['promedio_dias'],
                 "num_pendientes"    => $row['num_pendientes']
             ];
 
@@ -260,7 +258,6 @@ class DashboardDAO {
             $simples = [
                 "num_reincidencias" => $row['num_reincidencias'],
                 "num_consecuencias" => $row['num_consecuencias'],
-                "promedio_dias"     => $row['promedio_dias'],
                 "num_pendientes"    => $row['num_pendientes']
             ];
 

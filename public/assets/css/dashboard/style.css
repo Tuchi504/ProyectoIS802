@@ -1,6 +1,7 @@
 div.chart-item {
     color: black;
     position: relative;
+    height: 300px;
 }
 
 html,body {
@@ -14,7 +15,8 @@ html,body {
 }
 
 .chart-item canvas {
-  max-height: 280px;
+  max-height: 300px;
+  height: 100% !important;
 }
 
 #stats-column {
