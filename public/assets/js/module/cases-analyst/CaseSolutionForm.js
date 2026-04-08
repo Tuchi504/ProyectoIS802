@@ -520,7 +520,7 @@ Registrando solución...
                 throw new Error(`Error al registrar la solución del caso: ${responseData.message}`);
             }
 
-            renderSuccessModal("Solución registrada exitosamente!");
+            renderSuccessModal("Solución registrada exitosamente!", "La solución del caso se ha registrado exitosamente!");
             registerCaseSolutionButton.disabled = false;
             registerCaseSolutionButton.innerHTML = registerCaseSolutionButtonInnerHTML;
 
