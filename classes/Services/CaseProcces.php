@@ -161,4 +161,41 @@ class CaseProcces{
             return Response::errorMessage(false, $e->getMessage());
         }
     }
+    /**
+     * Asigna el caso al analista que lo está revisando.
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param array $data Contiene el id del caso y la nota que va a guardar .
+     * @return array Contiene un estado y mensaje si se realizó con éxito o no.
+     */
+    public function saveNote(array $data): array {
+
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start(); 
+        }
+
+        $note = $data["note"];
+        $idCase = $data["idCase"];
+        $userId = $_SESSION["ID_USER"] ?? null;
+
+        if (!$userId) {
+            return Response::errorMessage(false, "No hay sesión iniciada");
+        }
+
+        try {
+            $result = $this->caseDAO->saveNote($note, $idCase, $userId);
+            
+            if ($result["status"]) {
+                $result["userName"] = $_SESSION['USER_NAME'] ?? null;
+                $result["idUser"] = $userId;
+                return $result;
+            } else {
+                return $result;
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
 }

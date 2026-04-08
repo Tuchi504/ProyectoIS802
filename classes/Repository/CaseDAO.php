@@ -313,4 +313,42 @@ class CaseDAO {
             }
         }
     }
+
+    /**
+     * Agrega una nota a un caso
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param int $idCase Id del caso que va a adjuntar la nota
+     * @param int $idUser Id del usuario.
+     * @return array Mensaje de confirmación si se registro la nota el caso.
+     */
+    public function saveNote(string $note, int $idCase, int $idUser): array {
+        $connection = null;
+        $sp = "CALL db_case_tracking.SP_ADD_NOTE(?,?,?)";
+
+        try {
+            $connection = $this->con->getConnection();
+
+            $result = $connection->execute_query($sp, [$note, $idCase, $idUser]);
+
+            $data = $result->fetch_assoc();
+
+            if ($data && isset($data['CREATED_AT'])) {
+                return ([
+                    "status" => true,
+                    "created_at" => $data['CREATED_AT']
+                ]);
+            } else {
+                return Response::errorMessage(false, "No se pudo guardar la nota");
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }

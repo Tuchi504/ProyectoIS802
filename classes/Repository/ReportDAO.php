@@ -109,8 +109,8 @@ class ReportDAO {
      */
     public function getReportEvidence(int $id, ?int $idUser) : array {
         $connection = null;
-        // agregar el iduser
-        $sp = "CALL SP_GET_REPORT_DETAILS(?,?)";
+        
+        $sp = "CALL db_reporting.SP_GET_REPORT_DETAILS(?,?)";
         $report = []; 
 
         try {
