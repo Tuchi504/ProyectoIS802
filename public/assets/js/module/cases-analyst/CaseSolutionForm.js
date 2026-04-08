@@ -2,6 +2,8 @@ import { validateDocumentFile, validateImageFile, validateVideoFile, validateAud
 import { isDescription } from "../utils/text-validators.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+
 class CaseSolutionForm extends HTMLElement {
 
     constructor() {
