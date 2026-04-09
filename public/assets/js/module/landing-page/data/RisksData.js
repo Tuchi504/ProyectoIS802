@@ -7,7 +7,7 @@ const risks = [
 },
 {
     title: "Riesgo mecánico",
-    description: "Variedad de elementos que pueden convertirse en factores de riesgo cuyos elementos son todos aquellos instrumentos que permiten realizar el trabajo de forma eficiente como herramientas o maquinas",
+    description: "Los factores de riesgo mecánico comprenden todos aquellos instrumentos, herramientas o máquinas que, aunque permiten un trabajo eficiente, representan un peligro potencial.",
     image: "assets/img/landing-page/risk_mecanical.webp"
 },
 {
@@ -17,7 +17,7 @@ const risks = [
 },
 {
     title: "Riesgos químicos",
-    description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
+    description: "Considerados un factor crítico en la higiene industrial, los riesgos químicos afectan la salud de forma local o sistémica de acuerdo con el tipo de sustancia y su vía de exposición.",
     image: "assets/img/landing-page/risk_quimical.webp"
 },
 {
@@ -32,7 +32,7 @@ const risks = [
 },
 {
     title: "Riesgos ergonómico",
-    description: "Factor de gran importancia en la higiene industrial, porque puede afectar la salud a nivel local o sistemico segun sea la sustancia",
+    description: "Factores de riesgo que involucran el diseño de puestos, herramientas y tareas que, de no ser adecuados, afectan la salud física del personal.",
     image: "assets/img/landing-page/risk_ergonomic.webp"
 }
 ];

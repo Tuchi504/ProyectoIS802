@@ -1,3 +1,11 @@
+table,tr,td,th {
+  border: 2px solid black;
+}
+
+th{
+  background-color: lightpink;
+}
+
 div.chart-item {
     color: black;
     position: relative;
@@ -63,7 +71,7 @@ html,body {
    }
 
   @page {
-    size: A4 landscape;
+    size: A4;
     margin: 10mm;
   }
 
