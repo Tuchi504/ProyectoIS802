@@ -283,6 +283,34 @@ class CaseDAO {
             }
         }
     }
+    /**
+     * Desvincula un reporte asociado a un caso
+     * @version 1.2
+     * @param int $idReport id del reporte
+     * @param int $idReport id del caso
+     * @return array mensaje de confirmación si se desbloqueó el reporte.
+     */
+    public function unlikReport(int $idCase,int $idReport,int $idUser,string $message,array $evidence) : array {
+        $connection = null;
+        $sp = "CALL db_audit.SP_UNLINK_REPORT(?,?,?,?)"; 
+        
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence)]);
+            if($connection->affected_rows > 0){
+                return Response::errorMessage(true,"Reporte desvinculado");
+            }else{
+                return Response::errorMessage(false,"Este reporte no se puede desvincular del caso");
+            }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){ 
+                $connection->close(); 
+            }
+        }
+    }
 
     /**
      * Asigna un caso al usuario actual.

@@ -202,6 +202,51 @@ class CaseProcces{
         }
     }
     /**
+     * Desvincular caso de un reporte asociado
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @param array $data Contiene el id del caso y el reporte que se va a desvincular .
+     * @return array Contiene un estado y mensaje si se realizó con éxito o no.
+     */
+    public function unlikReport(int $idReport,int $idCase,int $justification,array $files): array {
+
+        try {
+            if (!isset($files) || empty($files['name'][0])) {
+                return Response::errorMessage(false, "No se recibieron archivos");
+            }
+
+            $processedFiles = $this->evidenceFileService->processFiles($files);
+            $evidencesForDB = [];
+
+            foreach ($processedFiles as $file) {
+                $evidencesForDB[] = [
+                    "filePath" => $file["filePath"],
+                    "fileName" => $file["fileName"],
+                    "fileMimeType" => $file["fileMimeType"]
+                ];
+            }
+
+            session_start();
+            $idUser = $_SESSION['ID_USER'];
+
+            $result = $this->caseDAO->unlikReport($idCase,$idReport,$idUser,$justification,$evidencesForDB);
+
+            if ($result["status"]) {
+
+                $uploaded = $this->evidenceFileService->uploadFiles($processedFiles);
+
+                if (!$uploaded) {
+                    return Response::errorMessage(false, "Error al subir archivos a S3");
+                }
+            }
+            return $result;
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+    /**
      * Guarda una solución de un caso
      * @author agblandin@unah.hn
      * @version 1.0
