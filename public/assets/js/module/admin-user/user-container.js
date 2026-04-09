@@ -107,9 +107,9 @@ function assignPagingElements (container = document.createElement("user-containe
 
 /**
  * Función que actualiza el contenedor de usuarios. 
- * @author ariel.teruel@unah.hn
- * @version 1.0
- * @date 2026/04/03
+ * @author ariel.teruel@unah.hn cesarmarquez@unah.hn
+ * @version 2.0
+ * @date 2026/04/08
  * @since 2024/04/03
  * @param {HTMLElement} container El UserContainer 
  * @param {number} newPage La página seleccionada
@@ -133,6 +133,7 @@ function changeUserPage (container = document.createElement("user-container"), n
             let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
             let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
             let modalRolesCycle = document.querySelector('#modifyUsers');
+            let modalChangeDeactivateUser = document.querySelector('#modifyUserDeactivated');
 
             if(listOfUsers){
                 listOfUsers.forEach(item =>{
@@ -142,6 +143,10 @@ function changeUserPage (container = document.createElement("user-container"), n
                     if(textState=="activo"){
                         item.addEventListener("click",(event)=>{
                             ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                        });
+                    }else{
+                        item.addEventListener("click",(event)=>{
+                            ActionAdminUser.changeDeactivateUser(modalChangeDeactivateUser,event);
                         });
                     }
                 });

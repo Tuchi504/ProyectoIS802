@@ -14,6 +14,8 @@ if($_SERVER['REQUEST_METHOD'] == 'PUT'){
         $users->updateUserRoles();
     }else if($data['action']=='updatePositions'){
         $users->updateUserPositions();
+    }else if($data['action']=='reactivate_user'){
+        $users->reactiveUser();
     }
    
 }

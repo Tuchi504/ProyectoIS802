@@ -462,6 +462,12 @@ class UserRDAO {
         }
     }
 
+    /**
+     * Obtiene los usuarios que tiene un puesto en la comisión mixta.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Resultado con los usuarios con un puesto en la comisión mixta junto a otra información.
+     */
     public function getUsersWithPositions(): array {
         $connection = null;
         $sp = "CALL db_auth.SP_GET_ACTIVE_COMMISSION_USERS(?)";
@@ -498,5 +504,29 @@ class UserRDAO {
         }
     }
 
+    /**
+     * Actualiza el estado de usuario de desactivado a activado.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Resultado con confirmación de operación.
+     */
+    public function reactiveUser(int $idUser): array {
+        $connection = null;
+        $sp = "CALL db_auth.SP_ACTIVATE_USER(?)";
+        try {
+            $connection = $this->con->getConnection();
+            $connection->execute_query($sp, [$idUser]);
+            return [
+                "status"  => true,
+                "message" => "Usuario activado correctamente."
+            ];
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
     
 }

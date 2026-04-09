@@ -26,6 +26,9 @@ const main = async () => {
     const confirmationChgPosition = document.getElementById("confirmationChangePositionButton");
     const modalSuccess = document.getElementById('modalSuccess');
     const modalConfirmation = document.getElementById('exampleModalToggle2');
+    const buttonSendReactivateUser = document.getElementById('buttonReactiveUser');
+    const buttonSendFireUser = document.getElementById('fireUser');
+    let modalChangeDeactivateUser = document.querySelector('#modifyUserDeactivated');
     const [form, emailField, passField, fnameField, mnameField, snameField, ssnameField, sendButton, roles] = getRegistrationFormData();
     const apiURL = form.getAttribute("data-api-url");
 
@@ -69,6 +72,25 @@ const main = async () => {
             ActionAdminUser.sendChanges(modalRoles,modalSuccess,UserContainer);
         });
     }
+
+    if(modalChangeDeactivateUser){
+        modalChangeDeactivateUser.addEventListener("hidden.bs.modal",(event)=>{
+            const button = event.currentTarget._relatedButton;
+
+            if(button){
+                button.classList.remove('disabled');
+                event.currentTarget._relatedButton = null;
+            }
+        });
+    }
+
+    if(buttonSendReactivateUser){
+        buttonSendReactivateUser.addEventListener("click",()=>{
+            let UserContainer = document.querySelector('#user-container');
+            ActionAdminUser.sendReactivateUser(modalChangeDeactivateUser,modalSuccess,UserContainer);
+        });
+    }
+
 
     if(modalRoles){
         modalRoles.addEventListener("hidden.bs.modal",(event)=>{
