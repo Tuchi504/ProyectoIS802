@@ -27,7 +27,7 @@ class DashboardDisplay extends HTMLElement {
      */
     async connectedCallback() {
 
-        this.filterSetting = null;
+        this.filterSetting = 0;
         this.apiURL = this.getAttribute("data-api-url");
         this.buttons = null;
 
@@ -38,6 +38,7 @@ class DashboardDisplay extends HTMLElement {
                     <div class="col-sm-2 d-flex flex-column border-end rounded p-3" id="configuration-column">
                             <p class="text-muted small text-uppercase fw-bold mb-3" id="period-label">Periodo</p>
                             <div class="btn-group-vertical w-100" role="group">
+                            
                                 <input type="radio" class="btn-check" name="period" id="filter-1" autocomplete="on" disabled>
                                 <label class="btn btn-dark" for="filter-1">Último ${PERIOD_FILTER[1].toLowerCase(PERIOD_FILTER[1])}</label>
 
@@ -46,6 +47,15 @@ class DashboardDisplay extends HTMLElement {
 
                                 <input type="radio" class="btn-check" name="period" id="filter-3" autocomplete="off" disabled>
                                 <label class="btn btn-dark" for="filter-3">Último ${PERIOD_FILTER[3].toLowerCase(PERIOD_FILTER[3])}</label>
+                                
+                                <div class="input-group input-group-m mt-3">
+                                    <label class="input-group-text" for="start-filter">INICIO</label>
+                                    <input type="date" class="form-control" name="custom-period" id="start-filter"></input>
+                                    <label class="input-group-text" for="end-filter">FIN</label>
+                                    <input type="date" class="form-control" name="custom-period" id="end-filter"></input>
+                                </div>
+                                <button class="btn btn-dark" name="period" id="custom-period-button" disabled>Enviar</button>
+
                             </div>
                             <div class="mt-auto pt-4">
                                 <p class="text-muted small text-uppercase fw-bold mb-3">Exportar</p>
@@ -145,11 +155,15 @@ class DashboardDisplay extends HTMLElement {
                 this.lineChart2 = new Chart(lineChartElement2, chart2Data);
             }
 
+            this.dateFilter = this.querySelectorAll(`input[name="custom-period"]`);
+            this.customFilterButton = this.querySelector("button#custom-period-button");
             this.buttons = this.querySelectorAll('input[name="period"]');
             this.buttons.forEach(input => {
                 input.disabled = false;
                 input.addEventListener('change', this.toggleButtonAction.bind(this, input));
             });
+            this.customFilterButton.disabled = false;
+            this.customFilterButton.addEventListener('click', this.toggleButtonAction.bind(this, this.customFilterButton));
 
             this.labels = this.querySelectorAll('label');
     }
@@ -162,12 +176,12 @@ class DashboardDisplay extends HTMLElement {
      * @date 2026/04/07
      * @since 2026/04/06
      * @param {JSON} data Los datos recibidos de la petición para los múltiples gráficos 
-     * @param {number} filterNumber Si va vacío, estructura los datos de los dos gráficos de línea. Si no, cambia el texto mostrado en los Chart
+     * @param {boolean} defaultInstruction En caso de ser verdadero, se construyen los Chart por defecto. 
      * @returns {Array} Un arreglo con los datos en la forma requerida para construir cada Chart
      */
-    structureChartData (data, filterNumber = 0) {
+    structureChartData (data, defaultInstruction = true) {
 
-        if (filterNumber === 0) {
+        if (defaultInstruction) {
 
             const lineChart1RawData = data.reports;
             const lineChart2RawData = data.cases;
@@ -389,19 +403,39 @@ class DashboardDisplay extends HTMLElement {
     /**
      * Función que contiene al flujo superficial de acciones cuando se cambia el filtro de estadísticas.
      * @author ariel.teruel@unah.hn
-     * @version 2.0
-     * @date 2026/04/08
+     * @version 3.0
+     * @date 2026/04/09
      * @since 2026/04/07
      * @param {HTMLInputElement} toggleButton El botón con sus propiedades
      * @return {void} Sólamente altera las propiedades del objeto 
      */
     async toggleButtonAction (toggleButton = new HTMLInputElement) {
         
+        let param;
+
+        this.customFilterButton.disabled = true;
         this.buttons.forEach((input) => {
             input.disabled = true;
         });
 
-        const param = parseInt(toggleButton.id.split("-")[1]);
+        if (toggleButton.id === "custom-period-button") {
+
+            if (this.dateFilter[0].value >= this.dateFilter[1].value) {
+                renderErrorToast("La fecha de inicio no puede ser mayor o igual a la fecha final.");
+                this.buttons.forEach((input) => {
+                    input.disabled = false;
+                });
+                this.customFilterButton.disabled = false;
+                return;
+            }
+            
+            param = `startDate=${this.dateFilter[0].value}&endDate=${this.dateFilter[1].value}`;
+            this.filterSetting = 4;
+        } else {
+
+            param = parseInt(toggleButton.id.split("-")[1]);
+        }
+        
         const structuredData = await this.obtainProcessedChartData(param);
 
         if (structuredData !== null) {
@@ -412,6 +446,7 @@ class DashboardDisplay extends HTMLElement {
         this.buttons.forEach((input) => {
             input.disabled = false;
         });
+        this.customFilterButton.disabled = false;
     }
 
     /**
@@ -428,7 +463,7 @@ class DashboardDisplay extends HTMLElement {
 
         const periodDiv = this.querySelectorAll(".period-chart");
         
-        if (this.filterSetting === null) {
+        if (this.filterSetting === 0) {
             // Dibuja por primera vez los gráficos
             const periodHeader = this.querySelector("#period-header");
 
@@ -479,16 +514,30 @@ class DashboardDisplay extends HTMLElement {
      * @version 2.0
      * @date 2026/04/07
      * @since 2026/04/06
-     * @param {number} filterNumber Uno de tres filtros posibles (o el filtro vacío, que realiza la petición por defecto), con uno de los valores de LLAVE establecidos en PERIOD_FILTER_ENG
+     * @param {number || string} filter Uno de tres filtros posibles (o el filtro vacío, que realiza la petición por defecto), con uno de los valores de LLAVE establecidos en PERIOD_FILTER_ENG || una cadena con fecha final y fecha de inicio.
      * @returns {Array}  Un arreglo con los datos para cada gráfico
      */
-    async obtainProcessedChartData (filterNumber = 0) {
+    async obtainProcessedChartData (filter = 0) {
         
-        const fetchParam = PERIOD_FILTER_ENG[filterNumber];
+        // En el caso original, filter es un número. Sin embargo, para el filtro personalizado, 
+        // directamente contiene los parámetros de la URL, siendo una cadena. Aunque esto no es ideal,
+        // lo considero un homenaje a la naturaleza caótica y aterradora de JavaScript.
+        // En caso de continuar el proyecto, esta incomodidad se corregiría.
+
+        let fetchParam, structureChartDefault;
+        structureChartDefault = false;
+        if (filter === 0) {
+            fetchParam = 'default';
+            structureChartDefault = true;
+        } else if (typeof filter === "number") {
+            fetchParam = PERIOD_FILTER_ENG[filter];
+        } else {
+            fetchParam = filter;
+        }
 
         let rawData, processedData;
         rawData = await this.fetchChartData(fetchParam);
-        processedData = rawData !== null ? this.structureChartData(rawData.data, filterNumber) : null;
+        processedData = rawData !== null ? this.structureChartData(rawData.data, structureChartDefault) : null;
         
         return processedData;
     }
@@ -649,8 +698,8 @@ class DashboardDisplay extends HTMLElement {
      * Este método recibe datos con los tres filtros posibles y el retorno por defecto.
      * También maneja las excepciones relacionadas a este proceso.
      * @author ariel.teruel@unah.hn
-     * @version 1.0
-     * @date 2026/04/06
+     * @version 2.0
+     * @date 2026/04/09
      * @sice 2026/04/06
      * @param {String} filter Uno de los filtros pre-definidos como constantes en el sistema. El flujo de datos no puede permitir un filtro inesperado. 
      * @returns {Promise} La respuesta procesada del servidor. Si no se puede obtener, retorna nulo.
@@ -660,9 +709,11 @@ class DashboardDisplay extends HTMLElement {
         let urlParams;
         if (filter === 'default') {
             urlParams = '';
-        } else {
+        } else if (filter === PERIOD_FILTER_ENG[1] || filter === PERIOD_FILTER_ENG[2] || filter === PERIOD_FILTER_ENG[3]) {
             urlParams = `?period=${filter}`;
-        };
+        } else {
+            urlParams = `?${filter}`;
+        }
 
         try {
 

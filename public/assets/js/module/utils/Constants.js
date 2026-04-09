@@ -3,14 +3,16 @@ const PERIOD_FILTER = Object.freeze({
     0: "default",
     1: "MES",
     2: "SEMESTRE",
-    3: "AÑO"
+    3: "AÑO",
+    4: "custom"
 });
 
 const PERIOD_FILTER_ENG = Object.freeze({
     0: "default",
     1: "MONTH",
     2: "SEMESTER",
-    3: "YEAR"
+    3: "YEAR",
+    4: "custom"
 })
 
 // Estos objetos contienen las configuraciones usadas en los gráficos
