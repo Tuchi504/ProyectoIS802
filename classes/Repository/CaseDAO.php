@@ -192,14 +192,14 @@ class CaseDAO {
         }
     }
 
-    public function getCasesByIdOrTitle(string $title,string $idCase) : array{
+    public function getCasesByTitle(string $title) : array{
       $connection = null;
       $data = [];
-      $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?,?)";
+      $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?)";
 
       try{
         $connection = $this->con->getConnection();
-        $result = $connection->execute_query($sp,[$title,$idCase]);
+        $result = $connection->execute_query($sp,[$title]);
             foreach ($result as $row) {
             $data[] = [
             "id"           => $row["ID_CASE"],

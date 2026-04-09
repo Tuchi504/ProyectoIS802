@@ -1,11 +1,11 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
-
+import { renderErrorToast } from "../utils/ErrorToast.js";
 /**
  * Clase que representa a la lista de reportes anónimos.
  * @author jesus.zepeda@unah.hn
- * @version 3.0
+ * @version 4.0
  * @since 2026/03/16
- * @date 2026/03/21
+ * @date 2026/04/09
  */
 class ReportsList extends HTMLElement {
 
@@ -19,6 +19,9 @@ class ReportsList extends HTMLElement {
         this.apiUrlReportEvidencesGet = null;
         this.numberOfPages = 0;
         this.reports = [];
+        this.selectedReports = [];
+
+        this.attachToCaseButton = null;
     }
 
     /**
@@ -30,9 +33,22 @@ class ReportsList extends HTMLElement {
         this.apiUrlReportsGet = this.getAttribute("data-api-url-reports-get");
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
 
+        this.attachReportsModalId = this.getAttribute("data-attach-reports-modal-id");
+        this.attachReportsModalTitleId = this.getAttribute("data-attach-reports-modal-title-id");
+        this.attachReportsSelectedReportsCountId = this.getAttribute("data-attach-reports-selected-reports-count-id");
+        this.attachReportsSelectedReportsContainerId = this.getAttribute("data-attach-reports-selected-reports-container-id");
+        this.attachReportsSearchCaseInputId = this.getAttribute("data-attach-reports-search-case-input-id");
+        this.attachReportsSearchResultsCountId = this.getAttribute("data-attach-reports-search-results-count-id");
+        this.attachReportsSearchResultsContainerId = this.getAttribute("data-attach-reports-search-results-container-id");
+        this.attachReportsAttachReportsButtonId = this.getAttribute("data-attach-reports-attach-reports-button-id");
+        this.apiUrlCasesSearchGet = this.getAttribute("data-api-url-cases-search-get");
+        this.apiUrlReportAttachmentsPost = this.getAttribute("data-api-url-report-attachments-post");
+
         const { numberOfPages, reports } = await this.getReports(this.apiUrlReportsGet);
         this.numberOfPages = numberOfPages;
         this.reports = reports;
+
+        this.style.display = "contents";
 
         this.innerHTML = `
 <div data-api-url-reports-get="${this.apiUrlReportsGet}" class="reports-list" id="${this.reportRowsContainerId}">
@@ -44,12 +60,100 @@ class ReportsList extends HTMLElement {
         document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
     }
 
+    setAttachToCaseButtonClickHandler() {
+
+        this.attachToCaseButton.addEventListener("click", () => {
+
+            this.attachToCaseButton.disabled = true;
+
+            const attachReportsModal = document.createElement("attach-reports-modal");
+            attachReportsModal.setAttribute("data-modal-id", this.attachReportsModalId);
+            attachReportsModal.setAttribute("data-modal-title-id", this.attachReportsModalTitleId);
+            attachReportsModal.setAttribute("data-selected-reports-count-id", this.attachReportsSelectedReportsCountId);
+            attachReportsModal.setAttribute("data-selected-reports-container-id", this.attachReportsSelectedReportsContainerId);
+            attachReportsModal.setAttribute("data-search-case-input-id", this.attachReportsSearchCaseInputId);
+            attachReportsModal.setAttribute("data-attach-reports-search-results-count-id", this.attachReportsSearchResultsCountId);
+            attachReportsModal.setAttribute("data-search-results-container-id", this.searchResultsContainerId);
+            attachReportsModal.setAttribute("data-attach-reports-button-id", this.attachReportsAttachReportsButtonId);
+            attachReportsModal.setAttribute("data-api-url-cases-search-get", this.apiUrlCasesSearchGet);
+            attachReportsModal.setAttribute("data-api-url-report-attachments-post", this.apiUrlReportAttachmentsPost);
+
+            document.body.appendChild(attachReportsModal);
+
+            const attachReportsModalElement = attachReportsModal.querySelector(`#${this.attachReportsModalId}`);
+
+            const bootstrapModal = new bootstrap.Modal(attachReportsModalElement);
+
+            bootstrapModal.show();
+            
+            attachReportsModal.setSelectedReports(this.selectedReports);
+
+            attachReportsModal.addEventListener("hidden.bs.modal", () => {
+                this.attachToCaseButton.disabled = this.selectedReports.length === 0;
+                attachReportsModal.remove();
+            });
+        });
+    }
+
+    /**
+     * Método que establece el handler change de ReportsList.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/09
+     * @date 2026/04/09
+     */
+    setReportsListChangeHandler() {
+        
+        this.addEventListener("change", (event) => {
+            const changeElement = event.target;
+            
+            if (changeElement.type === "checkbox") {
+                //Obtener el reportRow padre del checkbox
+                const reportRow = changeElement.closest("report-row");
+
+                if (reportRow.reportState !== "Descartado") {
+                    if (changeElement.checked) {
+                        //Agregar el reportRow a la lista de reportes seleccionados
+                        this.selectedReports.push(reportRow);
+                    } else {
+                        //Remover el reportRow de la lista de reportes seleccionados
+                        this.selectedReports = this.selectedReports.filter(report => report !== reportRow);
+                    }
+                } else {
+                    renderErrorToast("No se puede anexar un reporte descartado");
+                    changeElement.checked = false;
+                }
+
+                this.attachToCaseButton.disabled = this.selectedReports.length === 0;
+            }
+        });
+    }
+
+    /**
+     * Método que establece el botón de anexar a caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/09
+     * @date 2026/04/09
+     * @param {HTMLElement} attachToCaseButton Botón de anexar a caso.
+     */
+    setAttachToCaseButton(attachToCaseButton) {
+
+        this.attachToCaseButton = attachToCaseButton;
+
+        //Establecer handler click de AttachToCaseButton
+        this.setAttachToCaseButtonClickHandler();
+
+        //Establecer handler change de ReportsList
+        this.setReportsListChangeHandler();
+    }
+
     /**
      * Método que obtiene el número de páginas de los reportes anónimos.
      * @author jesus.zepeda@unah.hn
      * @version 1.0
-     * @since 2026/04/30
-     * @date 2026/04/30
+     * @since 2026/03/30
+     * @date 2026/03/30
      * @returns {number} Número de páginas de los reportes anónimos.
      */
     getNumberOfPages() {
@@ -116,12 +220,15 @@ class ReportsList extends HTMLElement {
     /**
      * Método que actualiza los reportes anónimos.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 2026/03/21
-     * @date 2026/03/21
+     * @date 2026/04/09
      */
     update(reports) {
         this.reports = reports;
+        this.selectedReports = [];
+        this.attachToCaseButton.disabled = true;
+
         const reportsContainer = this.querySelector(`#${this.reportRowsContainerId}`);
         reportsContainer.innerHTML = this.renderReports(this.reports);
     }

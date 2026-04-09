@@ -23,10 +23,9 @@ AcccesControl::checkPermission("Revisor de reportes anónimos");
     <main class="reports-layout pt-5 mt-3 px-3 px-md-4">
         <reports-header
             data-revisor-name-span-id = "revisor-name-span"
-            data-create-case-button-id = "create-case-button"
             data-attach-to-case-button-id = "attach-to-case-button"
             data-api-url-user-info-get = "/api/users/info/get/"
-
+            
             data-filter-collapse-id = "filters-collapse"
             data-start-date-filter-id = "start-date-filter"
             data-end-date-filter-id = "end-date-filter"
@@ -34,11 +33,22 @@ AcccesControl::checkPermission("Revisor de reportes anónimos");
             data-report-status-filter-id = "report-status-filter"
             data-api-url-risk-types-get = "/api/risk-types/get/"
             data-api-url-report-states-get = "/api/report-states/get/"
-        ></reports-header>
-        <reports-list
+            ></reports-header>
+            <reports-list
             data-report-rows-container-id = "report-rows-container"
             data-api-url-reports-get = "/api/reports/get/"
             data-api-url-report-evidences-get = "/api/report-evidences/get/"
+
+            data-attach-reports-modal-id = "attach-reports-modal"
+            data-attach-reports-modal-title-id = "attach-reports-modal-title"
+            data-attach-reports-selected-reports-count-id = "attach-reports-selected-reports-count"
+            data-attach-reports-selected-reports-container-id = "attach-reports-selected-reports-container"
+            data-attach-reports-search-case-input-id = "attach-reports-search-case-input"
+            data-attach-reports-search-results-count-id = "attach-reports-search-results-count"
+            data-attach-reports-search-results-container-id = "attach-reports-search-results-container"
+            data-attach-reports-attach-reports-button-id = "attach-reports-attach-reports-button"            
+            data-api-url-cases-search-get = "/api/cases-search/get/"
+            data-api-url-report-attachments-post = "/api/report-attachments/post/"
         ></reports-list>
         <reports-footer
             data-pagination-ul-id="pagination-ul"
