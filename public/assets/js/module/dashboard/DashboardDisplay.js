@@ -1,34 +1,44 @@
-import { PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, RISK_TYPE_COLOR, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, CHART_NAMES, DATA_TYPE_PALETTE
+import { PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, 
+    RISK_TYPE_COLOR, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, 
+    CHART_NAMES, DATA_TYPE_PALETTE, CHART_LABEL_NAMES,
+    EVENT_COLOR, DISCARD_COLOR
  } from "../utils/Constants.js"; 
 import { ServerException } from "../utils/ServerException.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 
 let reportData = {};
 /**
- * Clase que abstrae información relevante para la obtención de datos
- * y métodos para obtenerla, estructurarla, y actualizarla.
+ * Clase que abstrae información relevante para la obtención de datos de estadísticas
+ * y métodos para obtenerlos, estructurarlos, y actualizarlos.
  * @author ariel.teruel@unah.hn
- * @version 1.0
+ * @version 4.0
  * @since 2026/04/05
- * @date 2026/04/05
+ * @date 2026/04/08
  */
 class DashboardDisplay extends HTMLElement {
 
+    /**
+     * Define atributos y despliega al elemento HTML.
+     * También contiene la petición de estadísticas por defecto.
+     * @author ariel.teruel@unah.hn
+     * @version 2.0
+     * @since 2026/04/05
+     * @date 2026/04/07
+     */
     async connectedCallback() {
 
         this.filterSetting = null;
         this.apiURL = this.getAttribute("data-api-url");
         this.buttons = null;
 
-
         this.innerHTML = `<div class="container-fluid bg-white p-2 m-1 mt-5 d-flex flex-column flex-grow-1 h-100 w-100" id="stats-box">
                 <h1 class="text-center my-3">Estadísticas del Sistema</h1>
                 <div class="row rounded border border-black mx-2">
 
                     <div class="col-sm-2 d-flex flex-column border-end rounded p-3" id="configuration-column">
-                            <p class="text-muted small text-uppercase fw-bold mb-3" id="period-label">Período</p>
+                            <p class="text-muted small text-uppercase fw-bold mb-3" id="period-label">Periodo</p>
                             <div class="btn-group-vertical w-100" role="group">
-                                <input type="radio" class="btn-check" name="period" id="filter-1" autocomplete="off" disabled>
+                                <input type="radio" class="btn-check" name="period" id="filter-1" autocomplete="on" disabled>
                                 <label class="btn btn-dark" for="filter-1">Último ${PERIOD_FILTER[1].toLowerCase(PERIOD_FILTER[1])}</label>
 
                                 <input type="radio" class="btn-check" name="period" id="filter-2" autocomplete="off" disabled>
@@ -69,46 +79,51 @@ class DashboardDisplay extends HTMLElement {
                                 </div>
                             </div>
 
-                            <div class="col-md-12">
-                                <h2 id="period-header"></h2>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="chart-item border rounded">
-                                    <canvas id="pie-chart-1"></canvas>
+                                <div class="col-md-12">
+                                    <h2 id="period-header"></h2>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="chart-item border rounded">
-                                    <canvas id="bar-chart-2"></canvas>
+                                <div class="col-md-6 period-chart">
+                                <label for="pie-chart-1" class="visually-hidden"><i>${CHART_NAMES.riskTypeChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="pie-chart-1"></canvas>
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <div class="col-md-5">
-                                <div class="chart-item border rounded">
-                                    <canvas id="bar-chart-1"></canvas>
-                                </div>
-                            </div>
 
-                            <div class="col-md-4">
-                                <div class="chart-item border rounded">
-                                    <canvas id="pie-chart-2"></canvas>
+                                <div class="col-md-6 period-chart">
+                                <label for="bar-chart-1" class="visually-hidden"><i>${CHART_NAMES.simpleChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="bar-chart-1"></canvas>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="chart-item border rounded">
-                                    <canvas id="pie-chart-3"></canvas>
+                                
+                                <div class="col-md-2 period-chart">
+                                <label for="bar-chart-2" class="visually-hidden"><i>${CHART_NAMES.discardedChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="bar-chart-2"></canvas>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="col-md-4">
-                                <div class="chart-item border rounded">
-                                    <canvas id="pie-chart-4"></canvas>
+                                <div class="col-md-4 period-chart">
+                                <label for="pie-chart-2" class="visually-hidden"><i>${CHART_NAMES.dataTypeChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="pie-chart-2"></canvas>
+                                    </div>
                                 </div>
-                            </div>
 
+                                <div class="col-md-3 period-chart">
+                                <label for="pie-chart-3" class="visually-hidden"><i>${CHART_NAMES.caseStateChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="pie-chart-3"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 period-chart">
+                                <label for="pie-chart-4" class="visually-hidden"><i>${CHART_NAMES.reportStateChart}</i></label>
+                                    <div class="chart-item rounded">
+                                        <canvas id="pie-chart-4"></canvas>
+                                    </div>
+                                </div>
 
                         </div>
                     </div>
@@ -119,6 +134,7 @@ class DashboardDisplay extends HTMLElement {
             const lineChartElement1 = this.querySelector("canvas#line-chart-1");
             const lineChartElement2 = this.querySelector("canvas#line-chart-2");
             const canvasDiv = this.querySelectorAll(".chart-item"); 
+            this.canvasDiv = canvasDiv;
 
             if (response !== null) {
                 let [chart1Data, chart2Data] = response;
@@ -129,13 +145,13 @@ class DashboardDisplay extends HTMLElement {
                 this.lineChart2 = new Chart(lineChartElement2, chart2Data);
             }
 
-            // Otorgando funcionalidad a los botones del periodo
             this.buttons = this.querySelectorAll('input[name="period"]');
             this.buttons.forEach(input => {
                 input.disabled = false;
                 input.addEventListener('change', this.toggleButtonAction.bind(this, input));
             });
 
+            this.labels = this.querySelectorAll('label');
     }
 
     /**
@@ -187,7 +203,7 @@ class DashboardDisplay extends HTMLElement {
                 data: {
                     labels: monthParameterDataChart1,
                     datasets: [{
-                        label: CHART_NAMES.reportChart,
+                        label: CHART_LABEL_NAMES.reportChart,
                         data: dataParameterDataChart1,
                         fill: false,
                         borderColor: 'rgb(190, 97, 149)',
@@ -201,7 +217,7 @@ class DashboardDisplay extends HTMLElement {
                 data: {
                     labels: monthParameterDataChart2,
                     datasets: [{
-                        label: CHART_NAMES.caseChart,
+                        label: CHART_LABEL_NAMES.caseChart,
                         data: dataParameterDataChart2,
                         fill: false,
                         borderColor: 'rgb(190, 97, 149)',
@@ -227,7 +243,7 @@ class DashboardDisplay extends HTMLElement {
                 type: 'pie', data: {
                     labels: labelParameterRiskTypeRawData,
                     datasets: [{
-                        label: CHART_NAMES.riskTypeChart,
+                        label: CHART_LABEL_NAMES.riskTypeChart,
                         data: dataParameterRiskTypeRawData,
                         backgroundColor: RISK_TYPE_COLOR,
                         hoverOffset: 4
@@ -248,7 +264,7 @@ class DashboardDisplay extends HTMLElement {
                 type: 'pie', data: {
                     labels: labelParameterDataTypeRawData,
                     datasets: [{
-                        label: CHART_NAMES.dataTypeChart,
+                        label: CHART_LABEL_NAMES.dataTypeChart,
                         data: dataParameterDataTypeRawData,
                         backgroundColor: DATA_TYPE_PALETTE,
                         hoverOffset: 4
@@ -269,7 +285,7 @@ class DashboardDisplay extends HTMLElement {
                 type: 'pie', data: {
                     labels: labelParameterCaseStateRawData,
                     datasets: [{
-                        label: CHART_NAMES.caseStateChart,
+                        label: CHART_LABEL_NAMES.caseStateChart,
                         data: dataParameterCaseStateRawData,
                         hoverOffset: 4
                     }]
@@ -289,7 +305,7 @@ class DashboardDisplay extends HTMLElement {
                 type: 'pie', data: {
                     labels: labelParameterReportStateRawData,
                     datasets: [{
-                        label: CHART_NAMES.reportStateChart,
+                        label: CHART_LABEL_NAMES.reportStateChart,
                         data: dataParameterReportStateRawData,
                         hoverOffset: 4
                     }]
@@ -309,8 +325,9 @@ class DashboardDisplay extends HTMLElement {
                 type: 'bar', data: {
                     labels: labelParameterSimpleRawData,
                     datasets: [{
-                        label: CHART_NAMES.simpleChart,
+                        label: CHART_LABEL_NAMES.simpleChart,
                         data: dataParameterSimpleRawData,
+                        backgroundColor: EVENT_COLOR,
                         borderWidth: 1
                     }]
                 },
@@ -326,8 +343,9 @@ class DashboardDisplay extends HTMLElement {
                     labels: labelParameterDiscardedRawData,
                     datasets: [
                         {
-                            label: CHART_NAMES.discardedChart,
+                            label: CHART_LABEL_NAMES.discardedChart,
                             data: dataParameterDiscardedRawData,
+                            backgroundColor: [DISCARD_COLOR],
                             borderWidth: 1
                         }
                     ]
@@ -371,8 +389,8 @@ class DashboardDisplay extends HTMLElement {
     /**
      * Función que contiene al flujo superficial de acciones cuando se cambia el filtro de estadísticas.
      * @author ariel.teruel@unah.hn
-     * @version 1.0
-     * @date 2026/04/07
+     * @version 2.0
+     * @date 2026/04/08
      * @since 2026/04/07
      * @param {HTMLInputElement} toggleButton El botón con sus propiedades
      * @return {void} Sólamente altera las propiedades del objeto 
@@ -385,8 +403,11 @@ class DashboardDisplay extends HTMLElement {
 
         const param = parseInt(toggleButton.id.split("-")[1]);
         const structuredData = await this.obtainProcessedChartData(param);
-        this.filteredChartDraw(structuredData);
-        this.filterSetting = param;
+
+        if (structuredData !== null) {
+            this.filteredChartDraw(structuredData);
+            this.filterSetting = param;
+        }
 
         this.buttons.forEach((input) => {
             input.disabled = false;
@@ -397,24 +418,41 @@ class DashboardDisplay extends HTMLElement {
      * Esencialmente su función es la de escoger entre dibujar por primera vez los gráficos o actualizarlos.
      * Actualiza las propiedades referentes a los gráficos de filtro.
      * @author ariel.teruel@unah.hn
-     * @version 1.0
-     * @date 2026/04/07
+     * @version 2.0
+     * @date 2026/04/08
      * @since 2026/04/07
      * @param {Array} structuredData Contiene el valor "data" esperado por un constructor de un Chart
      * @return {void} Sólamente altera las propiedades del objeto
      */
-    filteredChartDraw(structuredData = []) {
+    filteredChartDraw(structuredData = []) { 
+
+        const periodDiv = this.querySelectorAll(".period-chart");
         
         if (this.filterSetting === null) {
             // Dibuja por primera vez los gráficos
-            console.log(this.querySelector("#pie-chart-1"));
+            const periodHeader = this.querySelector("#period-header");
+
+            this.labels.forEach(label => {
+                label.classList.remove("visually-hidden");
+            });
+            
+            this.canvasDiv.forEach(canvas => {
+                canvas.classList.add("border");
+            });
+
             this.pieChart1 = new Chart(this.querySelector("#pie-chart-1"), structuredData[0]);
             this.pieChart2 = new Chart(this.querySelector("#pie-chart-2"), structuredData[1]);
             this.pieChart3 = new Chart(this.querySelector("#pie-chart-3"), structuredData[2]);
             this.pieChart4 = new Chart(this.querySelector("#pie-chart-4"), structuredData[3]);
             this.barChart1 = new Chart(this.querySelector("#bar-chart-1"), structuredData[4]);
             this.barChart2 = new Chart(this.querySelector("#bar-chart-2"), structuredData[5]);
-            this.querySelector("#period-header").textContent = "Datos del periodo";
+            periodHeader.textContent = "Datos del periodo";
+            periodHeader.classList.add("appear");
+
+            periodDiv.forEach(div => {
+                div.classList.add("appear");
+            });
+
         } else {
             
             // Actualiza los gráficos 
@@ -537,7 +575,7 @@ class DashboardDisplay extends HTMLElement {
      * @date 2026/04/06
      * @sice 2026/04/06
      * @param {String} filter Uno de los filtros pre-definidos como constantes en el sistema. El flujo de datos no puede permitir un filtro inesperado. 
-     * @returns {Promise} La respuesta procesada del servidor. Si no se puede obtener, ocurre un error.
+     * @returns {Promise} La respuesta procesada del servidor. Si no se puede obtener, retorna nulo.
      */
     async fetchChartData (filter = 'default') {
         

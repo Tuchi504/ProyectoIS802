@@ -67,6 +67,17 @@ const CHART_NAMES = Object.freeze({
     discardedChart: "Descartes en el periodo"
 })
 
+const CHART_LABEL_NAMES = Object.freeze({
+    reportChart: "Número de reportes",
+    caseChart: "Número de casos",
+    riskTypeChart: "Tipo de riesgo",
+    dataTypeChart: "Tipo de dato",
+    caseStateChart: "Estado de caso",
+    reportStateChart: "Estado de reporte",
+    simpleChart: "Número de eventos",
+    discardedChart: "Número"
+})
+
 // Colores pre-determinados
 const RISK_TYPE_COLOR = [
                             'rgb(152, 22, 50)',
@@ -82,7 +93,9 @@ const DATA_TYPE_PALETTE = [
                                 'rgb(255, 0, 0)', 'rgb(0, 128, 255)', 'rgb(0, 255, 0)', 'rgb(128, 0, 255)'
                         ];
 
+const DISCARD_COLOR = ['rgb(129, 225, 214)'];
+const EVENT_COLOR = ['rgb(214, 176, 214)', 'rgb(174, 225, 135)', 'rgb(145, 191, 205)', 'rgb(225, 218, 177)'];
 
 export {PERIOD_FILTER, PERIOD_FILTER_ENG, PIE_CHART_OPTIONS, RISK_TYPE_COLOR, LINE_CHART_OPTIONS, BAR_CHART_OPTIONS, CHART_NAMES,
-    DATA_TYPE_PALETTE
+    DATA_TYPE_PALETTE, CHART_LABEL_NAMES, DISCARD_COLOR, EVENT_COLOR
 };
