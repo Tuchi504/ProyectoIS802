@@ -2,6 +2,7 @@
 include_once __DIR__."/../Repository/UserRDAO.php";
 include_once __DIR__."/../Utils/Response.php";
 include_once __DIR__."/../Utils/Validator.php";
+include_once __DIR__."/../Config/Configurations.php";
 
 /**
  * Clase encargada de la lógica de negocio y procesamiento de datos de usuarios.
@@ -18,6 +19,15 @@ class UserProcess {
         $this->userDao = new UserRDAO();
     }
 
+    /**
+     * Obtiene los puestos en la comisión existentes.
+     * @version 1.0
+     * @date 2026/03/29
+     * @return array Listado de los puestos en la comisión procesados.
+     */
+    public function getPositions() : array{
+        return $this->userDao->getPositions();
+    }
     /**
      * Obtiene los roles disponibles.
      * @version 1.0
@@ -103,8 +113,43 @@ class UserProcess {
      * @date 2026/03/14
      * @return array conjinto de usuarios activos
      */
-    public function getUsers() : array {
-       return $this->userDao->getActiveUsers();
+    public function getUsers(int $page, ?string $activeUsers) : array {
+
+        $limitUsers = Configurations::ITEMS_PER_PAGE;
+
+        $page = Validator::clearHTML($page);
+
+        if (!Validator::isNumber($page)) {
+            return Response::errorMessage(false, "Número de página incorrecto");
+        }
+
+        if ($page < 1) {
+            $page = 1;
+        }
+
+        $activeUsers = Validator::toBoolean($activeUsers);
+        $page = (int)$page;
+        $offset = ($page - 1) * $limitUsers;
+       
+        $users = $this->userDao->getUsers($limitUsers, $offset, $activeUsers);
+
+        $totalResults = $users["total"];
+        $numPages = ceil($totalResults / $limitUsers);
+ 
+        return [
+            "status" => true,
+            "numberOfPages" => $numPages,
+            "data" => $users["data"]
+        ];
+    }
+    /**
+     * Obtiene los tipos de mienbros 
+     * @version 1.0
+     * @date 2026/03/31
+     * @return array catálogo de tipos de mienbros
+     */
+    public function getTypeMenbers() : array {
+       return $this->userDao->getTypeMenbers();
     }
     /**
      * Obtiene la cantidad de usuarios activos  y usuarios inactivos
@@ -143,6 +188,106 @@ class UserProcess {
                 "status"  => false, 
                 "message" => "Error de sesión: " . $e->getMessage()
             ];
+        }
+    }
+
+    /**
+     * Recupera la información del usuario.
+     * @return array Datos del usuario.
+     */
+    public function getUserByID(string $id): array{
+        try {
+            $idUserS = (int)$id;
+
+            if ($idUserS <= 0) {
+                return Response::errorMessage(false, "El ID de usuario proporcionado no es válido.");
+            }
+            if (session_status() === PHP_SESSION_NONE) { 
+                session_start(); 
+            }
+            $idUser = (int)$_SESSION["ID_USER"];
+            return $this->userDao->getUserByID($id,$idUserS);
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Actualiza los roles de un usuario.
+     * @return array Devuelve una descripción de la transacción finalizada.
+     */
+    public function updateUserRoles(string $id, array $roles): array{
+        try{
+
+            $idUser = (int)$id;
+
+            foreach($roles as &$role){ 
+                $role = (int)$role;
+            }
+            unset($role);
+
+            return $this->userDao->updateUserRoles($idUser,$roles);
+
+        }catch(Throwable $e){
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Se encarga de actualizar el puesto en la comisión del usuario.
+     * @version 1.0
+     * @since 2026/03/30
+     * @return array Mensaje de éxito o fracaso junto a si fue exito o fracaso la operación.
+     */
+    public function updateUserPositions(string $id, string $position, string $membertype): array{
+        try{
+
+            $idUser = (int)$id;
+            $idPosition = (int)$position;
+            $idmemmberType = (int)$membertype;
+
+            return $this->userDao->updateUserPositions($idUser,$idPosition,$idmemmberType);
+
+
+        }catch(Throwable $e){
+            return Response::errorMessage(false, "Error " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de usuarios activos.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Total de usuarios activos
+     */
+    public function getCountActiveUsers(): array {
+        try {
+            return $this->userDao->getCountActiveUsers();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+    /**
+     * Obtiene la cantidad de usuarios inactivos.
+     * @version 1.0
+     * @since 2026/04/01
+     * @return array Total de usuarios inactivos
+     */
+    public function getCountInactiveUsers(): array {
+        try {
+            return $this->userDao->getCountInactiveUsers();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+    public function getUsersWithPositions(): array {
+        try {
+            return $this->userDao->getUsersWithPositions();
+        } catch (Throwable $e) {
+            return Response::errorMessage(false, $e->getMessage());
         }
     }
 }

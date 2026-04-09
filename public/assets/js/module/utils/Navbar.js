@@ -62,7 +62,7 @@ class Navbar extends HTMLElement {
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav me-auto">
-                <a class="nav-link text-white" href="#">Dashboard</a>
+                <a class="nav-link text-white" href="/dashboard">Dashboard</a>
                 <a class="nav-link text-white" href="/reports">Reportes anónimos</a>
                 <a class="nav-link text-white" href="/cases-analyst">Casos de riesgos ocupacionales</a>
                 <a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>

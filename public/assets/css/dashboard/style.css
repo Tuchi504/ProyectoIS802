@@ -1,0 +1,76 @@
+div.chart-item {
+    color: black;
+    position: relative;
+    height: 300px;
+}
+
+html,body {
+    height: 100%;
+    width: 100%;
+}
+
+#stats-div {
+    position: relative;
+    top: 5%;
+}
+
+.chart-item canvas {
+  max-height: 300px;
+  height: 100% !important;
+}
+
+#stats-column {
+    background-color: beige;
+}
+
+#configuration-column {
+    background-color:aliceblue
+}
+
+.spinner-border {
+    position: relative;
+    top: 50px;
+    left: 75px;
+    width: 3rem;
+    height: 3rem;
+}
+
+@media print {
+  * { 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact; 
+    }
+
+  custom-navbar,nav.navbar { 
+        display: none !important; 
+   }
+
+  #configuration-column { display: none !important; }
+
+  #stats-column { 
+    width: 100% !important; 
+    max-width: 100% !important; 
+    flex: 0 0 100% !important; 
+  }
+
+  #stats-box { 
+    margin: 0 !important; 
+    padding: 4px !important; 
+   }
+
+  .chart-item { 
+    break-inside: avoid; 
+   }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+    body:has(#client-report) #stats-box,
+    body:has(#client-report) custom-navbar,
+    body:has(#client-report) nav.navbar {
+        display: none !important;
+    }
+
+}

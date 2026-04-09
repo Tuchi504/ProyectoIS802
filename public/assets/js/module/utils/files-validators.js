@@ -164,7 +164,7 @@ const validateImageFile = async (file) => {
 
     const dimensions = await getDimensions(file);
     if (dimensions.widthimg < 640 || dimensions.heightimg < 480) return { isValid: false, message: "La imagen no cumple con las dimensiones mínimas." };
-    if (dimensions.widthimg > 4000 || dimensions.heightimg > 3000) return { isValid: false, message: "La imagen no cumple con las dimensiones máximas." };
+    if (dimensions.widthimg > 7000 || dimensions.heightimg > 8000) return { isValid: false, message: "La imagen no cumple con las dimensiones máximas." };
     
     return { isValid: true };
 };
