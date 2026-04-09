@@ -493,16 +493,36 @@ class DashboardDisplay extends HTMLElement {
         return processedData;
     }
 
+    /**
+     * Método que se encarga de mandar a llamar al función print solo si están todos los graficos para el reporte.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @date 2026/04/07
+     * @since 2026/04/07
+     * 
+     * @returns {void} no retorna nada solo se encarga que si el usuario no ha indicado el periodo para ver los graficos no le permita hacerlo.
+     */
     static showEjecReport(){
         if (!reportData.riskTypes) {
-            renderErrorToast("Seleccioná un período primero para generar el reporte completo.");
+            renderErrorToast("Seleccioná un período primero para generar un reporte completo.");
             return;
         }else{
             window.print();
         }
     }
 
-
+    /**
+     * Método que se encarga de construir los elementos HTML correspondientes para el reporte de tipo cliente.
+     * Asegurándose de añadirlo al DOM para una vez despues de mostrarlo con el .print() quitarlo del DOM.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 2.0
+     * @date 2026/04/08
+     * @since 2026/04/07
+     * 
+     * @returns {void} no retorna nada solo se encarga que si el usuario no ha indicado el periodo para ver los graficos no le permita hacerlo.
+     */
     static buildReportClient(){
 
         if (!reportData.riskTypes) {
@@ -515,40 +535,98 @@ class DashboardDisplay extends HTMLElement {
                 <h2>Reporte Cliente</h2>
                 <hr>
                 <h5>Reportes</h5>
-                ${reportData.reports.months.map((month, i) => 
-                    `<p>${month}: <strong>${reportData.reports.values[i]}</strong></p>`
-                ).join('')}
+                <table>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Numero de reportes</th>
+                    </tr>
+                    ${reportData.reports.months.map((month, i) => `
+                        <tr>
+                            <td>${month}</td>
+                            <td>${reportData.reports.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
                 <hr>
                 <h5>Casos de riesgo ocupacional</h5>
-                ${reportData.cases.months.map((month, i) => 
-                    `<p>${month}: <strong>${reportData.cases.values[i]}</strong></p>`
-                ).join('')}
+                <table>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Numero de casos</th>
+                    </tr>
+                    ${reportData.cases.months.map((month, i) => `
+                        <tr>
+                            <td>${month}</td>
+                            <td>${reportData.cases.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
                 <hr>
                 <h5>Tipos de riesgo</h5>
-                ${reportData.riskTypes.labels.map((label, i) =>
-                    `<p>${label}: <strong>${reportData.riskTypes.values[i]}</strong></p>`
-                ).join('')}
-
-                <h5>Tipos de dato (evidencias)</h5>
-                ${reportData.dataTypes.labels.map((label, i) =>
-                    `<p>${label}: <strong>${reportData.dataTypes.values[i]}</strong></p>`
-                ).join('')}
-
+                <table>
+                    <tr>
+                        <th>Tipo de riesgo</th>
+                        <th>Ocurrencias</th>
+                    </tr>
+                    ${reportData.riskTypes.labels.map((label, i) => `
+                        <tr>
+                            <td>${label}</td>
+                            <td>${reportData.riskTypes.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <hr>
+                <h5>Tipos de archivo (evidencias)</h5>
+                <table>
+                    <tr>
+                        <th>Tipo de archivo</th>
+                        <th>Ocurrencias</th>
+                    </tr>
+                    ${reportData.dataTypes.labels.map((label, i) => `
+                        <tr>
+                            <td>${label}</td>
+                            <td>${reportData.dataTypes.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <hr>
                 <h5>Estados de casos</h5>
-                ${reportData.caseStates.labels.map((label, i) =>
-                    `<p>${label}: <strong>${reportData.caseStates.values[i]}</strong></p>`
-                ).join('')}
-
+                <table>
+                    <tr>
+                        <th>Estado de caso</th>
+                        <th>Ocurrencias</th>
+                    </tr>
+                    ${reportData.caseStates.labels.map((label, i) => `
+                        <tr>
+                            <td>${label}</td>
+                            <td>${reportData.caseStates.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <hr>
                 <h5>Estados de reportes</h5>
-                ${reportData.reportStates.labels.map((label, i) =>
-                    `<p>${label}: <strong>${reportData.reportStates.values[i]}</strong></p>`
-                ).join('')}
-
+                <table>
+                    <tr>
+                        <th>Estado de caso</th>
+                        <th>Ocurrencias</th>
+                    </tr>
+                    ${reportData.reportStates.labels.map((label, i) => `
+                        <tr>
+                            <td>${label}</td>
+                            <td>${reportData.reportStates.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <hr>
                 <h5>Estadisticas simples</h5>
-                ${reportData.simples.labels.map((label, i) =>
-                    `<p>${label}: <strong>${reportData.simples.values[i]}</strong></p>`
-                ).join('')}
-
+                <table>
+                    ${reportData.simples.labels.map((label, i) => `
+                        <tr>
+                            <td>${label}</td>
+                            <td>${reportData.simples.values[i]}</td>
+                        </tr>
+                    `).join('')}
+                </table>
                 <hr>
                 <h5>Evidencias descartadas</h5>
                 <p>Total: <strong>${reportData.discarded.value}</strong></p>

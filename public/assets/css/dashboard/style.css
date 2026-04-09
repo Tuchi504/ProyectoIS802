@@ -1,3 +1,11 @@
+table,tr,td,th {
+  border: 2px solid black;
+}
+
+th{
+  background-color: lightpink;
+}
+
 @keyframes apparition {
   0% {opacity: 0%};
 }
@@ -71,7 +79,7 @@ html,body {
    }
 
   @page {
-    size: A4 landscape;
+    size: A4;
     margin: 10mm;
   }
 
