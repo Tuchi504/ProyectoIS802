@@ -258,4 +258,15 @@ class UserController {
             echo json_encode(Response::errorMethod());
         }
     }
+
+    public function getUserRoles(){
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->userProcces->getUserRoles();
+            echo json_encode($result);
+        } else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
 }
