@@ -11,6 +11,7 @@ import { registerCreateCaseModal } from "./CreateCaseModal.js";
 import { registerCaseSuggestionCard } from "./CaseSuggestionCard.js";
 import { registerArchiveItem } from "../report-form/archive-item.js";
 import { registerDiscardResourceModal } from "./DiscardResourceModal.js";
+import { registerAttachReportsModal } from "./AttachReportsModal.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessModal } from "../utils/SuccessModal.js";
 import ActionListReports from "./ActionListReports.js";
@@ -58,16 +59,18 @@ registerCreateCaseModal();
 registerCaseSuggestionCard();
 registerArchiveItem();
 registerDiscardResourceModal();
+registerAttachReportsModal();
 registerErrorToast();
 registerSuccessModal();
 
 await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter, waitPagination]);
 
-const createCaseButton = document.querySelector("#create-case-button");
-const attachToCaseButton = document.querySelector("#attach-to-case-button");
+const reportsViewHeader = document.querySelector("reports-header");
 const reportsFilter = document.querySelector("reports-filter");
 const reportsList = document.querySelector("reports-list");
 const pagination = document.querySelector("custom-pagination");
+
+const attachToCaseButton = reportsViewHeader.getAttachToCaseButton();
 
 const numberOfPages = reportsList.getNumberOfPages();
 
@@ -75,6 +78,4 @@ pagination.update(numberOfPages);
 
 reportsFilter.addEventListener("change", ActionListReports.filterReports.bind(reportsFilter, reportsList, pagination, false));
 pagination.addEventListener("click", ActionListReports.filterReportsByPage.bind(pagination, reportsList, reportsFilter));
-// reportsList.addEventListener("change", ActionRiskCases.updateActionsButtons.bind(null, createCaseButton, attachToCaseButton));
-// createCaseButton.addEventListener("click", ActionRiskCases.createCase.bind(null, reportsList));
-// attachToCaseButton.addEventListener("click", ActionRiskCases.attachToCase.bind(null, reportsList));
+reportsList.setAttachToCaseButton(attachToCaseButton);

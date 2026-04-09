@@ -91,15 +91,14 @@ class CaseController{
         }
     }
     
-    public function getCasesByIdOrTitle() {
+    public function getCasesByTitle() {
         header("Content-Type: application/json");
         
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             
             $title = $_GET["title"] ?? "";
-            $idCase = $_GET["idCase"] ?? "";
 
-            $result = $this->case->getCasesByIdOrTitle($title,$idCase);
+            $result = $this->case->getCasesByTitle($title);
             echo json_encode($result);
         }else{
             echo json_encode(Response::errorMethod());

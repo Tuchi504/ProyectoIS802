@@ -232,4 +232,13 @@ class ReportProcces{
         }
     }
 
+    public function attachReports(array $data) : array {
+
+        $idsReports = $data["idsReports"];
+        $idCase = $data["idCase"];
+
+        $result = $this->reporteDAO->attachReports($idsReports,$idCase);
+
+        return $result;
+    }
 }

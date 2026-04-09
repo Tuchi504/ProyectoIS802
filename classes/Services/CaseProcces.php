@@ -103,8 +103,8 @@ class CaseProcces{
         return ["status"=>true,"numPages"=>$numPages,"data"=>$cases["data"]];
     }
 
-    public function getCasesByIdOrTitle(string $title,string $idCase) : array {
-        return $this->caseDAO->getCasesByIdOrTitle($title,(int)$idCase);
+    public function getCasesByTitle(string $title) : array {
+        return $this->caseDAO->getCasesByTitle($title);
     }
 
 

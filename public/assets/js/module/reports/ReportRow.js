@@ -32,33 +32,37 @@ class ReportRow extends HTMLElement {
         this.reportState = this.getAttribute("data-report-state");
         this.apiUrlReportEvidencesGet = this.getAttribute("data-api-url-report-evidences-get");
 
+        this.style.display = "contents";
+
         this.innerHTML = `
-<div id="report-row-${this.reportId}" class="report-row">
-    <div class="report-cell report-id">
-        <input type="checkbox" id="report-checkbox-${this.reportId}" class="report-checkbox">
-        <i class="bi bi-hash text-primary"></i>
-        <span>${this.reportId}</span>
+<label for="report-checkbox-${this.reportId}">  
+    <div id="report-row-${this.reportId}" class="report-row">
+        <div class="report-cell report-id">
+            <input type="checkbox" id="report-checkbox-${this.reportId}" class="report-checkbox">
+            <i class="bi bi-hash text-primary"></i>
+            <span>${this.reportId}</span>
+        </div>
+        <div class="report-cell report-date">
+            <i class="bi bi-calendar-event text-secondary"></i>
+            <span>${this.reportDate}</span>
+        </div>
+        <div class="report-cell report-risk-type d-flex gap-1 align-items-center flex-wrap">
+            ${this.riskTypes.map(riskType => {
+                return `<span class="badge badge-risk-type ${this.getRiskTypeBadge(riskType)}">${riskType}</span>`;
+            }).join("")}
+        </div>
+        <div class="report-cell report-evidence">
+            <i class="bi bi-paperclip text-secondary"></i>
+            <span>${this.evidenceCount}</span>
+        </div>
+        <div class="report-cell report-status">
+            <span class="badge badge-status ${this.getReportStateBadge(this.reportState)}"><i class="bi bi-circle-fill me-1"></i>${this.reportState}</span>
+        </div>
+        <div class="report-cell report-actions">
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"><i class="bi bi-eye"></i> Ver</button>
+        </div>
     </div>
-    <div class="report-cell report-date">
-        <i class="bi bi-calendar-event text-secondary"></i>
-        <span>${this.reportDate}</span>
-    </div>
-    <div class="report-cell report-risk-type d-flex gap-1 align-items-center flex-wrap">
-        ${this.riskTypes.map(riskType => {
-            return `<span class="badge badge-risk-type ${this.getRiskTypeBadge(riskType)}">${riskType}</span>`;
-        }).join("")}
-    </div>
-    <div class="report-cell report-evidence">
-        <i class="bi bi-paperclip text-secondary"></i>
-        <span>${this.evidenceCount}</span>
-    </div>
-    <div class="report-cell report-status">
-        <span class="badge badge-status ${this.getReportStateBadge(this.reportState)}"><i class="bi bi-circle-fill me-1"></i>${this.reportState}</span>
-    </div>
-    <div class="report-cell report-actions">
-        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"><i class="bi bi-eye"></i> Ver</button>
-    </div>
-</div>
+</label>        
         `;
 
         //Handler o listener para cuando se crea un caso
@@ -115,7 +119,6 @@ class ReportRow extends HTMLElement {
             viewReportModal.setAttribute("data-user-location-paragraph-id", "user-location-paragraph");
             viewReportModal.setAttribute("data-reportant-user-agent-paragraph-id", "reportant-user-agent-paragraph");
             viewReportModal.setAttribute("data-discard-report-button-id", "discard-report-button-modal");
-            viewReportModal.setAttribute("data-attach-case-button-id", "attach-case-button-modal");
             viewReportModal.setAttribute("data-create-case-button-id", "create-case-button-modal");
             viewReportModal.setAttribute("data-create-case-modal-id", "create-case-modal");
             viewReportModal.setAttribute("data-api-url-report-evidences-get", this.apiUrlReportEvidencesGet);

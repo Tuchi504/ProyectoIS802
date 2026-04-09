@@ -305,5 +305,20 @@ class ReportDAO {
             }
         }
     }
-    
+
+    public function attachReports(array $idsReports,int $idCase) : array {
+        $connection = null;
+        $sp = "CALL db_reporting.SP_ATTACH_REPORTS_TO_CASE(?,?)";
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [(int)$idCase,json_encode($idsReports)]);
+            return Response::errorMessage(true, "Reportes adjuntados correctamente");
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,"Error en BD: ".$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli) {
+                $connection->close();
+            }
+        }
+    }
 }
