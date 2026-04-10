@@ -3,18 +3,19 @@
  * @author jesus.zepeda@unah.hn, cesar.hernandez@unah.hn
  * @version 4.0
  * @since 2026/03/13
- * @date 2026/03/25
+ * @date 2026/04/09
  */
 class Navbar extends HTMLElement {
 
     /**
      * Método que se ejecuta cuando el web component se monta en el DOM.
      */
-    connectedCallback() {
+    async connectedCallback() {
 
         const navBarMode = this.getAttribute("data-navbar-mode");
         this.logoutButtonId = this.getAttribute("data-logout-button-id");
         this.apiLogout = this.getAttribute("data-api-url-logout");
+        this.userRoles = await this.getUserRoles();
 
         // Si el atributo de modo del navbar es público, se renderiza el navbar público.
         if (navBarMode && navBarMode === "public") {
@@ -49,6 +50,8 @@ class Navbar extends HTMLElement {
             // Si el atributo de modo del navbar es privado, se renderiza el navbar privado.
         } else if (navBarMode && navBarMode === "private") {
 
+            this.userRoles = await this.getUserRoles();
+
             //TODO: Implementar lógica de renderizado condicional de los enlaces del navbar
             this.innerHTML = `
 <nav class="navbar navbar-expand-xl bg-black fixed-top shadow-sm">
@@ -62,10 +65,10 @@ class Navbar extends HTMLElement {
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav me-auto">
-                <a class="nav-link text-white" href="/dashboard">Dashboard</a>
-                <a class="nav-link text-white" href="/reports">Reportes anónimos</a>
-                <a class="nav-link text-white" href="/cases-analyst">Casos de riesgos ocupacionales</a>
-                <a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>
+                ${this.userRoles.includes("Analista de estadísticas") ? `<a class="nav-link text-white" href="/dashboard">Dashboard</a>` : ""}
+                ${this.userRoles.includes("Revisor de reportes anónimos") ? `<a class="nav-link text-white" href="/reports">Reportes anónimos</a>` : ""}
+                ${this.userRoles.includes("Analista de casos") ? `<a class="nav-link text-white" href="/cases-analyst">Casos de riesgos ocupacionales</a>` : ""}
+                ${this.userRoles.includes("Administrador de usuarios y roles") ? `<a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>` : ""}
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
                 <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
@@ -112,6 +115,38 @@ class Navbar extends HTMLElement {
                 link.style.textDecoration = "none";
             }
         });
+    }
+
+    /**
+     * Método que obtiene los roles del usuario actual (iniciado sesión.)
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/09
+     * @date 2026/04/09
+     * @returns {Promise<Array<string>>} Array con los roles del usuario.
+     */
+    async getUserRoles() {
+        
+        try {
+            const response = await fetch("/api/user-roles/get/");
+
+            if (!response.ok) {
+                throw new Error(`Error al obtener los roles del usuario: ${response.status} ${response.statusText}`);
+            }
+
+            const responseData = await response.json();
+
+            if (!responseData.status) {
+                throw new Error(`Error al obtener los roles del usuario: ${responseData.message}`);
+            }
+
+            const roles = responseData.roles;
+
+            return roles;
+        } catch (error) {
+            console.error(error);
+            return [];
+        }
     }
 
     /**
