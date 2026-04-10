@@ -21,11 +21,23 @@ class ActionHelpPage {
         text = text.normalize("NFD");
         text = text.replace(/[\u0300-\u036f]/g, "")
         text = text.replace(/\s+/g, '');
-        console.log(text);
-
         return text;
     }
 
+    /**
+     * Método que se encargar de hacer la busqueda "difusa".
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * 
+     * @param {String} query lo que desea encontrar el usuario en el texto.
+     * @param {String} text texto en el cual se va a buscar lo que pida el usuario.
+     * @returns {boolean} Devuelve true si la consulta del usuario coincide con el texto.
+     * Devuelve true si la razón entre la cantidad de coincidencias que hay entre el query y el text y el tamaño de la query es mayor que 0.85
+     * Devuelve falso si la query tiene menos de 2 caracteres  
+     */
     static searcherFuzzy(query, text) {
         const q = ActionHelpPage.normalizer(query);
         const t = ActionHelpPage.normalizer(text);
@@ -43,7 +55,6 @@ class ActionHelpPage {
         }
 
         const ratio = matches / qBigrams.size;
-        console.log(ratio);
         return ratio >= 0.85;
     }
 
@@ -126,7 +137,46 @@ class ActionHelpPage {
     
     }
 
+    /**
+     * Método que se encarga de borrar el texto que haya colocado el usuario en el buscador de palabras, asegurandose de
+     * ocultar los acordeones que hayan quedado abiertos intentando buscar coincidencias.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 09/04/2026
+     * @date 09/04/2026
+     * @param {HTMLElement} inputT campo de texto que utiliza el usuario para buscar palabras o frases en las preguntas y respuestas en la pagina de ayuda. 
+     * @param {HTMLElement[]} acordeonItems lista que almacena todos los elementos .accordion-item de la pagina. 
+     * @param {Object} textsOriginalAccordion diccionario que almacena el contenido original de los .accordion-item para poder restaurarlo antes, despues y durante la busqueda de palabras.
+     * @returns {void}
+     */
+    static eraseText(inputT,acordeonItems,textsOriginalAccordion){
 
+        inputT.value = ``;
+
+        acordeonItems.forEach(item=>{
+            const btn = item.querySelector('.accordion-button');
+            const body = item.querySelector('.accordion-body');
+            const collapseEl = item.querySelector('.accordion-collapse');
+            const id = collapseEl.id;
+
+            btn.innerHTML = textsOriginalAccordion[id].btn;
+            body.innerHTML = textsOriginalAccordion[id].body;
+
+            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
+
+            bsCollapse.hide();
+
+            setTimeout(()=>{
+                collapseEl.classList.remove('show');
+                btn.classList.add('collapsed');
+                btn.setAttribute('aria-expanded', 'false');
+            },500);
+
+        });
+
+
+    }
 
 }
 

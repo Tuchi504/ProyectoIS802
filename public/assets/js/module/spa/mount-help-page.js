@@ -28,6 +28,7 @@ const mountView = async (container) => {
     
     //Se espera a que el custom element se defina.
     await customElements.whenDefined('help-page');
+    let eraseButton = document.getElementById('eraserButton');
 
     let textsOriginalAccordion = {};
     let acordeonItems = document.querySelectorAll('.accordion-item');
@@ -53,6 +54,12 @@ const mountView = async (container) => {
                 },500);
            },{ signal }); 
         }
+    }
+
+    if(eraseButton){
+        eraseButton.addEventListener("click",()=>{
+            ActionHelpPage.eraseText(inputT,acordeonItems,textsOriginalAccordion);
+        });
     }
     
 }

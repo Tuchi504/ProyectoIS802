@@ -66,7 +66,18 @@ html,body {
   #stats-column { 
     width: 100% !important; 
     max-width: 100% !important; 
-    flex: 0 0 100% !important; 
+    flex: 0 0 100% !important;
+    background-color: white !important; 
+  }
+
+  #client-report {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #client-report table {
+    width: 60%;
   }
 
   #stats-box { 
@@ -75,7 +86,10 @@ html,body {
    }
 
   .chart-item { 
-    break-inside: avoid; 
+    break-inside: avoid;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important; 
    }
 
   @page {

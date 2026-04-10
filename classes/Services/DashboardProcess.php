@@ -89,4 +89,13 @@ class DashboardProcess {
             return Response::errorMessage(false, $e->getMessage());
         }
     }
+
+    public function getDataFilter(string $startDate,string $endDate): array {
+        try {
+            return $this->dashboardDao->getDataFilter($startDate,$endDate);
+        }catch(Throwable $e){
+            return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
 }

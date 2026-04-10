@@ -15,6 +15,7 @@ class HelpPage extends HTMLElement {
        
         <div class="w-75 d-flex pb-4">
             <input id="${inputSearch}" class="form-control me-2 w-75 flex-fill" type="search" placeholder="Palabra a buscar" aria-label="Search"/>
+            <button id="eraserButton" class="btn btn-danger bi bi-eraser-fill"></button>
         </div>
 
         <div class="accordion w-75" id="accordionExample">
