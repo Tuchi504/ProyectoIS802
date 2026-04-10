@@ -296,14 +296,8 @@ class CaseDAO {
         
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence, JSON_UNESCAPED_UNICODE)]);
-
-            if($connection->affected_rows > 0){
-                return Response::errorMessage(true,"Reporte desvinculado");
-            }else{
-                return Response::errorMessage(false,"Este reporte no se puede desvincular del caso");
-            }
-
+            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence)]);
+            return Response::errorMessage(true,"Reporte desvinculado");
         } catch (Throwable $e) {
             return Response::errorMessage(false,$e->getMessage());
         } finally {

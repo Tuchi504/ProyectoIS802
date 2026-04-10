@@ -217,8 +217,8 @@ class CaseController{
             if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 
                 $justification = $_POST["justification"] ?? "";
-                $idReport = $_POST["idCase"] ?? "";
-                $idCase = $_POST["idReport"] ?? "";
+                $idReport = $_POST["idReport"] ?? "";
+                $idCase = $_POST["idCase"] ?? "";
 
                 $evidences = $_FILES["evidences"];
 
