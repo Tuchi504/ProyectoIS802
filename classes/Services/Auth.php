@@ -93,8 +93,8 @@ class Auth {
     
     /**
      * Finaliza la sesión actual elimina las variables de sesión y destruye los datos en el servidor.
-     * @author agblandin@unah.hn
-     * @version 1.2
+     * @author @https://www.php.net/manual/en/function.session-destroy.php
+     * @version 1.0
      * @since 2026/03/14
      */
     public function deleteSession() : array {

@@ -2,6 +2,14 @@ import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import Report from "../reports/Report.js";
 import { getRiskTypeBadge } from "../utils/row-styler.js";
 
+/**
+ * Clase que representa a un offcanvas de Bootstrap en el cual se puede visualizar la información de un reporte
+ * asociado a un caso, estando en un estado netamente de "visualización".
+ * @author jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/04/01
+ * @date 2026/04/08
+ */
 class ViewReportOffcanvas extends HTMLElement {
 
     constructor() {
@@ -20,6 +28,9 @@ class ViewReportOffcanvas extends HTMLElement {
         this.report = null;
     }
 
+    /**
+     * Método que se ejecuta cuando el componente es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.reportIdSpanId = this.getAttribute("data-report-id-span-id");
@@ -89,6 +100,15 @@ class ViewReportOffcanvas extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que se encarga de obtener la información del reporte haciendo una petición al backend,
+     * y luego guardarla en un objeto para su posterior uso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/08
+     * @param {string} apiURL URL del API para obtener la información del reporte.
+     */
     async setReportInformation(apiURL) {
         try {
             const response = await fetch(apiURL);
@@ -125,6 +145,14 @@ class ViewReportOffcanvas extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de establecer la información del reporte en el offcanvas.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/08
+     * @param {string} reportId Id del reporte a establecer su información.
+     */
     async setContent(reportId) {
 
         const apiURL = new URL(`${window.location.origin}${this.apiUrlReportEvidencesGet}`);
@@ -181,6 +209,9 @@ class ViewReportOffcanvas extends HTMLElement {
     }
 }
 
+/**
+ * Función que se encarga de registrar el componente en el DOM.
+ */
 const registerViewReportOffcanvas = () => {
     customElements.define("view-report-readonly-offcanvas", ViewReportOffcanvas);
 }

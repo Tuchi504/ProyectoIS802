@@ -3,8 +3,18 @@ import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
 
+/**
+ * Clase que representa una ventana modal en la que se pueden anexar reportes a un caso.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/08
+ * @date 2026/04/09
+ */
 class AttachReportsModal extends HTMLElement {
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.modalId = this.getAttribute("data-modal-id");
@@ -61,6 +71,9 @@ class AttachReportsModal extends HTMLElement {
 </div>
         `;
 
+        /**
+         * Maneja el input de buscar casos con un delay de 800ms para evitar sobrecarga de peticiones.
+         */
         const handleInputWithDelay = () => {
 
             clearTimeout(this.searchCasesTimeOut);
@@ -83,6 +96,9 @@ class AttachReportsModal extends HTMLElement {
 
         const searchResultsContainer = this.querySelector(`#${this.searchResultsContainerId}`);
 
+        /**
+         * Maneja el cambio de estado de los radio buttons de los resultados de búsqueda.
+         */
         searchResultsContainer.addEventListener("change", (event) => {
             
             if (event.target.type === "radio") {
@@ -106,6 +122,13 @@ class AttachReportsModal extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se encarga de enviar la petición para anexar los reportes al caso seleccionado.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     */
     async submitAttachReports() {
 
         const attachReportsButton = this.querySelector(`#${this.attachReportsButtonId}`);
@@ -187,6 +210,13 @@ Anexando...
         }
     }
 
+    /**
+     * Método que se encarga de actualizar el estado del botón de anexar reportes, depende de si un caso seleccionado.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     */
     updateAttachReportsButtonState() {
 
         const attachReportsButton = this.querySelector(`#${this.attachReportsButtonId}`);
@@ -198,6 +228,14 @@ Anexando...
         }
     }
 
+    /**
+     * Método que se encarga de settear los reportes a ser anexados a un caso, actualiza el contador de reportes seleccionados y renderiza los reportes seleccionados.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     * @param {Array<ReportRow>} selectedReports Array con los elementos ReportRow que contienen la información de los reportes seleccionados para ser anexados.
+     */
     setSelectedReports(selectedReports) {
 
         this.selectedReports = selectedReports;
@@ -210,6 +248,13 @@ Anexando...
         this.updateAttachReportsButtonState();
     }
 
+    /**
+     * Método que se encarga de renderizar los reportes seleccionados en forma de cards que contienen su información básica para facilitar su identificación.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     */
     rederSelectedReports() {
 
         const selectedReportsContainer = this.querySelector(`#${this.selectedReportsContainerId}`);
@@ -256,6 +301,14 @@ Anexando...
         selectedReportsContainer.innerHTML = selectedReportsHTML;
     }
 
+    /**
+     * Método que se encarga de realizar la petición al backend para buscar casos cuyo título coincida o se parezca a lo ingresado por el usuario.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     * @returns {Promise<Array<Object>>} Array con la información de los casos coincidentes.
+     */
     async searchCases() {
 
         const searchCaseInput = this.querySelector(`#${this.searchCaseInputId}`);
@@ -292,6 +345,13 @@ Anexando...
         }
     }
 
+    /**
+     * Método que se encarga de renderizar los casos encontrados en forma de cards, las cuales contienen su información básica, pudiendo así también seleccionar una de ellas.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     */
     async renderSearchedCases() {
 
         this.selectedCase = null;
@@ -362,6 +422,13 @@ Anexando...
     }
 }
 
+/**
+ * Función que registra al componente attach-reports-modal como elemento customizado.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/08
+ * @date 2026/04/09
+ */
 const registerAttachReportsModal = () => {
 
     customElements.define("attach-reports-modal", AttachReportsModal);

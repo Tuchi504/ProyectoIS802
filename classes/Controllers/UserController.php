@@ -248,11 +248,31 @@ class UserController {
         }
     }
 
+    /**
+     * Obtiene una lista de usuarios con su posición dentro de la comisión
+     * @version 1.0
+     * @since 2026/03/28
+     */
     public function getUsersWithPositions(){
         header("Content-Type: application/json");
 
         if ($_SERVER["REQUEST_METHOD"] == "GET") {
             $result = $this->userProcces->getUsersWithPositions();
+            echo json_encode($result);
+        } else {
+            echo json_encode(Response::errorMethod());
+        }
+    }
+    /**
+     * Obtiene los roles asociado a un usuario autenticado 
+     * @version 1.0
+     * @since 2026/04/01
+     */
+    public function getUserRoles(){
+        header("Content-Type: application/json");
+
+        if ($_SERVER["REQUEST_METHOD"] == "GET") {
+            $result = $this->userProcces->getUserRoles();
             echo json_encode($result);
         } else {
             echo json_encode(Response::errorMethod());

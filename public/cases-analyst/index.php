@@ -45,6 +45,7 @@ AcccesControl::checkPermission("Analista de casos");
             data-api-url-assign-case-to-me-put="/api/cases-assignments/put/"
             data-api-url-add-case-note-post="/api/case-notes/post/"
             data-api-url-case-solution-post="/api/case-solution/post/"
+            data-api-url-detach-report-post="/api/unlink-report/post/"
             data-view-case-modal-id="view-case-modal"
         ></cases-list>
         <cases-footer

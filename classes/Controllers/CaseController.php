@@ -203,6 +203,34 @@ class CaseController{
             echo Response::errorMethod();
         }
     }
+
+    /**
+     * Desvincular un caso de un reportes
+     * @author agblandin@unah.hn
+     * @version 1.0
+     * @since 2026/04/09
+     */
+    public function unlinkReportOfCase() {
+        header("Content-Type: application/json");
+
+        try{
+            if ($_SERVER["REQUEST_METHOD"] == "POST") {
+                
+                $justification = $_POST["justification"] ?? "";
+                $idReport = $_POST["idReport"] ?? "";
+                $idCase = $_POST["idCase"] ?? "";
+
+                $evidences = $_FILES["evidences"];
+
+                $result = $this->case->unlinkReport($idReport,$idCase,$justification,$evidences);
+                echo json_encode($result);
+            }
+    
+        }catch(Throwable $e){
+            echo json_encode(Response::errorMessage(false,"Error".$e->getMessage()));
+        }
+    }
+
     /**
      * Registar la solucón de un caso
      * @author agblandin@unah.hn

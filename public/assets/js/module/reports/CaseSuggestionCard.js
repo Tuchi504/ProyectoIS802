@@ -1,9 +1,19 @@
+/**
+ * Clase que representa una tarjeta en la que se puede visualizar la información de un caso que se puede vincular como reincidente o consecuente.
+ * @author jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/03/31
+ * @date 2026/04/07
+ */
 class CaseSuggestionCard extends HTMLElement {
 
     constructor() {
         super();
     }
 
+    /**
+     * Método que se ejecuta cuando el elemento es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.cardId = this.getAttribute("data-case-card-id");
@@ -45,10 +55,25 @@ class CaseSuggestionCard extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que se encarga de establecer los tipos de relación entre casos.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/03/31
+     * @date 2026/03/31
+     * @param {Array} relationTypes Array que contiene la información de los tipos de relación.
+     */
     setRelationTypes(relationTypes) {
         this.relationTypes = relationTypes;
     }
 
+    /**
+     * Método que se encarga de renderizar los tipos de relación de forma que funcionen como inputs radio para que solo se pueda seleccionar uno.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/03/31
+     * @date 2026/04/07
+     */
     renderRelationTypes() {
 
         const relationTypes = this.relationTypes || [];
@@ -74,6 +99,9 @@ class CaseSuggestionCard extends HTMLElement {
     }
 }
 
+/**
+ * Función que se encarga de registrar el elemento como un custom element.
+ */
 const registerCaseSuggestionCard = () => {
 
     customElements.define("case-suggestion-card", CaseSuggestionCard);

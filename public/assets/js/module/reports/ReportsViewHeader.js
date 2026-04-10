@@ -63,6 +63,14 @@ class ReportsViewHeader extends HTMLElement {
 
     }
 
+    /**
+     * Método que retorna el botón de anexar a caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/08
+     * @date 2026/04/08
+     * @returns {HTMLButtonElement} Botón de anexar a caso.
+     */
     getAttachToCaseButton() {
         return this.attachToCaseButton;
     }

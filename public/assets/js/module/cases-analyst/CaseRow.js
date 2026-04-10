@@ -27,6 +27,7 @@ class CaseRow extends HTMLElement {
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
         this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
+        this.apiUrlDetachReportPost = this.getAttribute("data-api-url-detach-report-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
 
         this.style.display = "contents";
@@ -83,86 +84,28 @@ class CaseRow extends HTMLElement {
                 caseStateSpan.className = `badge badge-status ${getCaseStateBadge(this.caseState)}`;
             }
         });
+
+        document.addEventListener("report-detached", (event) => {
+            const reportOriginCaseId = event.detail.caseId;
+
+            if (this.caseId == reportOriginCaseId) {
+                //Es este caseRow que debemos actualizar
+                const reportsCountSpan = this.querySelector("div.case-cell.case-reports-count span");
+
+                const reportsCount = parseInt(reportsCountSpan.textContent);
+
+                reportsCountSpan.textContent = `${reportsCount - 1}`;
+            }
+        });
     }
 
     /**
-     * Obtiene la clase del ícono de Bootstrap según el nivel de urgencia.
+     * Método que se encarga de abrir y configurar la ventana modal con la información del caso.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 2026/04/01
-     * @date 2026/04/01
-     * @returns {string} Clase del ícono de Bootstrap según el nivel de urgencia.
+     * @date 2026/04/09
      */
-    getUrgencyLevelIcon() {
-        switch (this.caseUrgencyLevel) {
-            case "Bajo":
-                return "bi-arrow-down-circle-fill text-success";
-            case "Medio":
-                return "bi-arrow-right-circle-fill text-warning";
-            case "Alto":
-                return "bi-arrow-up-circle-fill text-danger";
-        }
-    }
-
-    /**
-     * Método que obtiene la clase del badge según el tipo de riesgo.
-     * Método copiado de la clase ReportRow
-     * Se piensa refactorizar para que sea genérico y se pueda usar en ambas clases.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/21
-     * @date 2026/04/021
-     * @param {string} riskType Tipo de riesgo.
-     * @returns {string} Clase del badge según el tipo de riesgo.
-     */
-    getRiskTypeBadge(riskType) {
-
-        switch (riskType) {
-            case "Mecánico":
-                return "badge-risk-mecanico";
-            case "Por incendio":
-                return "badge-risk-incendio";
-            case "Químico":
-                return "badge-risk-quimico";
-            case "Locativo":
-                return "badge-risk-locativo";
-            case "Por ruido":
-                return "badge-risk-ruido";
-            case "Por iluminación":
-                return "badge-risk-iluminacion";
-            case "Ergonómico":
-                return "badge-risk-ergonomico";
-        }
-    }
-
-    /**
-     * Método que obtiene la clase del badge según el estado del caso.
-     * Método copiado de la clase CreateCaseModal.
-     * Se piensa refactorizar para que sea genérico y se pueda usar en ambas clases.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/30
-     * @date 2026/04/30
-     * @param {string} state Estado del caso.
-     * @returns {string} Clase del badge según el estado del caso.
-     */
-    getCaseStateBadge(state) {
-        switch (state) {
-            case "Nuevo":
-                return "badge-new";
-            case "Abierto":
-                return "badge-open";
-            case "En proceso":
-                return "badge-in-process";
-            case "Solucionado":
-                return "badge-fixed";
-            case "Anulado":
-                return "badge-canceled";
-            default:
-                return "bg-secondary";
-        }
-    }
-
     async openCaseModal() {
 
         this.viewCaseButton.disabled = true;
@@ -191,6 +134,16 @@ class CaseRow extends HTMLElement {
         //Atributos de la pestaña de reportes asociados
         viewCaseModal.setAttribute("data-case-reports-tab-content-id", "case-reports-tab-content");
         viewCaseModal.setAttribute("data-case-reports-list-container-id", "case-reports-list-container");
+
+        viewCaseModal.setAttribute("data-detach-report-modal-id", "detach-report-modal");
+        viewCaseModal.setAttribute("data-detach-report-modal-title-text", "Desvinculación de reporte de caso");
+        viewCaseModal.setAttribute("data-detach-report-justification-textarea-id", "detach-report-justification-textarea");
+        viewCaseModal.setAttribute("data-detach-report-evidences-container-id", "detach-report-evidences-container");
+        viewCaseModal.setAttribute("data-detach-report-file-input-id", "detach-report-file-input");
+        viewCaseModal.setAttribute("data-detach-report-image-input-id", "detach-report-image-input");
+        viewCaseModal.setAttribute("data-detach-report-video-input-id", "detach-report-video-input");
+        viewCaseModal.setAttribute("data-detach-report-discard-button-id", "detach-report-discard-button");
+        viewCaseModal.setAttribute("data-api-url-detach-report-post", this.apiUrlDetachReportPost);
 
         //Atributos de la pestaña de casos relacionados
         viewCaseModal.setAttribute("data-case-relations-tab-content-id", "case-relations-tab-content");

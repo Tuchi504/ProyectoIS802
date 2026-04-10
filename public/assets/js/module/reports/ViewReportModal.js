@@ -350,7 +350,7 @@ class ViewReportModal extends HTMLElement {
 }
 
 /**
- * Método que registra el elemento customizado view-report-modal.
+ * Función que registra el elemento customizado view-report-modal.
  */
 const registerViewReportModal = () => {
 

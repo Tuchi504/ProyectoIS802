@@ -1,9 +1,9 @@
 /**
  * Clase que representa un reporte de riesgo ocupacional.
  * @author jesus.zepeda@unah.hn
- * @version 1.0
+ * @version 3.0
  * @since 2026/03/21
- * @date 2026/03/22
+ * @date 2026/03/30
  */
 class Report {
 

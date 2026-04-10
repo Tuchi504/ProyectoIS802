@@ -26,7 +26,6 @@ class CasesFilter extends HTMLElement {
         const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
         const urgencyLevels = await this.getUrgencyLevels(this.apiUrlUrgencyLevelsGet);
         const caseStates = await this.getCaseStates(this.apiUrlCaseStatusGet);
-        console.log(riskTypes, urgencyLevels, caseStates);
 
         this.style.display = "contents";
 
@@ -190,14 +189,38 @@ class CasesFilter extends HTMLElement {
         }
     }
 
+    /**
+     * Método que obtiene la fecha de inicio del filtro.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @returns {string} Fecha de inicio del filtro.
+     */
     getStartDate() {
         return this.querySelector(`#${this.startDateFilterId}`).value;
     }
 
+    /**
+     * Método que obtiene la fecha de fin del filtro.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @returns {string} Fecha de fin del filtro.
+     */
     getEndDate() {
         return this.querySelector(`#${this.endDateFilterId}`).value;
     }
 
+    /**
+     * Método que obtiene los tipos de riesgo seleccionados.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @returns {Array<number>} Array de números con los IDs de los tipos de riesgo seleccionados.
+     */
     getSelectedRiskTypes() {
         const selectedRiskTypes = [];
         const riskTypes = this.querySelectorAll(`input[name="${this.riskTypesFilterName}"]`);
@@ -211,6 +234,14 @@ class CasesFilter extends HTMLElement {
         return selectedRiskTypes;
     }
 
+    /**
+     * Método que obtiene el nivel de urgencia seleccionado.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @returns {number|null} ID del nivel de urgencia seleccionado o null si no se seleccionó ninguno.
+     */
     getUrgencyLevel() {
         const urgencyLevel = this.querySelector(`#${this.urgencyLevelFilterId}`).value;
         if (urgencyLevel == "") {
@@ -219,6 +250,14 @@ class CasesFilter extends HTMLElement {
         return parseInt(urgencyLevel);
     }
 
+    /**
+     * Método que obtiene el estado del caso seleccionado.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @returns {number|null} Id del estado del caso seleccionado o null si no se seleccionó ninguno.
+     */
     getCaseStatus() {
         const caseStatus = this.querySelector(`#${this.caseStatusFilterId}`).value;
         if (caseStatus == "") {

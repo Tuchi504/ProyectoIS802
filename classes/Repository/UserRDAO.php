@@ -461,7 +461,11 @@ class UserRDAO {
             }
         }
     }
-
+        /**
+     * Obtiene una lista de usuarios con su puesto dentro de  la comisión mixta 
+     * @version 1.0
+     * @since 2026/03/23
+     */
     public function getUsersWithPositions(): array {
         $connection = null;
         $sp = "CALL db_auth.SP_GET_ACTIVE_COMMISSION_USERS(?)";
