@@ -172,20 +172,25 @@ class DashboardDisplay extends HTMLElement {
      * Este método lee datos recibidos tanto para la petición por defecto como la petición filtrada
      * y les otorga la forma que espera el constructor de Chart.
      * @author ariel.teruel@unah.hn, @Chart.js 
-     * @version 2.0
-     * @date 2026/04/07
+     * @version 3.0
+     * @date 2026/04/09
      * @since 2026/04/06
      * @param {JSON} data Los datos recibidos de la petición para los múltiples gráficos 
      * @param {boolean} defaultInstruction En caso de ser verdadero, se construyen los Chart por defecto. 
      * @returns {Array} Un arreglo con los datos en la forma requerida para construir cada Chart
-     */
-    structureChartData (data, defaultInstruction = true) {
+    */
+   structureChartData (data, defaultInstruction = true) {
+       
+       if (data !== null) {
+           if (defaultInstruction) {
+               
+               const lineChart1RawData = data.reports;
+               const lineChart2RawData = data.cases;
 
-        if (data !== null) {
-            if (defaultInstruction) {
-
-                const lineChart1RawData = data.reports;
-                const lineChart2RawData = data.cases;
+               // Estas banderas funcionarían para que la construcción de reporte para cliente
+               // no incluya los valores artificiales nulos cuando solo hay un dato en el gráfico de linea,
+               // pero no se llegó a corregir este problema.
+                let [dataChart1ChangeFlag, dataChart2ChangeFlag] = [false, false];
 
                 let monthParameterDataChart1 = [];
                 let dataParameterDataChart1 = [];
@@ -196,20 +201,58 @@ class DashboardDisplay extends HTMLElement {
                     monthParameterDataChart1.push(Elem.mes);
                     dataParameterDataChart1.push(parseInt(Elem.num_reportes));
                 }
+                
+                if (monthParameterDataChart1.length === 1) {
+                    monthParameterDataChart1.push('');
+                    monthParameterDataChart1.unshift('');
+                    dataParameterDataChart1.push(null);
+                    dataParameterDataChart1.unshift(null);
+                    dataChart1ChangeFlag = true;
+                }
 
                 for (let Elem of lineChart2RawData) {
                     monthParameterDataChart2.push(Elem.mes);
                     dataParameterDataChart2.push(parseInt(Elem.num_casos));
                 }
 
+                if (monthParameterDataChart2.length === 1) {
+                    monthParameterDataChart2.push('');
+                    monthParameterDataChart2.unshift('');
+                    dataParameterDataChart2.push(null);
+                    dataParameterDataChart2.unshift(null);
+                    dataChart2ChangeFlag = true;
+                }
+
+
+                let reportDataMonths1 = [];
+                let reportDataValues1 = [];
+                let reportDataMonths2 = [];
+                let reportDataValues2 = [];
+                
+                if (dataChart1ChangeFlag) {
+                    reportDataMonths1[0] = monthParameterDataChart1[1];
+                    reportDataValues1[0] = dataParameterDataChart1[1];                    
+                } else {
+                    reportDataMonths1 = monthParameterDataChart1;
+                    reportDataValues1 = dataParameterDataChart1;
+                }
+
+                if (dataChart2ChangeFlag) {
+                    reportDataMonths2[0] = monthParameterDataChart2[1];
+                    reportDataValues2[0] = dataParameterDataChart2[1];                    
+                } else {
+                    reportDataMonths2 = monthParameterDataChart2;
+                    reportDataValues2 = dataParameterDataChart2;
+                }
+
                 reportData = {
                     reports: {
-                        months: monthParameterDataChart1,
-                        values: dataParameterDataChart1
+                        months: reportDataMonths1,
+                        values: reportDataValues1                    
                     },
                     cases: {
-                        months: monthParameterDataChart2,
-                        values: dataParameterDataChart2
+                        months: reportDataMonths2,
+                        values: reportDataValues2
                     }
                 };
 
@@ -437,7 +480,6 @@ class DashboardDisplay extends HTMLElement {
             }
 
             param = `startDate=${this.dateFilter[0].value}&endDate=${this.dateFilter[1].value}`;
-            this.filterSetting = 4;
         
         } else {
 
@@ -448,7 +490,7 @@ class DashboardDisplay extends HTMLElement {
 
         if (structuredData !== null) {
             this.filteredChartDraw(structuredData);
-            this.filterSetting = param;
+            this.filterSetting = typeof param === "number" ? param : 4;
         }
 
         this.buttons.forEach((input) => {
