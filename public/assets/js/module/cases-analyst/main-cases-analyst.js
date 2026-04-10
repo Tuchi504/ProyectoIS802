@@ -69,6 +69,7 @@ registerArchiveItem();
 registerDiscardResourceModal();
 registerCasesFooter();
 
+//Esperar a que todos los componentes se hayan renderizado
 await Promise.all([waitCasesAnalystViewHeader, waitCasesFilter, waitCasesList, waitCasesFooter, waitPagination]);
 
 const casesFilter = document.querySelector("cases-filter");

@@ -1,5 +1,12 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 
+/**
+ * Clase que representa el contenido de la pestaña o tab de relaciones que un caso tiene con otros casos.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/07
+ * @date 2026/04/08
+ */
 class CaseRelationsTab extends HTMLElement {
 
     constructor() {
@@ -8,6 +15,9 @@ class CaseRelationsTab extends HTMLElement {
         this.childrenCasesContainerId = null;
     }
 
+    /**
+     * Método que se encarga de establecer el contenido de la pestaña o tab de relaciones.
+     */
     connectedCallback() {
 
         this.parentCaseContainerId = this.getAttribute("data-parent-case-container-id");
@@ -37,6 +47,14 @@ class CaseRelationsTab extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que se encarga de establecer los listeners de los botones de ver caso para que lancen un evento
+     * personalizado que permita cambiar el caso actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     */
     setViewCaseButtonsListeners() {
 
         const viewCaseButtons = this.querySelectorAll(".view-case-button");
@@ -59,6 +77,14 @@ class CaseRelationsTab extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se encarga de establecer el contenido de la pestaña o tab de relaciones del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {Object} caseRelationsData Objeto que contiene los datos de las relaciones del caso.
+     */
     setContent(caseRelationsData) {
 
         //Obtener los elementos a ser llenados dinámicamente
@@ -129,6 +155,13 @@ class CaseRelationsTab extends HTMLElement {
         this.setViewCaseButtonsListeners();
     }
 
+    /**
+     * Método que se encarga de limpiar el contenido de la pestaña o tab de relaciones del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @date 2026/04/07
+     */
     reset() {
         const parentCaseContainer = this.querySelector(`#${this.parentCaseContainerId}`);
         const childrenCasesContainer = this.querySelector(`#${this.childrenCasesContainerId}`);
@@ -138,6 +171,9 @@ class CaseRelationsTab extends HTMLElement {
     }
 }
 
+/**
+ * Función que se encarga de registrar el custom element en el DOM.
+ */
 const registerCaseRelationsTab = () => {
     customElements.define("case-relations-tab", CaseRelationsTab);
 }

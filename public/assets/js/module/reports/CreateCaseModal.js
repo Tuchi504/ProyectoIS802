@@ -5,9 +5,9 @@ import { isTitle, isDescription, isNumericId } from "../utils/text-validators.js
 /**
  * Clase que representa una ventana modal en la que se puede crear un caso de riesgo ocupacional
  * @author jesus.zepeda@unah.hn
- * @version 1.0
+ * @version 3.0
  * @since 2026/03/24
- * @date 2026/03/24
+ * @date 2026/04/01
  */
 class CreateCaseModal extends HTMLElement {
 
@@ -242,6 +242,14 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de realizar la petición al backend para obtener los casos sugeridos de acuerdo al título, descripción y tipo de riesgo del caso que se está creando.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/30
+     * @date 2026/03/31
+     * @returns {Promise<Array<Object>>} Arreglo con la información de los casos sugeridos o un arreglo vacío si ocurre un error.
+     */
     async getSuggestedCases() {
 
         //Obtener los valores de los inputs de título, descripción y  tipo de riesgo
@@ -294,6 +302,13 @@ class CreateCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de renderizar los casos sugeridos utilizando el componente case-suggestion-card.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/03/30
+     * @date 2026/04/31
+     */
     async renderSuggestedCases() {
 
         const suggestedCasesContainer = this.querySelector(`#${this.caseSuggestionsContainerId}`);
@@ -377,11 +392,11 @@ class CreateCaseModal extends HTMLElement {
     }
 
     /**
-     * Método que crea un nuevo caso
+     * Método que se encarga de enviar la petición al backend para crear un nuevo caso.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 2026/03/24
-     * @date 2026/03/24
+     * @date 2026/03/25
      * @param {HTMLButtonElement} createCaseButton Botón que manda a crear el caso.
      */
     async createCase(createCaseButton) {
@@ -524,7 +539,7 @@ class CreateCaseModal extends HTMLElement {
 }
 
 /**
- * Función que registra el elemento customizado de la modal para crear un caso de riesgo ocupacional
+ * Función que registra el elemento customizado de la modal para crear un caso de riesgo ocupacional.
  */
 const registerCreateCaseModal = () => {
     

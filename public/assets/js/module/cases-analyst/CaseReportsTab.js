@@ -1,5 +1,13 @@
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import { getRiskTypeBadge } from "../utils/row-styler.js";
+
+/**
+ * Clase que representa al contenido de la pestaña o tab de los reportes asociados a un caso.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/07
+ * @date 2026/04/08
+ */
 class CaseReportsTab extends HTMLElement {
 
     constructor() {
@@ -8,6 +16,9 @@ class CaseReportsTab extends HTMLElement {
         this.caseReportsListContainerId = null;
     }
 
+    /**
+     * Método que se ejecuta cuando el custom element es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.caseReportsListContainerId = this.getAttribute("data-case-reports-list-container-id");
@@ -44,6 +55,17 @@ class CaseReportsTab extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se encarga de renderizar list items de Bootstrap de modo que se pueda visualizar infomación básica de cada reporte asociado al caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {number} caseId Identificador único del caso.
+     * @param {string} caseState Estado actual del caso.
+     * @param {object} reportInformation Información del reporte.
+     * @returns {string} El HTML del list item de Bootstrap con la información del reporte.
+     */
     createCaseReportsList(caseId, caseState, reportInformation) {
         return `
 <div id="list-item-${caseId}-${reportInformation.reportId}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3">
@@ -67,6 +89,15 @@ class CaseReportsTab extends HTMLElement {
 `;
     }       
 
+    /**
+     * Método que se encarga de establecer el contenido de la pestaña de los reportes asociados al caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {object} caseReportsData Datos del caso con sus reportes.
+     * @param {HTMLElement} viewCaseModal Elemento HTML customizado que es la modal que contiene a todas las pestañas con la información de los casos.
+     */
     setContent(caseReportsData, viewCaseModal) {
         
         const caseReportsListContainer = this.querySelector(`#${this.caseReportsListContainerId}`);
@@ -146,12 +177,22 @@ class CaseReportsTab extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se encarga de limpiar el contenido de la pestaña de los reportes asociados al caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     */
     reset() {
         const caseReportsListContainer = this.querySelector(`#${this.caseReportsListContainerId}`);
         caseReportsListContainer.innerHTML = "";
     }
 }
 
+/**
+ * Función que se encarga de registra el elemento customizado en el DOM.
+ */
 const registerCaseReportsTab = () => {
     customElements.define("case-reports-tab", CaseReportsTab);
 }

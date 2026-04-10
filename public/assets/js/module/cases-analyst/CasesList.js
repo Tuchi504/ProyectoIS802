@@ -1,4 +1,4 @@
-import { convertHondurasTimetoUTC, convertUTCToHondurasTime } from "../utils/time-helper.js";
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 
 /**
  * Clase que representa a la lista de casos de riesgo ocupacional.

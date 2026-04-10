@@ -60,6 +60,13 @@ class ReportsList extends HTMLElement {
         document.dispatchEvent(new CustomEvent("reports-list-rendered", { bubbles: true, composed: true }));
     }
 
+    /**
+     * Método que se encarga de establecer un handler para un evento click sobre el botón de "Anexar" cuya función es la de anexar reportes a un caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/08
+     * @date 2026/04/09
+     */
     setAttachToCaseButtonClickHandler() {
 
         this.attachToCaseButton.addEventListener("click", () => {
@@ -96,10 +103,10 @@ class ReportsList extends HTMLElement {
     }
 
     /**
-     * Método que establece el handler change de ReportsList.
+     * Método que establece el handler change de ReportsList, el cual se encarga de manejar los eventos change de los checkboxes de los reportes.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/09
+     * @version 2.0
+     * @since 2026/04/08
      * @date 2026/04/09
      */
     setReportsListChangeHandler() {
@@ -132,8 +139,8 @@ class ReportsList extends HTMLElement {
     /**
      * Método que establece el botón de anexar a caso.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/09
+     * @version 2.0
+     * @since 2026/04/08
      * @date 2026/04/09
      * @param {HTMLElement} attachToCaseButton Botón de anexar a caso.
      */

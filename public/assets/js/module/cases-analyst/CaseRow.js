@@ -100,83 +100,12 @@ class CaseRow extends HTMLElement {
     }
 
     /**
-     * Obtiene la clase del ícono de Bootstrap según el nivel de urgencia.
+     * Método que se encarga de abrir y configurar la ventana modal con la información del caso.
      * @author jesus.zepeda@unah.hn
-     * @version 1.0
+     * @version 2.0
      * @since 2026/04/01
-     * @date 2026/04/01
-     * @returns {string} Clase del ícono de Bootstrap según el nivel de urgencia.
+     * @date 2026/04/09
      */
-    getUrgencyLevelIcon() {
-        switch (this.caseUrgencyLevel) {
-            case "Bajo":
-                return "bi-arrow-down-circle-fill text-success";
-            case "Medio":
-                return "bi-arrow-right-circle-fill text-warning";
-            case "Alto":
-                return "bi-arrow-up-circle-fill text-danger";
-        }
-    }
-
-    /**
-     * Método que obtiene la clase del badge según el tipo de riesgo.
-     * Método copiado de la clase ReportRow
-     * Se piensa refactorizar para que sea genérico y se pueda usar en ambas clases.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/21
-     * @date 2026/04/021
-     * @param {string} riskType Tipo de riesgo.
-     * @returns {string} Clase del badge según el tipo de riesgo.
-     */
-    getRiskTypeBadge(riskType) {
-
-        switch (riskType) {
-            case "Mecánico":
-                return "badge-risk-mecanico";
-            case "Por incendio":
-                return "badge-risk-incendio";
-            case "Químico":
-                return "badge-risk-quimico";
-            case "Locativo":
-                return "badge-risk-locativo";
-            case "Por ruido":
-                return "badge-risk-ruido";
-            case "Por iluminación":
-                return "badge-risk-iluminacion";
-            case "Ergonómico":
-                return "badge-risk-ergonomico";
-        }
-    }
-
-    /**
-     * Método que obtiene la clase del badge según el estado del caso.
-     * Método copiado de la clase CreateCaseModal.
-     * Se piensa refactorizar para que sea genérico y se pueda usar en ambas clases.
-     * @author jesus.zepeda@unah.hn
-     * @version 1.0
-     * @since 2026/04/30
-     * @date 2026/04/30
-     * @param {string} state Estado del caso.
-     * @returns {string} Clase del badge según el estado del caso.
-     */
-    getCaseStateBadge(state) {
-        switch (state) {
-            case "Nuevo":
-                return "badge-new";
-            case "Abierto":
-                return "badge-open";
-            case "En proceso":
-                return "badge-in-process";
-            case "Solucionado":
-                return "badge-fixed";
-            case "Anulado":
-                return "badge-canceled";
-            default:
-                return "bg-secondary";
-        }
-    }
-
     async openCaseModal() {
 
         this.viewCaseButton.disabled = true;

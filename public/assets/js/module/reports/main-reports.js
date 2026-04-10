@@ -63,6 +63,7 @@ registerAttachReportsModal();
 registerErrorToast();
 registerSuccessModal();
 
+//Se espera a que todos los componentes se hayan renderizado
 await Promise.all([waitReportsViewHeader, waitReportsFilter, waitReportsList, waitReportsFooter, waitPagination]);
 
 const reportsViewHeader = document.querySelector("reports-header");

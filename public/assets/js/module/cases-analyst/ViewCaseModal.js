@@ -2,6 +2,13 @@ import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import CaseDetail from "./CaseDetail.js";
 import { getRiskTypeBadge, getUrgencyLevelIcon, getCaseStateBadge } from "../utils/row-styler.js";
 
+/**
+ * Clase que representa a una ventana modal de Bootstrap en la cual se visualiza la información asociado al caso.
+ * @author jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/04/01
+ * @date 2026/04/07
+ */
 class ViewCaseModal extends HTMLElement {
 
     constructor() {
@@ -22,6 +29,9 @@ class ViewCaseModal extends HTMLElement {
         this.isDetachingReport = false;
     }
 
+    /**
+     * Método que se ejecuta cuando el custom element se inserta en el DOM.
+     */
     connectedCallback() {
         this.modalId = this.getAttribute("data-modal-id");
         this.modalTitleId = this.getAttribute("data-modal-title-id");
@@ -231,6 +241,12 @@ class ViewCaseModal extends HTMLElement {
 ></view-report-readonly-offcanvas>
         `;
 
+        /**
+         * Evento que se ejecuta cuando se solicita un cambio de caso, se agrega el caso actual al historial de casos vistos
+         * y se muestra el nuevo caso en la ventana modal. (Esto funciona en la pestaña de relaciones
+         * ya que se permite navegar entre los casos relacionados, de forma que se pueda ver
+         * todo el árbol genealógico de un solo caso).
+         */
         this.addEventListener("request-case-change", async (event) => {
 
             const caseId = event.detail.caseId;
@@ -245,16 +261,25 @@ class ViewCaseModal extends HTMLElement {
             this.updateBackButtonVisibility();
         });
 
+        /**
+         * Evento que se ejecuta cuando un caso es asignado al analista, se actualiza la información del caso en la ventana modal.
+         */
         document.addEventListener("case-assigned-to-me", async (event) => {
             const caseId = event.detail.caseId;
             await this.setModalInformation(caseId);
         });
 
+        /**
+         * Evento que se ejecuta cuando se registra una solución para un caso, se actualiza la información del caso en la ventana modal.
+         */
         document.addEventListener("case-solution-registered", async (event) => {
             const caseId = event.detail.caseId;
             await this.setModalInformation(caseId);
         });
 
+        /**
+         * Evento que se ejecuta cuando se hace clic en el botón de retroceder, se muestra el caso anterior en la ventana modal.
+         */
         const backButton = this.querySelector(`#${this.modalId}-back-button`);
         backButton.addEventListener("click", async () => {
             if (this.caseHistory.length > 0) {
@@ -266,6 +291,10 @@ class ViewCaseModal extends HTMLElement {
             }
         });
 
+        /**
+         * Evento que se ejecuta cuando se cierra la ventana modal, se limpia el historial de casos vistos y se elimina la ventana modal.
+         * Se verifica que no se esté ocultando la ventana modal por la acción de ir a la ventana modal de desvincular un reporte del caso.
+         */
         const modalElement = this.querySelector(`#${this.modalId}`);
         modalElement.addEventListener("hidden.bs.modal", async () => {
 
@@ -281,6 +310,15 @@ class ViewCaseModal extends HTMLElement {
         });
     }
 
+    /**
+     * Actualiza la visibilidad del botón de retroceder.
+     * Si el historial de casos vistos tiene más de 0 elementos, se muestra el botón de retroceder.
+     * Si el historial de casos vistos tiene 0 elementos, se oculta el botón de retroceder.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @date 2026/04/07
+     */
     updateBackButtonVisibility() {
         const backButton = this.querySelector(`#${this.modalId}-back-button`);
         if (backButton) {
@@ -292,6 +330,15 @@ class ViewCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Muestra un estado de carga en el header de la modal, haciendo alución a que se está cargando
+     * la información del caso (se está "navegando" a un nuevo caso).
+     * También se agrega una clase al body de la modal para que de a entender que se está cargando la información del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @date 2026/04/07
+     */
     showLoadingState() {
         const modalTitle = this.querySelector(`#${this.modalTitleId}`);
         const modalBody = this.querySelector('.modal-body');
@@ -303,6 +350,13 @@ class ViewCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que oculta el estado de carga en el header de la modal.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @date 2026/04/07
+     */
     hideLoadingState() {
         const modalBody = this.querySelector('.modal-body');
         if (modalBody) {
@@ -310,6 +364,14 @@ class ViewCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de establecer la información del caso y guardarla en un objeto CaseDetail para su posterior uso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {string} apiURL URL de la API para obtener la información del caso.
+     */
     async setCaseInformation(apiURL) {
 
         try {
@@ -352,6 +414,14 @@ class ViewCaseModal extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de establecer y distribuir en las pestañas el contenido del caso, correspondiente a cada una.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {string} caseId Id del caso del cual se establecerá la información.
+     */
     async setModalInformation(caseId) {
 
         const apiURL = new URL(`${window.location.origin}${this.apiUrlCaseDetailGet}`);
@@ -466,6 +536,14 @@ class ViewCaseModal extends HTMLElement {
         this.hideLoadingState();
     }
 
+    /**
+     * Método que se encarga de hacer una petición con el objetivo de desbloquear el caso, es decir, liberar el caso para que otro analista pueda revisarlo
+     * pudiendo realizar acciones con él.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     */
     async unlockCase() {
         
         try {
@@ -491,6 +569,9 @@ class ViewCaseModal extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra el componente customizado en el DOM.
+ */
 const registerViewCaseModal = () => {
     customElements.define("view-case-modal", ViewCaseModal);
 }
