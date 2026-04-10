@@ -181,222 +181,226 @@ class DashboardDisplay extends HTMLElement {
      */
     structureChartData (data, defaultInstruction = true) {
 
-        if (defaultInstruction) {
+        if (data !== null) {
+            if (defaultInstruction) {
 
-            const lineChart1RawData = data.reports;
-            const lineChart2RawData = data.cases;
+                const lineChart1RawData = data.reports;
+                const lineChart2RawData = data.cases;
 
-            let monthParameterDataChart1 = [];  
-            let dataParameterDataChart1 = [];
-            let monthParameterDataChart2 = [];
-            let dataParameterDataChart2 = [];
+                let monthParameterDataChart1 = [];
+                let dataParameterDataChart1 = [];
+                let monthParameterDataChart2 = [];
+                let dataParameterDataChart2 = [];
 
-            for (let Elem of lineChart1RawData) {
-                monthParameterDataChart1.push(Elem.mes);
-                dataParameterDataChart1.push(parseInt(Elem.num_reportes));
-            }
-
-            for (let Elem of lineChart2RawData) {
-                monthParameterDataChart2.push(Elem.mes);
-                dataParameterDataChart2.push(parseInt(Elem.num_casos));
-            }
-
-            reportData = {
-                reports: {
-                    months: monthParameterDataChart1,
-                    values: dataParameterDataChart1
-                },
-                cases: {
-                    months: monthParameterDataChart2,
-                    values: dataParameterDataChart2
+                for (let Elem of lineChart1RawData) {
+                    monthParameterDataChart1.push(Elem.mes);
+                    dataParameterDataChart1.push(parseInt(Elem.num_reportes));
                 }
-            };
 
-            const lineChart1ProcessedData = {
-                type: 'line',
-                data: {
-                    labels: monthParameterDataChart1,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.reportChart,
-                        data: dataParameterDataChart1,
-                        fill: false,
-                        borderColor: 'rgb(190, 97, 149)',
-                        tension: 0.1
-                    }]
-                }, options: LINE_CHART_OPTIONS
-            }
+                for (let Elem of lineChart2RawData) {
+                    monthParameterDataChart2.push(Elem.mes);
+                    dataParameterDataChart2.push(parseInt(Elem.num_casos));
+                }
 
-            const lineChart2ProcessedData = {
-                type: 'line',
-                data: {
-                    labels: monthParameterDataChart2,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.caseChart,
-                        data: dataParameterDataChart2,
-                        fill: false,
-                        borderColor: 'rgb(190, 97, 149)',
-                        tension: 0.1
-                    }]
-                }, options: LINE_CHART_OPTIONS
-            }
+                reportData = {
+                    reports: {
+                        months: monthParameterDataChart1,
+                        values: dataParameterDataChart1
+                    },
+                    cases: {
+                        months: monthParameterDataChart2,
+                        values: dataParameterDataChart2
+                    }
+                };
 
-            return [lineChart1ProcessedData, lineChart2ProcessedData];
-        
-        } else {
-                        
-            // DATOS PARA TIPOS DE RIESGO
-            const riskTypeRawData = data.tipos_riesgo;
-            let labelParameterRiskTypeRawData = [];
-            let dataParameterRiskTypeRawData = [];
-            for (let Elem of riskTypeRawData) {
-                labelParameterRiskTypeRawData.push(Elem.tipo_riesgo);
-                dataParameterRiskTypeRawData.push(parseInt(Elem.num_reportes));
-            }
+                const lineChart1ProcessedData = {
+                    type: 'line',
+                    data: {
+                        labels: monthParameterDataChart1,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.reportChart,
+                            data: dataParameterDataChart1,
+                            fill: false,
+                            borderColor: 'rgb(190, 97, 149)',
+                            tension: 0.1
+                        }]
+                    }, options: LINE_CHART_OPTIONS
+                }
 
-            const riskTypeStructuredData = {
-                type: 'pie', data: {
-                    labels: labelParameterRiskTypeRawData,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.riskTypeChart,
-                        data: dataParameterRiskTypeRawData,
-                        backgroundColor: RISK_TYPE_COLOR,
-                        hoverOffset: 4
-                    }]
-                }, options: PIE_CHART_OPTIONS
-            };
+                const lineChart2ProcessedData = {
+                    type: 'line',
+                    data: {
+                        labels: monthParameterDataChart2,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.caseChart,
+                            data: dataParameterDataChart2,
+                            fill: false,
+                            borderColor: 'rgb(190, 97, 149)',
+                            tension: 0.1
+                        }]
+                    }, options: LINE_CHART_OPTIONS
+                }
 
-            // DATOS PARA TIPOS DE DATO
-            const dataTypeRawData = data.tipos_archivo;
-            let labelParameterDataTypeRawData = [];
-            let dataParameterDataTypeRawData = [];
-            for (let Elem of dataTypeRawData) {
-                labelParameterDataTypeRawData.push(Elem.tipo_archivo);
-                dataParameterDataTypeRawData.push(parseInt(Elem.num_evidencias));
-            }
+                return [lineChart1ProcessedData, lineChart2ProcessedData];
 
-            const dataTypeStructuredData = {
-                type: 'pie', data: {
-                    labels: labelParameterDataTypeRawData,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.dataTypeChart,
-                        data: dataParameterDataTypeRawData,
-                        backgroundColor: DATA_TYPE_PALETTE,
-                        hoverOffset: 4
-                    }],
-                }, options: PIE_CHART_OPTIONS
-            };
+            } else {
 
-            // DATOS PARA ESTADOS DE CASO
-            const caseStateRawData = data.estados_casos;
-            let labelParameterCaseStateRawData = [];
-            let dataParameterCaseStateRawData = [];
-            for (let Elem of caseStateRawData) {
-                labelParameterCaseStateRawData.push(Elem.estado);
-                dataParameterCaseStateRawData.push(parseInt(Elem.num_casos));
-            }
+                // DATOS PARA TIPOS DE RIESGO
+                const riskTypeRawData = data.tipos_riesgo;
+                let labelParameterRiskTypeRawData = [];
+                let dataParameterRiskTypeRawData = [];
+                for (let Elem of riskTypeRawData) {
+                    labelParameterRiskTypeRawData.push(Elem.tipo_riesgo);
+                    dataParameterRiskTypeRawData.push(parseInt(Elem.num_reportes));
+                }
 
-            const caseStateStructuredData = {
-                type: 'pie', data: {
-                    labels: labelParameterCaseStateRawData,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.caseStateChart,
-                        data: dataParameterCaseStateRawData,
-                        hoverOffset: 4
-                    }]
-                }, options: PIE_CHART_OPTIONS
-            };
+                const riskTypeStructuredData = {
+                    type: 'pie', data: {
+                        labels: labelParameterRiskTypeRawData,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.riskTypeChart,
+                            data: dataParameterRiskTypeRawData,
+                            backgroundColor: RISK_TYPE_COLOR,
+                            hoverOffset: 4
+                        }]
+                    }, options: PIE_CHART_OPTIONS
+                };
 
-            // DATOS PARA ESTADOS DE REPORTE
-            const reportStateRawData = data.estados_reportes;
-            let labelParameterReportStateRawData = [];
-            let dataParameterReportStateRawData = [];
-            for (let Elem of reportStateRawData) {
-                labelParameterReportStateRawData.push(Elem.estado);
-                dataParameterReportStateRawData.push(parseInt(Elem.num_reportes));
-            }
-            
-            const reportStateStructuredData = {
-                type: 'pie', data: {
-                    labels: labelParameterReportStateRawData,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.reportStateChart,
-                        data: dataParameterReportStateRawData,
-                        hoverOffset: 4
-                    }]
-                }, options: PIE_CHART_OPTIONS
-            };
+                // DATOS PARA TIPOS DE DATO
+                const dataTypeRawData = data.tipos_archivo;
+                let labelParameterDataTypeRawData = [];
+                let dataParameterDataTypeRawData = [];
+                for (let Elem of dataTypeRawData) {
+                    labelParameterDataTypeRawData.push(Elem.tipo_archivo);
+                    dataParameterDataTypeRawData.push(parseInt(Elem.num_evidencias));
+                }
 
-            // DE BARRAS
-            const simpleRawData = data.simples;
-            let labelParameterSimpleRawData = [];
-            let dataParameterSimpleRawData = [];
-            for (let key of Object.keys(simpleRawData)) {
-              labelParameterSimpleRawData.push(key);
-              dataParameterSimpleRawData.push(parseInt(simpleRawData[key]));
-            }
+                const dataTypeStructuredData = {
+                    type: 'pie', data: {
+                        labels: labelParameterDataTypeRawData,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.dataTypeChart,
+                            data: dataParameterDataTypeRawData,
+                            backgroundColor: DATA_TYPE_PALETTE,
+                            hoverOffset: 4
+                        }],
+                    }, options: PIE_CHART_OPTIONS
+                };
 
-            const simpleStructuredData = {
-                type: 'bar', data: {
-                    labels: labelParameterSimpleRawData,
-                    datasets: [{
-                        label: CHART_LABEL_NAMES.simpleChart,
-                        data: dataParameterSimpleRawData,
-                        backgroundColor: EVENT_COLOR,
-                        borderWidth: 1
-                    }]
-                },
-                options: BAR_CHART_OPTIONS
-            };
+                // DATOS PARA ESTADOS DE CASO
+                const caseStateRawData = data.estados_casos;
+                let labelParameterCaseStateRawData = [];
+                let dataParameterCaseStateRawData = [];
+                for (let Elem of caseStateRawData) {
+                    labelParameterCaseStateRawData.push(Elem.estado);
+                    dataParameterCaseStateRawData.push(parseInt(Elem.num_casos));
+                }
 
-            const discardedRawData = data.descartadas;
-            let labelParameterDiscardedRawData = ["num_descartadas"];
-            let dataParameterDiscardedRawData = [parseInt(discardedRawData[0].num_descartadas)];
+                const caseStateStructuredData = {
+                    type: 'pie', data: {
+                        labels: labelParameterCaseStateRawData,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.caseStateChart,
+                            data: dataParameterCaseStateRawData,
+                            hoverOffset: 4
+                        }]
+                    }, options: PIE_CHART_OPTIONS
+                };
 
-            const discardedStructuredData = {
-                type: 'bar', data: {
-                    labels: labelParameterDiscardedRawData,
-                    datasets: [
-                        {
-                            label: CHART_LABEL_NAMES.discardedChart,
-                            data: dataParameterDiscardedRawData,
-                            backgroundColor: [DISCARD_COLOR],
+                // DATOS PARA ESTADOS DE REPORTE
+                const reportStateRawData = data.estados_reportes;
+                let labelParameterReportStateRawData = [];
+                let dataParameterReportStateRawData = [];
+                for (let Elem of reportStateRawData) {
+                    labelParameterReportStateRawData.push(Elem.estado);
+                    dataParameterReportStateRawData.push(parseInt(Elem.num_reportes));
+                }
+
+                const reportStateStructuredData = {
+                    type: 'pie', data: {
+                        labels: labelParameterReportStateRawData,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.reportStateChart,
+                            data: dataParameterReportStateRawData,
+                            hoverOffset: 4
+                        }]
+                    }, options: PIE_CHART_OPTIONS
+                };
+
+                // DE BARRAS
+                const simpleRawData = data.simples;
+                let labelParameterSimpleRawData = [];
+                let dataParameterSimpleRawData = [];
+                for (let key of Object.keys(simpleRawData)) {
+                    labelParameterSimpleRawData.push(key);
+                    dataParameterSimpleRawData.push(parseInt(simpleRawData[key]));
+                }
+
+                const simpleStructuredData = {
+                    type: 'bar', data: {
+                        labels: labelParameterSimpleRawData,
+                        datasets: [{
+                            label: CHART_LABEL_NAMES.simpleChart,
+                            data: dataParameterSimpleRawData,
+                            backgroundColor: EVENT_COLOR,
                             borderWidth: 1
-                        }
-                    ]
-                },
-                options: BAR_CHART_OPTIONS
-            };
-            
-            reportData = {
-                reports: reportData.reports,
-                cases: reportData.cases,
-                riskTypes: {
-                    labels: labelParameterRiskTypeRawData,
-                    values: dataParameterRiskTypeRawData
-                },
-                dataTypes: {
-                    labels: labelParameterDataTypeRawData,
-                    values: dataParameterDataTypeRawData
-                },
-                caseStates: {
-                    labels: labelParameterCaseStateRawData,
-                    values: dataParameterCaseStateRawData
-                },
-                reportStates: {
-                    labels: labelParameterReportStateRawData,
-                    values: dataParameterReportStateRawData
-                },
-                simples: {
-                    labels: labelParameterSimpleRawData,
-                    values: dataParameterSimpleRawData
-                },
-                discarded: {
-                    value: parseInt(discardedRawData[0].num_descartadas)
-                }
-            };
+                        }]
+                    },
+                    options: BAR_CHART_OPTIONS
+                };
 
-            return [riskTypeStructuredData, dataTypeStructuredData, caseStateStructuredData, 
-                reportStateStructuredData, simpleStructuredData, discardedStructuredData];
+                const discardedRawData = data.descartadas;
+                let labelParameterDiscardedRawData = ["num_descartadas"];
+                let dataParameterDiscardedRawData = [parseInt(discardedRawData[0].num_descartadas)];
+
+                const discardedStructuredData = {
+                    type: 'bar', data: {
+                        labels: labelParameterDiscardedRawData,
+                        datasets: [
+                            {
+                                label: CHART_LABEL_NAMES.discardedChart,
+                                data: dataParameterDiscardedRawData,
+                                backgroundColor: [DISCARD_COLOR],
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: BAR_CHART_OPTIONS
+                };
+
+                reportData = {
+                    reports: reportData.reports,
+                    cases: reportData.cases,
+                    riskTypes: {
+                        labels: labelParameterRiskTypeRawData,
+                        values: dataParameterRiskTypeRawData
+                    },
+                    dataTypes: {
+                        labels: labelParameterDataTypeRawData,
+                        values: dataParameterDataTypeRawData
+                    },
+                    caseStates: {
+                        labels: labelParameterCaseStateRawData,
+                        values: dataParameterCaseStateRawData
+                    },
+                    reportStates: {
+                        labels: labelParameterReportStateRawData,
+                        values: dataParameterReportStateRawData
+                    },
+                    simples: {
+                        labels: labelParameterSimpleRawData,
+                        values: dataParameterSimpleRawData
+                    },
+                    discarded: {
+                        value: parseInt(discardedRawData[0].num_descartadas)
+                    }
+                };
+
+                return [riskTypeStructuredData, dataTypeStructuredData, caseStateStructuredData,
+                    reportStateStructuredData, simpleStructuredData, discardedStructuredData];
+            }
+        } else {
+            return null;
         }
     }
 
@@ -420,17 +424,21 @@ class DashboardDisplay extends HTMLElement {
 
         if (toggleButton.id === "custom-period-button") {
 
-            if (this.dateFilter[0].value >= this.dateFilter[1].value) {
-                renderErrorToast("La fecha de inicio no puede ser mayor o igual a la fecha final.");
+            const startDate = this.dateFilter[0].value;
+            const endDate = this.dateFilter[1].value;
+
+            if (startDate >= endDate || startDate === "" || endDate === "") {
+                renderErrorToast("Debe ingresar dos valores de fecha. La fecha inicial debe ser mayor a la fecha final.");
                 this.buttons.forEach((input) => {
                     input.disabled = false;
                 });
                 this.customFilterButton.disabled = false;
                 return;
             }
-            
+
             param = `startDate=${this.dateFilter[0].value}&endDate=${this.dateFilter[1].value}`;
             this.filterSetting = 4;
+        
         } else {
 
             param = parseInt(toggleButton.id.split("-")[1]);
@@ -741,4 +749,4 @@ const registerDashboard = () => {
     customElements.define("dashboard-display", DashboardDisplay);
 };
 
-export {registerDashboard,DashboardDisplay};
+export { registerDashboard, DashboardDisplay };

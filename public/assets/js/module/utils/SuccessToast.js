@@ -1,5 +1,6 @@
 /**
- * Clase que representa un toast de éxito personalizado -- basado en el toast de error.
+ * Clase que representa un toast de éxito personalizado.
+ * Se basa en, y es casi idéntico a, el toast de error, y se piensa refactorizar en el futuro.
  * @author ariel.teruel@unah.hn, jesus.zepeda@unah.hn
  * @version 1.0
  * @since 2026/03/30
@@ -49,7 +50,7 @@ const registerSuccessToast = () => {
 
 /**
  * Función que renderiza un toast de éxito en la página con el mensaje proporcionado.
- * @author ariel.teruel@unah.hn jesus.zepeda@unah.hn
+ * @author ariel.teruel@unah.hn, jesus.zepeda@unah.hn
  * @version 1.0
  * @since 2026/03/30
  * @date 2026/03/30
