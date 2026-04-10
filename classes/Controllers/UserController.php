@@ -249,9 +249,9 @@ class UserController {
     }
 
     /**
-     * Obtiene una lista de usuarios con su posición dentro de la comisión
+     * Obtiene los usuarios con puestos en la comision.
      * @version 1.0
-     * @since 2026/03/28
+     * @since 2026/04/08
      */
     public function getUsersWithPositions(){
         header("Content-Type: application/json");
@@ -263,6 +263,30 @@ class UserController {
             echo json_encode(Response::errorMethod());
         }
     }
+
+    /**
+     * Cambia el estado de un usuario de desactivado a activado.
+     * @version 1.0
+     * @since 2026/04/08
+     */
+    public function reactiveUser(){
+        header("Content-Type: application/json");
+        if($_SERVER['REQUEST_METHOD'] == 'PUT'){
+            $json = file_get_contents('php://input');
+            $data = json_decode($json,true);
+
+            if($data['id_user']){
+                $result = $this->userProcces->reactiveUser($data['id_user']);
+                echo json_encode($result);
+            }else{
+                echo json_encode(["status"=> false, "message"=>"ID no encontrado"]);
+            }
+
+        }else{
+            echo Response::errorMethod();
+        }
+    }
+
     /**
      * Obtiene los roles asociado a un usuario autenticado 
      * @version 1.0

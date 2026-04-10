@@ -5,6 +5,8 @@ header("Content-Type:application/json");
 if($_SERVER['REQUEST_METHOD'] == 'GET'){
     $dashboard = new DashboardController();
     $period = $_GET['period'] ?? null;
+    $startDate = $_GET['startDate'] ?? null;
+    $endDate = $_GET['endDate'] ?? null;
 
     if($period === 'MONTH'){
         $dataMonth = $dashboard->getDataMonth();
@@ -15,6 +17,9 @@ if($_SERVER['REQUEST_METHOD'] == 'GET'){
     }else if($period==='YEAR'){
         $dataMonth = $dashboard->getDataMonth();
         echo json_encode($dataMonth);
+    }else if($endDate!==null && $startDate!==null){
+        $dataFilter = $dashboard->getDataFilter($startDate,$endDate);
+        echo json_encode($dataFilter);
     }else {
         $reports = $dashboard->getReports();
         $cases   = $dashboard->getCases();

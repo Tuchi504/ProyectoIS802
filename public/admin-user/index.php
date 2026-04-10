@@ -24,8 +24,7 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
         <main class="container">
 
             <div id="view-container" class="container container-fluid rounded border bg-white p-2 m-1">
-                <h4>Bienvenido</h4>
-                <span class="badge bg-primary bg-opacity-75">Administrador de usuarios y roles</span>
+                <h4>¡Bienvenido!</h4>
                 <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="switch-inactives" disabled>
                     <label class="form-check-label" for="switchInactives"><i>Ver inactivos</i></label>
@@ -119,6 +118,24 @@ AcccesControl::checkPermission("Administrador de usuarios y roles");
                     <div class="modal-footer">
                         <button class="btn btn-primary" data-bs-target="#modifyUsers" data-bs-toggle="modal">Volver</button>
                         <button id="confirmationChangePositionButton" class="btn btn-success">Realizar cambio de puesto</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modifyUserDeactivated" tabindex="-1" aria-labelledby="exampleModifyUsers" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <h1 class="modal-title fs-5" id="titleUser"></h1>
+                            <h3 class="modal-title fs-6 text-muted" id="idUser"></h3>
+                        </div>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <button class="btn btn-info btn-lg" id="buttonReactiveUser">Reactivar Usuario</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="cancelEdit" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar Modificación</button>
                     </div>
                 </div>
             </div>

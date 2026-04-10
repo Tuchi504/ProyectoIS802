@@ -89,4 +89,23 @@ class DashboardController {
         }
     }
 
+    /**
+     * Método para obtener las metricas en un rango de fechas.
+     * @version 1.0
+     * @date 2026/04/09
+     */
+    public function getDataFilter($startDate,$endDate){
+        header("Content-Type: application/json");
+        if($_SERVER["REQUEST_METHOD"] == "GET"){
+            if(!empty($startDate)&&!empty($endDate)){
+                $result = $this->dashboardProcces->getDataFilter($startDate,$endDate);
+                return $result;
+            }else{
+                echo json_encode(["status"=>false,"message"=>"FALTAN DATOS DE FECHA"]);
+            }
+        }else{
+            return Response::errorMethod();
+        }
+    }
+
 }

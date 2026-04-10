@@ -574,7 +574,126 @@ class ActionAdminUser {
             }
 
         }
+    }
 
+    /**
+     * Método que se encarga de modificar la modal de forma que se muestre en la misma a quien se está modificando el estado.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 08/04/2026
+     * @date 08/04/2026
+     * 
+     * @param {HTMLElement} modal modal donde se va a mostrar la opción de reactivar usuario junto al nombre e ID del mismo. 
+     * @param {*} event evento click
+     */
+    static changeDeactivateUser(modal,event){
+        const bootstrapModalChangeDeactivateUser = bootstrap.Modal.getOrCreateInstance(modal);
+
+        const button = event.currentTarget;
+        button.classList.add('disabled');
+
+        modal._relatedButton = button;
+
+        const idUser = button.querySelector('#containerIdUser');
+        const nameUser = button.querySelector('#containerUserFullName');
+
+        const idUserText = idUser.innerText;
+        const nameUserText = nameUser.innerText;
+
+        const modalUserId = modal.querySelector('#idUser');
+        const modalUserName = modal.querySelector('#titleUser');
+
+        modalUserId.innerHTML = idUserText;
+        modalUserName.innerHTML = nameUserText;
+
+        ActionAdminUser.showModal(modal);
+
+    }
+    /**
+     * Método que se encarga de realizar la petición para que se actualice el estado del usuario.
+     * Asímismo, se encarga de volver a renderizar el contenedor de los usuarios.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 08/04/2026
+     * @date 08/04/2026
+     * 
+     * @param {HTMLElement} modalChangeDeactivateUser modal donde se va a mostrar la opción de reactivar usuario junto al nombre e ID del mismo. 
+     * @param {HTMLElement} modalSuccess modal que se muestra cuando la transacción fue exitosa.
+     * @param {HTMLElement} UserContainer contenedor de la pagina "principal" donde se muestran los usuarios activos e inactivos.
+     */
+    static async sendReactivateUser(modalChangeDeactivateUser,modalSuccess,UserContainer){
+        const bootstrapModalChangeDeactivateUser = bootstrap.Modal.getOrCreateInstance(modalChangeDeactivateUser);
+        const bootstrapSuccessModal = bootstrap.Modal.getOrCreateInstance(modalSuccess);
+
+
+        const idUserHtml = modalChangeDeactivateUser.querySelector('#idUser');
+        const idUserText = idUserHtml.innerText;
+
+        const data = {
+                action: 'reactivate_user',
+                id_user: idUserText,
+        };
+
+        try{  
+                const response = await fetch('/api/users/put/index.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if(response.ok){
+                const result = await response.json();
+
+                if(result.status){
+                    
+                    bootstrapModalChangeDeactivateUser.hide();
+                    bootstrapSuccessModal.show();
+
+                    let parent = UserContainer.parentElement;
+                    let apiUsers = UserContainer.getAttribute('data-api-url');
+
+                    let newUserContainer = document.createElement('user-container');
+                    newUserContainer.id = 'user-container';
+                    newUserContainer.setAttribute('data-api-url',apiUsers);
+
+                    parent.replaceChild(newUserContainer,UserContainer);
+
+                    setTimeout(()=>{
+                        bootstrapSuccessModal.hide();
+
+                        let listOfUsers = document.querySelectorAll('button.list-group-item.list-group-item-action');
+                        let modalPositionsCycle = document.querySelector('#modifyUsersPosition');
+                        let modalRolesCycle = document.querySelector('#modifyUsers');
+
+
+                        if(listOfUsers){
+                            listOfUsers.forEach(item =>{
+                                let state = item.querySelector("#userStateN");
+                                let textState = state.innerText;
+
+                                if(textState=="activo"){
+                                    item.addEventListener("click",(event)=>{
+                                        ActionAdminUser.changeModal(modalRolesCycle,modalPositionsCycle,event);
+                                    });
+                                }else{
+                                    item.addEventListener("click",(event)=>{
+                                        ActionAdminUser.changeDeactivateUser(modalChangeDeactivateUser,event);
+                                    });
+                                }
+                            });
+                        }
+                    },2000);
+                }else{
+                    renderErrorToast(result.message);
+                }
+            }
+
+            
+            }catch(error){
+                renderErrorToast(error);
+            }
 
     }
 

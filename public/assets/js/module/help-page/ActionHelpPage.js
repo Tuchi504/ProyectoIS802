@@ -7,6 +7,16 @@
  */
 class ActionHelpPage {
     
+    /**
+     * Método que permite crear un set de silabas a partir del texto que se le de, no se espera que venga con espacios el texto.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * @param {String} text 
+     * @returns {Set<string>} bigrams  un conjunto de silabas a partir del texto que se obtenga AMOR-> AM-MO-OR
+     */
     static getBiagrams(text){
         const bigrams = new Set();
         for (let i = 0; i < text.length - 1; i++) {
@@ -15,17 +25,40 @@ class ActionHelpPage {
         return bigrams;
     }
 
+    /**
+     * Método que se encarga de normalizar el texto que se obtenga para así normalizarlo y dejar un texto listo y preparado para crear un set.
+     * Quitando máyusculas, sacando el acento de las palabras(á->a´), eliminando el acento y finalmente eliminando los espacios en blanco.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * @param {string} text el texto que se desea normalizar
+     * @returns {String} El texto ya sin espacios, tildes,mayusculas.
+     */
     static normalizer(text) {
 
         text = text.toLowerCase();
         text = text.normalize("NFD");
         text = text.replace(/[\u0300-\u036f]/g, "")
         text = text.replace(/\s+/g, '');
-        console.log(text);
-
         return text;
     }
 
+    /**
+     * Método que se encargar de hacer la busqueda "difusa".
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * 
+     * @param {String} query lo que desea encontrar el usuario en el texto.
+     * @param {String} text texto en el cual se va a buscar lo que pida el usuario.
+     * @returns {boolean} Devuelve true si la consulta del usuario coincide con el texto.
+     * Devuelve true si la razón entre la cantidad de coincidencias que hay entre el query y el text y el tamaño de la query es mayor que 0.85
+     * Devuelve falso si la query tiene menos de 2 caracteres  
+     */
     static searcherFuzzy(query, text) {
         const q = ActionHelpPage.normalizer(query);
         const t = ActionHelpPage.normalizer(text);
@@ -43,7 +76,6 @@ class ActionHelpPage {
         }
 
         const ratio = matches / qBigrams.size;
-        console.log(ratio);
         return ratio >= 0.85;
     }
 
@@ -126,7 +158,46 @@ class ActionHelpPage {
     
     }
 
+    /**
+     * Método que se encarga de borrar el texto que haya colocado el usuario en el buscador de palabras, asegurandose de
+     * ocultar los acordeones que hayan quedado abiertos intentando buscar coincidencias.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since 09/04/2026
+     * @date 09/04/2026
+     * @param {HTMLElement} inputT campo de texto que utiliza el usuario para buscar palabras o frases en las preguntas y respuestas en la pagina de ayuda. 
+     * @param {HTMLElement[]} acordeonItems lista que almacena todos los elementos .accordion-item de la pagina. 
+     * @param {Object} textsOriginalAccordion diccionario que almacena el contenido original de los .accordion-item para poder restaurarlo antes, despues y durante la busqueda de palabras.
+     * @returns {void}
+     */
+    static eraseText(inputT,acordeonItems,textsOriginalAccordion){
 
+        inputT.value = ``;
+
+        acordeonItems.forEach(item=>{
+            const btn = item.querySelector('.accordion-button');
+            const body = item.querySelector('.accordion-body');
+            const collapseEl = item.querySelector('.accordion-collapse');
+            const id = collapseEl.id;
+
+            btn.innerHTML = textsOriginalAccordion[id].btn;
+            body.innerHTML = textsOriginalAccordion[id].body;
+
+            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
+
+            bsCollapse.hide();
+
+            setTimeout(()=>{
+                collapseEl.classList.remove('show');
+                btn.classList.add('collapsed');
+                btn.setAttribute('aria-expanded', 'false');
+            },500);
+
+        });
+
+
+    }
 
 }
 

@@ -300,11 +300,35 @@ class UserProcess {
         }
     }
 
+    /**
+     * Obtiene los usuarios con un puesto en la comisión mixta.
+     * @version 1.0
+     * @since 2026/04/07
+     * @return array Todos los usuarios con un puesto en la comisión mixta.
+     */
     public function getUsersWithPositions(): array {
         try {
             return $this->userDao->getUsersWithPositions();
         } catch (Throwable $e) {
             return Response::errorMessage(false, $e->getMessage());
+        }
+    }
+
+    /**
+     * Actualiza un usuario con el estado de desactivado a activado.
+     * @version 1.0
+     * @since 2026/04/08
+     * @return array resultado de la operación
+     */
+    public function reactiveUser(string $id): array{
+        try{
+
+            $idUser = (int)$id;
+            return $this->userDao->reactiveUser($idUser);
+
+
+        }catch(Throwable $e){
+            return Response::errorMessage(false, "Error " . $e->getMessage());
         }
     }
 }

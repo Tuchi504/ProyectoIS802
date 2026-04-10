@@ -1,3 +1,15 @@
+table,tr,td,th {
+  border: 2px solid black;
+}
+
+th{
+  background-color: lightpink;
+}
+
+@keyframes apparition {
+  0% {opacity: 0%};
+}
+
 div.chart-item {
     color: black;
     position: relative;
@@ -30,9 +42,13 @@ html,body {
 .spinner-border {
     position: relative;
     top: 50px;
-    left: 75px;
-    width: 3rem;
-    height: 3rem;
+    left: 50%;
+}
+
+.appear {
+  animation-name: apparition;
+  animation-duration: 500ms;
+  animation-timing-function: ease-in;
 }
 
 @media print {
@@ -50,7 +66,18 @@ html,body {
   #stats-column { 
     width: 100% !important; 
     max-width: 100% !important; 
-    flex: 0 0 100% !important; 
+    flex: 0 0 100% !important;
+    background-color: white !important; 
+  }
+
+  #client-report {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #client-report table {
+    width: 60%;
   }
 
   #stats-box { 
@@ -59,11 +86,14 @@ html,body {
    }
 
   .chart-item { 
-    break-inside: avoid; 
+    break-inside: avoid;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important; 
    }
 
   @page {
-    size: A4 landscape;
+    size: A4;
     margin: 10mm;
   }
 

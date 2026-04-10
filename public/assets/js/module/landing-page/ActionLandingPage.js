@@ -200,6 +200,17 @@ class ActionLandingPage {
         }
     }
 
+    /**
+     * Método que se encarga de generar el HTML de los usuarios con un puesto en la comisión.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @since /03/2026
+     * @date /03/2026
+     * 
+     * @version 1.0
+     * @param {HTMLElement} containerMembers contenedor donde se van a colocar todos los usuarios con un puesto en la comisión.
+     * @param {Array} data Array de JSON's que almacena la información del usuario.
+     */
     static processData(containerMembers,data){
         containerMembers.innerHTML="";
 
@@ -253,6 +264,15 @@ class ActionLandingPage {
         }
     }
 
+    /**
+     * Método que se encarga de leer el archivo en la cache que contendrá la ultima información de los usuarios que se haya pedido cuando hubo conexión a internet.
+     * @author cesarmarquez@unah.hn
+     * @since 03/2026
+     * @date    03/2026
+     * @version 1.0
+     * 
+     * @param {HTMLElement} containerMembers contenedor donde se van a colocar todos los usuarios con un puesto en la comisión.
+     */
     static async loadLocal(containerMembers) {
         try {
             const file = await FileSystemManager.readFile(directory,fileName);
@@ -269,6 +289,16 @@ class ActionLandingPage {
         }
     }
 
+    /**
+     * Método que se encarga de si hay conexión a internet realizar una petición para obtener todos los usuarios que tengan un puesto en la comisión.
+     * Así como mandar a llamar una función que crea un archivo en la cache del navegador que almacenará la información de los usuarios.
+     * @author cesarmarquez@unah.hn
+     * @since 03/2026
+     * @date    03/2026
+     * @version 1.0
+     * 
+     * @param {HTMLElement} containerMembers contenedor donde se van a colocar todos los usuarios con un puesto en la comisión.
+     */
     static async syncWithServer(containerMembers){
 
         try {
