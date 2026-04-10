@@ -10,7 +10,7 @@ import { registerEvidenceReport } from "./EvidenceReport.js";
 import { registerCreateCaseModal } from "./CreateCaseModal.js";
 import { registerCaseSuggestionCard } from "./CaseSuggestionCard.js";
 import { registerArchiveItem } from "../report-form/archive-item.js";
-import { registerDiscardResourceModal } from "./DiscardResourceModal.js";
+import { registerDiscardResourceModal } from "../utils/DiscardResourceModal.js";
 import { registerAttachReportsModal } from "./AttachReportsModal.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessModal } from "../utils/SuccessModal.js";

@@ -1,7 +1,7 @@
-import { renderErrorToast } from "../utils/ErrorToast.js";
-import { renderSuccessModal } from "../utils/SuccessModal.js";
-import { isDescription } from "../utils/text-validators.js";
-import { validateDocumentFile, validateImageFile, validateVideoFile, validateAudioFile } from "../utils/files-validators.js";
+import { renderErrorToast } from "./ErrorToast.js";
+import { renderSuccessModal } from "./SuccessModal.js";
+import { isDescription } from "./text-validators.js";
+import { validateDocumentFile, validateImageFile, validateVideoFile, validateAudioFile } from "./files-validators.js";
 
 class DiscardResourceModal extends HTMLElement {
 
@@ -15,13 +15,14 @@ class DiscardResourceModal extends HTMLElement {
         this.modalTitleText = this.getAttribute("data-modal-title-text");
         this.justificationTextareaId = this.getAttribute("data-justification-textarea-id");
         this.evidencesContainerId = this.getAttribute("data-evidences-container-id");
-        this.fileInputId = this.getAttribute('data-file-input-id');
-        this.imageInputId = this.getAttribute('data-image-input-id');
-        this.videoInputId = this.getAttribute('data-video-input-id');
-        this.audioInputId = this.getAttribute('data-audio-input-id');
+        this.fileInputId = this.getAttribute("data-file-input-id");
+        this.imageInputId = this.getAttribute("data-image-input-id");
+        this.videoInputId = this.getAttribute("data-video-input-id");
+        this.audioInputId = this.getAttribute("data-audio-input-id");
         this.discardButtonId = this.getAttribute("data-discard-button-id");
         this.resourceToDiscard = this.getAttribute("data-resource-to-discard");
-        this.resourceId = this.getAttribute("data-resource-id");
+        this.resourceToDiscardOriginId = this.getAttribute("data-resource-origin-id");
+        this.resourceToDiscardId = this.getAttribute("data-resource-id");
         this.apiUrlDiscardResource = this.getAttribute("data-api-url-discard-resource");
 
         this.evidences = [];
@@ -75,6 +76,8 @@ class DiscardResourceModal extends HTMLElement {
             </div>
         </div>
     </div>
+
+    r
 </div>
         `;
 
@@ -267,8 +270,26 @@ Descartando...
             return;
         }
 
+        const resourceToDiscard = this.resourceToDiscard;
+        const resourceToDiscardId = this.resourceToDiscardId;
+        const resourceToDiscardOriginId = this.resourceToDiscardOriginId;
+
+        let apiURL = "";
+
         //Preparación de los datos
         const formData = new FormData();
+
+        if (resourceToDiscard === "report" && resourceToDiscardOriginId !== null) {
+            //Quiere decir que descartaremos o desvincularemos un reporte de un caso.
+            apiURL = this.apiUrlDiscardResource;
+            
+            formData.append("idCase", resourceToDiscardOriginId);
+            formData.append("idReport", resourceToDiscardId);
+        } else {
+            //Quiere decir que descartaremos un reporte o una evidencia pero que aun nada de esto está asociado a algún caso.
+            apiURL = `${this.apiUrlDiscardResource}${resourceToDiscardId}`;
+        }
+        //Esto es en común en ambas situaciones.
         formData.append("justification", justification);
         evidences.forEach(evidence => {
             formData.append("evidences[]", evidence);
@@ -277,7 +298,7 @@ Descartando...
         //Envío de datos
         try {
             const response = await fetch(
-                `${this.apiUrlDiscardResource}${this.resourceId}`,
+                apiURL,
                 {
                     method: "POST",
                     body: formData
@@ -294,30 +315,63 @@ Descartando...
                 throw new Error(`Error al descartar el recurso: ${responseData.message}`);
             }
 
-            renderSuccessModal("Recurso descartado exitosamente","El recurso ha sido descartado exitosamente!");
+            if (resourceToDiscard === "report" && resourceToDiscardOriginId !== null) {
+
+                renderSuccessModal("Reporte desvinculado", "El reporte ha sido desvinculado exitosamente!");
+            } else
+
+            if (resourceToDiscard === "report" ) {
+                    
+                renderSuccessModal("Reporte descartado","El reporte ha sido descartado exitosamente!");
+            } else {
+
+                renderSuccessModal("Evidencia descartada", "La evidencia ha sido descartada exitosamente!");
+            }
 
             discardButton.disabled = false;
             discardButton.innerHTML = discardButtonText;
 
-            if (this.resourceToDiscard === "report") {
+            if (resourceToDiscard === "report" && resourceToDiscardOriginId !== null) {
                 document.dispatchEvent(
-                    new CustomEvent("report-discarded", {
-                        bubbles: true,
-                        composed: true,
-                        detail: {
-                            reportId: this.resourceId
+                    new CustomEvent("report-detached",
+                        {
+                            bubbles: true,
+                            composed: true,
+                            detail: {
+                                caseId: resourceToDiscardOriginId,
+                                reportId: resourceToDiscardId
+                            }
                         }
-                    })
+                    )
                 );
-            } else if (this.resourceToDiscard === "evidence") {
+            } else
+
+            if (resourceToDiscard === "report") {
                 document.dispatchEvent(
-                    new CustomEvent("evidence-discarded", {
-                        bubbles: true,
-                        composed: true,
-                        detail: {
-                            evidenceId: this.resourceId
+                    new CustomEvent("report-discarded", 
+                        {
+                            bubbles: true,
+                            composed: true,
+                            detail: {
+                                reportId: resourceToDiscardId
+                            }
                         }
-                    })
+                    )
+                );
+
+            } else
+            
+            if (resourceToDiscard === "evidence") {
+                document.dispatchEvent(
+                    new CustomEvent("evidence-discarded",
+                        {
+                            bubbles: true,
+                            composed: true,
+                            detail: {
+                                evidenceId: resourceToDiscardId
+                            }
+                        }
+                    )
                 );
             }
 

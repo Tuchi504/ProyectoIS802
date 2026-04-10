@@ -26,7 +26,6 @@ class CasesFilter extends HTMLElement {
         const riskTypes = await this.getRiskTypes(this.apiUrlRiskTypesGet);
         const urgencyLevels = await this.getUrgencyLevels(this.apiUrlUrgencyLevelsGet);
         const caseStates = await this.getCaseStates(this.apiUrlCaseStatusGet);
-        console.log(riskTypes, urgencyLevels, caseStates);
 
         this.style.display = "contents";
 

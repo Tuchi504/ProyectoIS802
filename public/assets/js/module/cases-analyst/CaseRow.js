@@ -27,6 +27,7 @@ class CaseRow extends HTMLElement {
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
         this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
+        this.apiUrlDetachReportPost = this.getAttribute("data-api-url-detach-report-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
 
         this.style.display = "contents";
@@ -81,6 +82,19 @@ class CaseRow extends HTMLElement {
                 const caseStateSpan = this.querySelector(".badge.badge-status");
                 caseStateSpan.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${this.caseState}`;
                 caseStateSpan.className = `badge badge-status ${getCaseStateBadge(this.caseState)}`;
+            }
+        });
+
+        document.addEventListener("report-detached", (event) => {
+            const reportOriginCaseId = event.detail.caseId;
+
+            if (this.caseId == reportOriginCaseId) {
+                //Es este caseRow que debemos actualizar
+                const reportsCountSpan = this.querySelector("div.case-cell.case-reports-count span");
+
+                const reportsCount = parseInt(reportsCountSpan.textContent);
+
+                reportsCountSpan.textContent = `${reportsCount - 1}`;
             }
         });
     }
@@ -191,6 +205,16 @@ class CaseRow extends HTMLElement {
         //Atributos de la pestaña de reportes asociados
         viewCaseModal.setAttribute("data-case-reports-tab-content-id", "case-reports-tab-content");
         viewCaseModal.setAttribute("data-case-reports-list-container-id", "case-reports-list-container");
+
+        viewCaseModal.setAttribute("data-detach-report-modal-id", "detach-report-modal");
+        viewCaseModal.setAttribute("data-detach-report-modal-title-text", "Desvinculación de reporte de caso");
+        viewCaseModal.setAttribute("data-detach-report-justification-textarea-id", "detach-report-justification-textarea");
+        viewCaseModal.setAttribute("data-detach-report-evidences-container-id", "detach-report-evidences-container");
+        viewCaseModal.setAttribute("data-detach-report-file-input-id", "detach-report-file-input");
+        viewCaseModal.setAttribute("data-detach-report-image-input-id", "detach-report-image-input");
+        viewCaseModal.setAttribute("data-detach-report-video-input-id", "detach-report-video-input");
+        viewCaseModal.setAttribute("data-detach-report-discard-button-id", "detach-report-discard-button");
+        viewCaseModal.setAttribute("data-api-url-detach-report-post", this.apiUrlDetachReportPost);
 
         //Atributos de la pestaña de casos relacionados
         viewCaseModal.setAttribute("data-case-relations-tab-content-id", "case-relations-tab-content");

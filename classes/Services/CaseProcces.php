@@ -209,7 +209,7 @@ class CaseProcces{
      * @param array $data Contiene el id del caso y el reporte que se va a desvincular .
      * @return array Contiene un estado y mensaje si se realizó con éxito o no.
      */
-    public function unlikReport(int $idReport,int $idCase,int $justification,array $files): array {
+    public function unlinkReport(int $idReport,int $idCase,string $justification,array $files): array {
 
         try {
             if (!isset($files) || empty($files['name'][0])) {
@@ -230,7 +230,7 @@ class CaseProcces{
             session_start();
             $idUser = $_SESSION['ID_USER'];
 
-            $result = $this->caseDAO->unlikReport($idCase,$idReport,$idUser,$justification,$evidencesForDB);
+            $result = $this->caseDAO->unlinkReport($idCase,$idReport,$idUser,$justification,$evidencesForDB);
 
             if ($result["status"]) {
 

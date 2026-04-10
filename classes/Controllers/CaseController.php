@@ -222,7 +222,7 @@ class CaseController{
 
                 $evidences = $_FILES["evidences"];
 
-                $result = $this->case->unlikReport($idReport,$idCase,$justification,$evidences);
+                $result = $this->case->unlinkReport($idReport,$idCase,$justification,$evidences);
                 echo json_encode($result);
             }
     

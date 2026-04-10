@@ -290,13 +290,14 @@ class CaseDAO {
      * @param int $idReport id del caso
      * @return array mensaje de confirmación si se desbloqueó el reporte.
      */
-    public function unlikReport(int $idCase,int $idReport,int $idUser,string $message,array $evidence) : array {
+    public function unlinkReport(int $idCase,int $idReport,int $idUser,string $message,array $evidence) : array {
         $connection = null;
-        $sp = "CALL db_audit.SP_UNLINK_REPORT(?,?,?,?)"; 
+        $sp = "CALL db_audit.SP_UNLINK_REPORT(?,?,?,?,?)"; 
         
         try {
             $connection = $this->con->getConnection();
-            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence)]);
+            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence, JSON_UNESCAPED_UNICODE)]);
+
             if($connection->affected_rows > 0){
                 return Response::errorMessage(true,"Reporte desvinculado");
             }else{

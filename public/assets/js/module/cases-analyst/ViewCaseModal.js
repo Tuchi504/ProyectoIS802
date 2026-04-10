@@ -19,6 +19,7 @@ class ViewCaseModal extends HTMLElement {
         this.apiUrlCaseDetailGet = null;
         this.apiUrlUnlockCasePost = null;
         this.caseHistory = [];
+        this.isDetachingReport = false;
     }
 
     connectedCallback() {
@@ -44,6 +45,16 @@ class ViewCaseModal extends HTMLElement {
         //IDs para la pestaña de reportes asociados
         this.caseReportsTabContentId = this.getAttribute("data-case-reports-tab-content-id");
         this.caseReportsListContainerId = this.getAttribute("data-case-reports-list-container-id");
+
+        this.detachReportModalId = this.getAttribute("data-detach-report-modal-id");
+        this.detachReportModalTitleText = this.getAttribute("data-detach-report-modal-title-text");
+        this.detachReportJustificationTextareaId = this.getAttribute("data-detach-report-justification-textarea-id");
+        this.detachReportEvidencesContainerId = this.getAttribute("data-detach-report-evidences-container-id");
+        this.detachReportFileInputId = this.getAttribute("data-detach-report-file-input-id");
+        this.detachReportImageInputId = this.getAttribute("data-detach-report-image-input-id");
+        this.detachReportVideoInputId = this.getAttribute("data-detach-report-video-input-id");
+        this.detachReportDiscardButtonId = this.getAttribute("data-detach-report-discard-button-id");
+        this.apiUrlDetachReportPost = this.getAttribute("data-api-url-detach-report-post");
 
         //IDs para la pestaña de casos relacionados
         this.caseRelationsTabContentId = this.getAttribute("data-case-relations-tab-content-id");
@@ -150,6 +161,16 @@ class ViewCaseModal extends HTMLElement {
                         <case-reports-tab id="${this.caseReportsTabContentId}"
                             data-case-reports-list-container-id="${this.caseReportsListContainerId}"
                             data-view-report-readonly-offcanvas-id="${this.viewReportReadonlyOffcanvasId}"
+
+                            data-detach-report-modal-id = "${this.detachReportModalId}"
+                            data-detach-report-modal-title-text = "${this.detachReportModalTitleText}"
+                            data-detach-report-justification-textarea-id = "${this.detachReportJustificationTextareaId}"
+                            data-detach-report-evidences-container-id = "${this.detachReportEvidencesContainerId}"
+                            data-detach-report-file-input-id = "${this.detachReportFileInputId}"
+                            data-detach-report-image-input-id = "${this.detachReportImageInputId}"
+                            data-detach-report-video-input-id = "${this.detachReportVideoInputId}"
+                            data-detach-report-discard-button-id = "${this.detachReportDiscardButtonId}"
+                            data-api-url-detach-report-post = "${this.apiUrlDetachReportPost}"
                         ></case-reports-tab>
                     </div>
                     <div class="tab-pane fade p-4 h-100 overflow-y-auto" id="relations-tab-pane" role="tabpanel" aria-labelledby="relations-tab" tabindex="0">
@@ -248,10 +269,15 @@ class ViewCaseModal extends HTMLElement {
         const modalElement = this.querySelector(`#${this.modalId}`);
         modalElement.addEventListener("hidden.bs.modal", async () => {
 
-            this.caseHistory = [];
-            await this.unlockCase();
-            this.updateBackButtonVisibility();
-            this.remove();
+            const isDetachingReport = this.isDetachingReport;
+
+            if (!isDetachingReport) {
+
+                this.caseHistory = [];
+                await this.unlockCase();
+                this.updateBackButtonVisibility();
+                this.remove();
+            }
         });
     }
 
@@ -302,7 +328,6 @@ class ViewCaseModal extends HTMLElement {
 
             const caseData = responseData.data;
 
-            console.log(caseData);
             this.case = new CaseDetail();
             this.case.setCaseId(caseData.caseId);
             this.case.setCreatedAt(convertUTCToHondurasTime(caseData.createdAt));
@@ -364,12 +389,9 @@ class ViewCaseModal extends HTMLElement {
         caseNotesTabContent.reset();
         caseSolutionTabContent.reset();
 
-        //Esto asegura que tanto el tab como el tab-pane correspondiente se activen correctamente
         const caseGeneralInfoTab = this.querySelector("#general-tab");
-        if (caseGeneralInfoTab) {
-            const bsTab = bootstrap.Tab.getOrCreateInstance(caseGeneralInfoTab);
-            bsTab.show();
-        }
+        const tabInstance = bootstrap.Tab.getOrCreateInstance(caseGeneralInfoTab);
+        tabInstance.show();
 
         modalTitle.innerHTML = `Caso #${this.case.getCaseId()} - ${this.case.getTitle()}`;
 
@@ -414,6 +436,8 @@ class ViewCaseModal extends HTMLElement {
 
         //Obtener información de los reportes del caso para mostrarla en la pestaña de reportes
         const caseReportsData = {
+            caseId: this.case.getCaseId(),
+            caseState: this.case.getCaseState(),
             caseReports: this.case.getAssociatedReports()
         }
         caseReportsTabContent.setContent(caseReportsData, this);
