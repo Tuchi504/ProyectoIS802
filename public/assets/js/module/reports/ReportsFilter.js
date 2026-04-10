@@ -144,7 +144,7 @@ class ReportsFilter extends HTMLElement {
 }
 
 /**
- * Función que registra el componente ReportsFilter en el DOM.
+ * Función que registra el componente ReportsFilter en el DOM como elemento customizado.
  * @author jesus.zepeda@unah.hn
  * @version 1.0
  * @since 2026/03/17

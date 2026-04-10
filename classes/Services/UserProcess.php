@@ -160,6 +160,23 @@ class UserProcess {
     public function getUsersStats() : array {
        return $this->userDao->getUsersStats();
     }
+    /**
+     * Obtiene los roles de un usario autenticado
+     * @version 1.0
+     * @date 2026/03/14
+     * @return array roles asociados al usuario autenticado
+     */
+    public function getUserRoles(): array {
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }
+
+        if (!isset($_SESSION["ROLES"]) || !is_array($_SESSION["ROLES"])) {
+            return ["status" => false,"roles" => [] ];
+        }
+
+        return ["status" => true,"roles" => $_SESSION["ROLES"]];
+    }
 
     /**
      * Recupera el nombre del usuario almacenada en la sesión activa.

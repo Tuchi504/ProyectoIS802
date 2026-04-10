@@ -194,4 +194,18 @@ class ReportController {
         }
     }
 
+    public function attachReports() {
+        header("Content-Type: application/json");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            try {
+                $data = json_decode(file_get_contents("php://input"),true);
+                $result = $this->reportService->attachReports($data);
+                echo json_encode($result);
+            } catch(Throwable $e) {
+                echo json_encode(Response::errorMessage(false, "Error ".$e->getMessage()));
+            }
+        } else {
+            echo Response::errorMethod();
+        }
+    }
 }

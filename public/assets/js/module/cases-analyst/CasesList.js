@@ -1,4 +1,4 @@
-import { convertHondurasTimetoUTC, convertUTCToHondurasTime } from "../utils/time-helper.js";
+import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 
 /**
  * Clase que representa a la lista de casos de riesgo ocupacional.
@@ -22,6 +22,7 @@ class CasesList extends HTMLElement {
         this.apiUrlAssignCaseToMePut = this.getAttribute("data-api-url-assign-case-to-me-put");
         this.apiUrlAddCaseNotePost = this.getAttribute("data-api-url-add-case-note-post");
         this.apiUrlCaseSolutionPost = this.getAttribute("data-api-url-case-solution-post");
+        this.apiUrlDetachReportPost = this.getAttribute("data-api-url-detach-report-post");
         this.viewCaseModalId = this.getAttribute("data-view-case-modal-id");
         
         const { numberOfPages, cases } = await this.getCases(this.apiUrlCasesGet);
@@ -117,6 +118,7 @@ class CasesList extends HTMLElement {
             caseRow.setAttribute("data-api-url-assign-case-to-me-put", this.apiUrlAssignCaseToMePut);
             caseRow.setAttribute("data-api-url-add-case-note-post", this.apiUrlAddCaseNotePost);
             caseRow.setAttribute("data-api-url-case-solution-post", this.apiUrlCaseSolutionPost);
+            caseRow.setAttribute("data-api-url-detach-report-post", this.apiUrlDetachReportPost);
             caseRow.setAttribute("data-view-case-modal-id", this.viewCaseModalId);
             casesRowsContainer.appendChild(caseRow);
         });

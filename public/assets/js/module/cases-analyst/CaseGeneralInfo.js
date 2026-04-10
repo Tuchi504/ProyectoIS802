@@ -1,4 +1,10 @@
-import { convertUTCToHondurasTime } from "../utils/time-helper.js";
+/**
+ * Clase que representa al contenido de la pestaña o tab de información general de un caso.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/07
+ * @date 2026/04/08
+ */
 class CaseGeneralInfo extends HTMLElement {
 
     constructor() {
@@ -11,6 +17,9 @@ class CaseGeneralInfo extends HTMLElement {
         this.apiUrlAssignCaseToMeUpdate = null;
     }
 
+    /**
+     * Método que se ejecuta cuando el componente es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.caseDescriptionTextId = this.getAttribute("data-case-description-text-id");
@@ -54,6 +63,14 @@ class CaseGeneralInfo extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que establece el evento del botón "Asignarme este caso", el cual envía una petición al backend para asignar el caso al analista actual.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {number} caseId Id del caso que se quiere asignar. 
+     */
     setAssignMeButtonEvent(caseId) {
 
         const assignCaseToMeButton = this.querySelector(`#${this.assignMeButtonId}`);
@@ -112,6 +129,15 @@ class CaseGeneralInfo extends HTMLElement {
         });
     }
 
+    /**
+     * Método que establece el contenido de la pestaña o tab de información general del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {object} caseData Objeto con la información del caso.
+     * @param {boolean} isCaseLocked Indica si el caso está bloqueado o no, es decir, si hay otro analista de casos con este mismo caso abierto.
+     */
     setContent(caseData, isCaseLocked) {
 
         //Obtener elementos a ser llenados dinámicamente
@@ -150,6 +176,13 @@ class CaseGeneralInfo extends HTMLElement {
         }
     }
 
+    /**
+     * Método que reinicia el contenido de la pestaña o tab de información general del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     */
     reset() {
         const caseDescriptionParagraph = this.querySelector(`#${this.caseDescriptionTextId}`);
         const caseCreatedAtText = this.querySelector(`#${this.caseCreatedAtTextId}`);
@@ -163,6 +196,9 @@ class CaseGeneralInfo extends HTMLElement {
     }
 }
 
+/**
+ * Función que registra al componente como elemento customizado en el DOM.
+ */
 const registerCaseGeneralInfo = () => {
     customElements.define("case-general-info", CaseGeneralInfo);
 }

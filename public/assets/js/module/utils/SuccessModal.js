@@ -77,7 +77,7 @@ const renderSuccessModal = (successModalTitle, successModalMessage) => {
 
     setTimeout(() => {
         successModal.hide();
-    }, 3000);
+    }, 3200);
 }
 
 export { registerSuccessModal, renderSuccessModal };

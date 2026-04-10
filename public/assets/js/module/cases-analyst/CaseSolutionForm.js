@@ -4,6 +4,13 @@ import { renderErrorToast } from "../utils/ErrorToast.js";
 import { renderSuccessModal } from "../utils/SuccessModal.js";
 import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 
+/**
+ * Clase que representa al contenido de la pestaña o tab de registro o visualización de la solución del caso en cuestión.
+ * @author jesus.zepeda@unah.hn
+ * @version 3.0
+ * @since 2026/04/01
+ * @date 2026/04/08
+ */
 class CaseSolutionForm extends HTMLElement {
 
     constructor() {
@@ -30,6 +37,9 @@ class CaseSolutionForm extends HTMLElement {
         this.apiUrlCaseSolutionPost = null;
     }
 
+    /**
+     * Método que se ejecuta cuando el componente se inserta al DOM.
+     */
     connectedCallback() {
         this.solutionSuccessViewContainerId = this.getAttribute("data-solution-success-view-container-id");
         this.caseSolutionDateSpanId = this.getAttribute("data-case-solution-date-span-id");
@@ -150,6 +160,15 @@ class CaseSolutionForm extends HTMLElement {
         this.querySelector(`#${this.registerCaseSolutionButtonId}`).addEventListener("click", this.registerCaseSolution.bind(this));
     }
 
+    /**
+     * Método que crea una lista donde se puede visualizar a las evidencias de solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/08
+     * @param {Array<Object>} evidences Array con información de las evidencias de solución del caso.
+     * @returns {string} HTML de la lista de evidencias de solución del caso.
+     */
     createEvidencesList(evidences) {
         let evidencesListHTML = "";
 
@@ -193,6 +212,17 @@ class CaseSolutionForm extends HTMLElement {
         return evidencesListHTML;
     }
 
+    /**
+     * Método que se encarga de establecer el contenido de la pestaña basándose en varias situaciones.
+     * Como ser que si el caso ya fue resuelto o no, si el caso se encuentra asignado a otro usuario, si el caso está bloqueado porque está en revisión por
+     * otro analista en ese momento, etc.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/08
+     * @param {Object} caseSolutionData Objeto con la información de la solución del caso.
+     * @param {boolean} isCaseLocked Indica si el caso está bloqueado, es decir, si está en revisión por otro analista.
+     */
     setContent(caseSolutionData, isCaseLocked) {
 
         //Obtener los elementos a ser llenados dinámicamente
@@ -277,6 +307,13 @@ class CaseSolutionForm extends HTMLElement {
         }
     }
 
+    /**
+     * Método que se encarga de resetear el contenido de la pestaña.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     */
     reset() {
         const solutionSuccessViewContainer = this.querySelector(`#${this.solutionSuccessViewContainerId}`);
         const caseSolutionDateSpan = this.querySelector(`#${this.caseSolutionDateSpanId}`);
@@ -313,6 +350,13 @@ class CaseSolutionForm extends HTMLElement {
         registerCaseSolutionButton.disabled = true;
     }
 
+    /**
+     * Método que se encarga de mostrar en forma de fila los archivos de tipo documento seleccionados como evidencia para la solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     */
     showFiles() {
         
         //Obtener los archivos del Input de documentos
@@ -344,6 +388,13 @@ class CaseSolutionForm extends HTMLElement {
         fileInput.value = "";
     }
 
+    /**
+     * Método que se encarga de mostrar en forma de fila las imágenes seleccionadas como evidencia para la solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     */
     async showImages() {
         
         //Obtener los archivos del Input de imágenes
@@ -375,6 +426,13 @@ class CaseSolutionForm extends HTMLElement {
         imageInput.value = "";
     }
 
+    /**
+     * Método que se encarga de mostrar en forma de fila los videos seleccionados como evidencia para la solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     */
     async showVideos() {
         
         //Obtener los archivos del Input de imágenes
@@ -406,6 +464,13 @@ class CaseSolutionForm extends HTMLElement {
         videoInput.value = "";
     }
 
+    /**
+     * Método que se encarga de mostrar en forma de fila los audios seleccionados como evidencia para la solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     */
     async showAudios() {
         
         //Obtener los archivos del Input de imágenes
@@ -437,6 +502,15 @@ class CaseSolutionForm extends HTMLElement {
         audioInput.value = "";
     }
 
+    /**
+     * Método que se encarga de renderizar los archivos como filas en el contenedor de evidencias.
+     * @author jesus.zepeda@unah.hn
+     * @version 3.0
+     * @since 2026/04/01
+     * @date 2026/04/07
+     * @param {*} file 
+     * @param {*} iconClass 
+     */
     renderArchiveElement(file, iconClass) {
         const archiveElement = document.createElement("archive-item");
         archiveElement.setAttribute("data-file-name", file.name);
@@ -455,14 +529,37 @@ class CaseSolutionForm extends HTMLElement {
         });
     }
 
+    /**
+     * Método que se encarga de agregar un archivo a la lista de evidencias.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @param {File} file Archivo a agregar a la lista de evidencias.
+     */
     addSolutionEvidence(file) {
         this.solutionEvidences.push(file);
     }
 
+    /**
+     * Método que se encarga de eliminar un archivo de la lista de evidencias.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     * @param {File} file Archivo a eliminar de la lista de evidencias.
+     */
     removeSolutionEvidence(file) {
         this.solutionEvidences.splice(this.solutionEvidences.indexOf(file), 1);
     }
 
+    /**
+     * Método que se encarga de enviar la petición al backend para registrar la solución del caso.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/01
+     * @date 2026/04/01
+     */
     async registerCaseSolution() {
         const registerCaseSolutionButton = this.querySelector(`#${this.registerCaseSolutionButtonId}`);
 
@@ -545,6 +642,9 @@ Registrando solución...
     }
 }
 
+/**
+ * Función que se encarga de resgistrar el custom element en el DOM.
+ */
 const registerCaseSolutionForm = () => {
     customElements.define("case-solution-form", CaseSolutionForm);
 }

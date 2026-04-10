@@ -2,6 +2,13 @@ import { convertUTCToHondurasTime } from "../utils/time-helper.js";
 import { isDescription } from "../utils/text-validators.js";
 import { renderErrorToast } from "../utils/ErrorToast.js";
 
+/**
+ * Clase que representa al contenido de la pestaña o tab de Seguimiento de la vista individual de un caso.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/07
+ * @date 2026/04/08
+ */
 class CaseNotes extends HTMLElement {
 
     constructor() {
@@ -13,6 +20,9 @@ class CaseNotes extends HTMLElement {
         this.submitNoteButtonId = null;
     }
 
+    /**
+     * Método que se ejecuta cunado el componente es insertado en el DOM.
+     */
     connectedCallback() {
 
         this.caseNotesContainerId = this.getAttribute("data-case-notes-container-id");
@@ -45,6 +55,17 @@ class CaseNotes extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que se encarga de renderizar una nota creada por el analista al contenido de la pestaña o tab de seguimiento.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {number} userId ID del usuario que creó la nota.
+     * @param {string} userName Nombre del usuario que creó la nota.
+     * @param {string} noteCreatedAt Fecha y hora en que se creó la nota.
+     * @param {string} noteContent Contenido de la nota.
+     */
     addCreatedNote(userId, userName, noteCreatedAt, noteContent) {
         const caseNotesContainer = this.querySelector(`#${this.caseNotesContainerId}`);
         caseNotesContainer.innerHTML += `
@@ -60,6 +81,15 @@ class CaseNotes extends HTMLElement {
         `;
     }
 
+    /**
+     * Método que se encarga de establecer el listener del botón de enviar nota, haciendo que se encargue de enviar la petición para guardar la nota.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {HTMLButtonElement} submitNoteButton Botón de enviar nota.
+     * @param {number} caseId ID del caso en el que se registrará la nota.
+     */
     setListenerSubmitNoteButton(submitNoteButton, caseId) {
         submitNoteButton.addEventListener("click", async () => {
             
@@ -126,6 +156,16 @@ Enviando...
         });
     }
 
+    /**
+     * Método que se encarga de establecer el contenido de la pestaña o tab de seguimiento, mandando a agregar las notas creadas y bloqueando interfaz de acuerdo
+     * a si el caso está en revisión o no por otro analista en ese momento.
+     * @author jesus.zepeda@unah.hn
+     * @version 2.0
+     * @since 2026/04/07
+     * @date 2026/04/08
+     * @param {object} caseNotesData Datos de las notas del caso.
+     * @param {boolean} isCaseLocked Indica si el caso está bloqueado.
+     */
     setContent(caseNotesData, isCaseLocked) {
 
         //Obtener los elementos a ser llenados dinámicamente
@@ -147,19 +187,9 @@ Enviando...
             const userId = caseNote.userId;
             const userName = caseNote.userName;
             const noteContent = caseNote.content;
-            const createdAt = convertUTCToHondurasTime(caseNote.createdAt);
-            
-            caseNotesContainer.innerHTML += `
-<div class="position-relative mb-4">
-    <div class="d-flex justify-content-between mb-1 align-items-center">
-        <span class="fw-bold text-dark">#${userId} ${userName}</span>
-        <small class="text-secondary fw-medium">${createdAt}</small>
-    </div>
-    <div class="p-3 bg-white border rounded shadow-sm text-dark mt-2">
-        ${noteContent}
-    </div>
-</div>
-            `;
+            const createdAt = caseNote.createdAt;
+
+            this.addCreatedNote(userId, userName, createdAt, noteContent);
         });
 
         if (isCaseLocked) {
@@ -172,6 +202,13 @@ Enviando...
         }
     }
 
+    /**
+     * Método que se encarga de resetear el contenido de la pestaña o tab de seguimiento.
+     * @author jesus.zepeda@unah.hn
+     * @version 1.0
+     * @since 2026/04/07
+     * @date 2026/04/07
+     */
     reset() {
         const caseNotesContainer = this.querySelector(`#${this.caseNotesContainerId}`);
         const caseNotesAlert = this.querySelector(`#${this.caseNotesAlertId}`);
@@ -192,6 +229,9 @@ Enviando...
     }
 }
 
+/**
+ * Función que se encarga de registrar el custom element en el DOM.
+ */
 const registerCaseNotes = () => {
     customElements.define("case-notes", CaseNotes);
 }

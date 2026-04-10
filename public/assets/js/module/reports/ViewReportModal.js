@@ -23,7 +23,6 @@ class ViewReportModal extends HTMLElement {
         this.userLocationParagraphId = null;
         this.reportantUserAgentParagraphId = null;
         this.discardReportButtonId = null;
-        this.attachCaseButtonId = null;
         this.createCaseButtonId = null;
         this.createCaseModalId = null;
 
@@ -49,7 +48,6 @@ class ViewReportModal extends HTMLElement {
         this.userLocationParagraphId = this.getAttribute("data-user-location-paragraph-id");
         this.reportantUserAgentParagraphId = this.getAttribute("data-reportant-user-agent-paragraph-id");
         this.discardReportButtonId = this.getAttribute("data-discard-report-button-id");
-        this.attachToCaseButtonId = this.getAttribute("data-attach-case-button-id");
         this.createCaseButtonId = this.getAttribute("data-create-case-button-id");
         this.createCaseModalId = this.getAttribute("data-create-case-modal-id");
 
@@ -111,7 +109,6 @@ class ViewReportModal extends HTMLElement {
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                <button type="button" class="btn btn-outline-primary" id="${this.attachToCaseButtonId}">Anexar a caso</button>
                 <button type="button" class="btn btn-primary" id="${this.createCaseButtonId}">Crear caso</button>
             </div>
         </div>
@@ -191,9 +188,9 @@ class ViewReportModal extends HTMLElement {
     /**
      * Método que establece la información de la ventana modal para a partir de la fila del reporte.
      * @author jesus.zepeda@unah.edu.hn
-     * @version 3.0
+     * @version 4.0
      * @since 2026/03/22
-     * @date 2026/03/30
+     * @date 2026/04/09
      * @param {ReportRow} reportRow Elemento customizado que es una fila de reporte de la lista de reportes.
      */
     async setModalInformation(reportRow = null) {
@@ -264,18 +261,15 @@ class ViewReportModal extends HTMLElement {
 
         const discardReportButton = this.querySelector(`#${this.discardReportButtonId}`);
         const createCaseButton = this.querySelector(`#${this.createCaseButtonId}`);
-        const attachToCaseButton = this.querySelector(`#${this.attachToCaseButtonId}`);
 
         if (reportState === "Descartado" || isReportBlocked) {
             
             discardReportButton.classList.add("d-none");
             createCaseButton.classList.add("d-none");
-            attachToCaseButton.classList.add("d-none");
 
         } else {
             discardReportButton.classList.remove("d-none");
             createCaseButton.classList.remove("d-none");
-            attachToCaseButton.classList.remove("d-none");
         }
 
         if (reportState === "Anexado a caso") {
@@ -356,7 +350,7 @@ class ViewReportModal extends HTMLElement {
 }
 
 /**
- * Método que registra el elemento customizado view-report-modal.
+ * Función que registra el elemento customizado view-report-modal.
  */
 const registerViewReportModal = () => {
 

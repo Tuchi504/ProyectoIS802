@@ -16,6 +16,7 @@ import { registerCasesFooter } from "./CasesFooter.js";
 import { registerErrorToast } from "../utils/ErrorToast.js";
 import { registerSuccessModal } from "../utils/SuccessModal.js";
 import { registerArchiveItem } from "../report-form/archive-item.js";
+import { registerDiscardResourceModal } from "../utils/DiscardResourceModal.js";
 import ActionListCases from "./ActionListCases.js";
 
 const waitCasesAnalystViewHeader = new Promise((resolve) => {
@@ -65,8 +66,10 @@ registerPagination();
 registerErrorToast();
 registerSuccessModal();
 registerArchiveItem();
+registerDiscardResourceModal();
 registerCasesFooter();
 
+//Esperar a que todos los componentes se hayan renderizado
 await Promise.all([waitCasesAnalystViewHeader, waitCasesFilter, waitCasesList, waitCasesFooter, waitPagination]);
 
 const casesFilter = document.querySelector("cases-filter");

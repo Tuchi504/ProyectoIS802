@@ -1,3 +1,10 @@
+/**
+ * Clase que representa a un caso de riesgo ocupacional, junto con toda su información asociada.
+ * @author jesus.zepeda@unah.hn
+ * @version 2.0
+ * @since 2026/04/07
+ * @date 2026/04/08
+ */
 class CaseDetail {
 
     constructor() {
@@ -19,6 +26,7 @@ class CaseDetail {
         this.solution = null;
     }
 
+    //Getters y setters de los atributos de la clase
     setCaseId(caseId) {
         this.caseId = caseId;
     }

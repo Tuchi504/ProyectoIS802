@@ -2,7 +2,12 @@
 
 include_once __DIR__ ."/../Utils/ConnectionBD.php";
 include_once __DIR__ ."/../Utils/Response.php";
-
+/**
+ * Clase encargada de obtener y procesar toda la información asociada a un caso como ser los reportes y evidencias de cada caso.
+ * @author agblandin@unah.hn
+ * @version 1.0
+ * @since 2026/04/01
+ */
 class CaseDAO {
 
     private $con;
@@ -10,7 +15,10 @@ class CaseDAO {
     public function __construct() {
         $this->con = new ConnectionBD();
     }
-
+    /**
+     * Metódo  encargad de obtebner la información de un caso
+     * @since 2026/04/01
+     */
     public function getCaseInfo(int $idCase, int $idUser) : array {
         $connection = null;
 

@@ -53,7 +53,12 @@ class CaseDAO {
             }
         }
     }
-
+     /**
+     * Obtiene el catálogo de niveles de urgencia
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de los niveles de urgencia
+     */
     public function getUrgencyLevels() : array {
         $connection = null;
         $data = [];
@@ -157,7 +162,12 @@ class CaseDAO {
             }
         }
     }
-
+     /**
+     * Obtiene el listado paginado de reportes creados
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de estados de caso
+     */
     public function getCases(int $limit, int $offset, ?string $startDate, ?string $endDate, ?int $urgencyLevel, ?int $caseStatus, ?string $riskTypes) : array {
         $connection = null;
         $data = [];
@@ -191,15 +201,15 @@ class CaseDAO {
             }
         }
     }
-
-    public function getCasesByIdOrTitle(string $title,string $idCase) : array{
+    
+    public function getCasesByTitle(string $title) : array{
       $connection = null;
       $data = [];
-      $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?,?)";
+      $sp = "CALL db_case_tracking.SP_GET_CASES_SEARCH(?)";
 
       try{
         $connection = $this->con->getConnection();
-        $result = $connection->execute_query($sp,[$title,$idCase]);
+        $result = $connection->execute_query($sp,[$title]);
             foreach ($result as $row) {
             $data[] = [
             "id"           => $row["ID_CASE"],
@@ -222,7 +232,12 @@ class CaseDAO {
       }
       return [];
     }
-
+     /**
+     * Obtiene una lista de casos similares a una descripción o titulo.
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de casos que tienen coincidencias
+     */
     public function getSuggestions(string $title, string $description, int $idRiskType, string $idsReports) : array {
 
         $connection = null;
@@ -274,6 +289,30 @@ class CaseDAO {
             }else{
                 return Response::errorMessage(false,"Este usuario no puede desbloquear el Caso");
             }
+
+        } catch (Throwable $e) {
+            return Response::errorMessage(false,$e->getMessage());
+        } finally {
+            if ($connection instanceof mysqli){ 
+                $connection->close(); 
+            }
+        }
+    }
+    /**
+     * Desvincula un reporte asociado a un caso
+     * @version 1.2
+     * @param int $idReport id del reporte
+     * @param int $idReport id del caso
+     * @return array mensaje de confirmación si se desbloqueó el reporte.
+     */
+    public function unlinkReport(int $idCase,int $idReport,int $idUser,string $message,array $evidence) : array {
+        $connection = null;
+        $sp = "CALL db_audit.SP_UNLINK_REPORT(?,?,?,?,?)"; 
+        
+        try {
+            $connection = $this->con->getConnection();
+            $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence)]);
+            return Response::errorMessage(true,"Reporte desvinculado");
 
         } catch (Throwable $e) {
             return Response::errorMessage(false,$e->getMessage());
