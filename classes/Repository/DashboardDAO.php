@@ -325,10 +325,15 @@ class DashboardDAO {
         }
     }
 
+    /**
+     * Obtiene una lista con todas las metricas de interes en un rango de fecha.
+     * @version 1.0
+     * @return array estadisticas simples, número de casos por estado, número de reportes por estado, número de reportes por tipo de riesgo, número de evidencias por tipo de archivo, cantidad  
+     */
     public function getDataFilter(string $startDate,string $endDate): array{
         $connection = null;
         try {
-            $connection = $this->con->getConnection();
+        $connection = $this->con->getConnection();
         $r1  = $connection->execute_query("CALL db_warehouse.SP_GET_SIMPLE_METRICS_FILTER(?, ?)", [$startDate, $endDate]);
         $row = $r1->fetch_assoc();
         $simples = [
@@ -374,12 +379,13 @@ class DashboardDAO {
             ];
         }
 
+        $descarded = [];
         $r6  = $connection->execute_query("CALL db_warehouse.SP_GET_DISCARDED_EVD_FILTER(?, ?)", [$startDate, $endDate]);
-        $row = $r6->fetch_assoc();
-        $descarded = [
-            "num_descartadas" => $row['num_descartadas']
-        ];
-
+        foreach ($r6 as $row) {
+            $descarded[] = [
+                "num_descartadas"  => $row['num_descartadas']
+            ];
+        }
         return [
             "status" => true,
             "data"   => [

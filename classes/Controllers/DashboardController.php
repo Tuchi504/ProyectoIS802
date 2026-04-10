@@ -89,6 +89,11 @@ class DashboardController {
         }
     }
 
+    /**
+     * Método para obtener las metricas en un rango de fechas.
+     * @version 1.0
+     * @date 2026/04/09
+     */
     public function getDataFilter($startDate,$endDate){
         header("Content-Type: application/json");
         if($_SERVER["REQUEST_METHOD"] == "GET"){

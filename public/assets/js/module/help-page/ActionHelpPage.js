@@ -7,6 +7,16 @@
  */
 class ActionHelpPage {
     
+    /**
+     * Método que permite crear un set de silabas a partir del texto que se le de, no se espera que venga con espacios el texto.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * @param {String} text 
+     * @returns {Set<string>} bigrams  un conjunto de silabas a partir del texto que se obtenga AMOR-> AM-MO-OR
+     */
     static getBiagrams(text){
         const bigrams = new Set();
         for (let i = 0; i < text.length - 1; i++) {
@@ -15,6 +25,17 @@ class ActionHelpPage {
         return bigrams;
     }
 
+    /**
+     * Método que se encarga de normalizar el texto que se obtenga para así normalizarlo y dejar un texto listo y preparado para crear un set.
+     * Quitando máyusculas, sacando el acento de las palabras(á->a´), eliminando el acento y finalmente eliminando los espacios en blanco.
+     * 
+     * @author cesarmarquez@unah.hn
+     * @version 1.0
+     * @since /03/2026
+     * @date /03/2026
+     * @param {string} text el texto que se desea normalizar
+     * @returns {String} El texto ya sin espacios, tildes,mayusculas.
+     */
     static normalizer(text) {
 
         text = text.toLowerCase();

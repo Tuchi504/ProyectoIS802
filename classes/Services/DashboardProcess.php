@@ -90,6 +90,12 @@ class DashboardProcess {
         }
     }
 
+    /**
+     * Obtiene las métricas en un rango de fechas.
+     * @version 1.0
+     * @date 2026/04/09
+     * @return array nombre de estadisticas junto a su valor númerico.
+     */
     public function getDataFilter(string $startDate,string $endDate): array {
         try {
             return $this->dashboardDao->getDataFilter($startDate,$endDate);
