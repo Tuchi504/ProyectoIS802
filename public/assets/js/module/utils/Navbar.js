@@ -71,7 +71,6 @@ class Navbar extends HTMLElement {
                 ${this.userRoles.includes("Administrador de usuarios y roles") ? `<a class="nav-link text-white" href="/admin-user">Administrar usuarios</a>` : ""}
             </div>
             <div class="navbar-nav ms-auto mt-2 mt-lg-0 gap-3">
-                <a class="btn btn-primary btn-sm px-4" href="#">Ver perfil</a>
                 <button id="${this.logoutButtonId}" class="btn btn-primary btn-sm px-4">Cerrar sesión</button>
             </div>
         </div>
