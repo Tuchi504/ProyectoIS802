@@ -3,12 +3,18 @@ include_once __DIR__."/../Repository/CaseDAO.php";
 include_once __DIR__."/../Utils/Validator.php";
 include_once __DIR__."/../Config/Configurations.php";
 include_once __DIR__."/EvidenceFile.php";
+/**
+* Se encarga de procesar y obtener información de los casos.
+* @version 1.0
+* @since 2026/03/23
+*/
 class CaseProcces{
 
     private $caseDAO;
     private $evidenceFileService;
     /**
      * Constructor que inicializa instancia del caseDAO
+     * @author agblandin@unah.hn
      * @version 1.0
      * @since 2026/03/23
      */
@@ -45,6 +51,8 @@ class CaseProcces{
      * Guarda un nuevo caso 
      * @version 1.0
      * @since 2026/03/23
+     * @param array data contienes los valores para crear un caso 
+     * @return array Contiene un estado y mensaje que comunican si se creo el caso con éxito
      */
    public function saveCase(array $data) : array {
 
@@ -84,7 +92,11 @@ class CaseProcces{
             return Response::errorMessage(false, $e->getMessage());
         }
     }
-
+    /**
+     * Obtiene una lista paginada de casos guardados
+     * @version 1.0
+     * @since 2026/03/23
+     */
     public function getCases(int $page, ?string $startDate, ?string $endDate, ?int $urgencyLevel, ?int $caseStatus, ?string $riskTypes) : array {
         $limitCases = Configurations::ITEMS_PER_PAGE;
         $page = Validator::clearHTML($page);
@@ -107,7 +119,13 @@ class CaseProcces{
         return $this->caseDAO->getCasesByTitle($title);
     }
 
-
+     /**
+     * obtiene una lista de casos similares de acurdo a diversos parametros
+     * @version 1.0
+     * @since 2026/03/26
+     * @param array Contiene los diversos parametros que se usaran para filtrar
+     * @return array Lista de casos que coinciden con los parametros
+     */
     public function getSuggestions(array $data) : array {
 
         try {

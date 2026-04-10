@@ -60,7 +60,7 @@ class AuthController{
     }
     
     /**
-     * Métodod para obtener el nombre del usuario desde la sesión.
+     * Método para obtener el nombre del usuario desde la sesión.
      */
     public function getSessionName() {
         header("Content-Type: application/json");
@@ -73,7 +73,9 @@ class AuthController{
         }
     }
     
-
+   /**
+     * Método cerrar la sesion activa
+     */
     public function logout() {
         header("Content-Type: application/json");
 

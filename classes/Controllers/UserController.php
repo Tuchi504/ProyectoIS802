@@ -248,6 +248,11 @@ class UserController {
         }
     }
 
+    /**
+     * Obtiene una lista de usuarios con su posición dentro de la comisión
+     * @version 1.0
+     * @since 2026/03/28
+     */
     public function getUsersWithPositions(){
         header("Content-Type: application/json");
 
@@ -258,7 +263,11 @@ class UserController {
             echo json_encode(Response::errorMethod());
         }
     }
-
+    /**
+     * Obtiene los roles asociado a un usuario autenticado 
+     * @version 1.0
+     * @since 2026/04/01
+     */
     public function getUserRoles(){
         header("Content-Type: application/json");
 

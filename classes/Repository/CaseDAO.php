@@ -53,7 +53,12 @@ class CaseDAO {
             }
         }
     }
-
+     /**
+     * Obtiene el catálogo de niveles de urgencia
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de los niveles de urgencia
+     */
     public function getUrgencyLevels() : array {
         $connection = null;
         $data = [];
@@ -157,7 +162,12 @@ class CaseDAO {
             }
         }
     }
-
+     /**
+     * Obtiene el listado paginado de reportes creados
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de estados de caso
+     */
     public function getCases(int $limit, int $offset, ?string $startDate, ?string $endDate, ?int $urgencyLevel, ?int $caseStatus, ?string $riskTypes) : array {
         $connection = null;
         $data = [];
@@ -191,7 +201,7 @@ class CaseDAO {
             }
         }
     }
-
+    
     public function getCasesByTitle(string $title) : array{
       $connection = null;
       $data = [];
@@ -222,7 +232,12 @@ class CaseDAO {
       }
       return [];
     }
-
+     /**
+     * Obtiene una lista de casos similares a una descripción o titulo.
+     * @version 1.0
+     * @since 2026/03/23
+     * @return array Listado de casos que tienen coincidencias
+     */
     public function getSuggestions(string $title, string $description, int $idRiskType, string $idsReports) : array {
 
         $connection = null;
@@ -298,6 +313,7 @@ class CaseDAO {
             $connection = $this->con->getConnection();
             $result = $connection->execute_query($sp, [$idReport,$idCase,$idUser,$message,json_encode($evidence)]);
             return Response::errorMessage(true,"Reporte desvinculado");
+
         } catch (Throwable $e) {
             return Response::errorMessage(false,$e->getMessage());
         } finally {

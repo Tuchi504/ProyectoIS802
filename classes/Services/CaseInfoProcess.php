@@ -5,17 +5,27 @@ include_once __DIR__ ."/../Repository/ReportDAO.php";
 include_once __DIR__ ."/../Utils/Validator.php";
 include_once __DIR__ ."/../Utils/Response.php";
 include_once __DIR__ ."/../Config/Configurations.php";
-
+/**
+* Clase encargada de procesar la información asociada a un caso como ser reportes y sus las evidencias,estado del reporte entre otros datos.
+*@author agblandin@unah.hn
+* @version 1.0
+* @since 2026/04/01
+*/
 class CaseInfoProcess {
 
     private $caseDAO;
     private $report;
-
+    
     public function __construct() {
         $this->caseDAO = new CaseDAO();
         $this->report = new CaseDAO();
     }
-
+     /**
+     * Procesa la información del caso
+     * @version 1.0
+     * @since 2026/04/01
+     * @param string idCase  identificador del caso que se quieres obtener la información
+     */
     public function getCaseInfo(string $idCase) : array {
         try {
             if (!Validator::isNumber($idCase)) {
